@@ -96,7 +96,7 @@ bank('explain3','Build an Explanation','설명하는 글 만들기','3.T.T.2',[
 bank('opinion3','Opinions and Reasons','의견과 이유','3.T.T.3',[
  ['Which reason supports this opinion?','이 의견을 뒷받침하는 이유는?','I think our class should have a book swap.','We could try books our friends enjoyed.','We could practice paying for new books.','We would have fewer stories to choose.'],
  ['Which reason supports this opinion?','이 의견을 뒷받침하는 이유는?','I think we should label the supply bins.','Labels would help us find supplies.','Labels would hide the supplies.','Labels would make bins harder to find.'],
- ['Which example supports the reason?','이유를 뒷받침하는 예는?','I prefer partner reading because partners can help each other.','My partner helped me read a new word.','I read a new word by myself.','My partner chose a book for me.'],
+ ['Which example supports the reason?','이유를 뒷받침하는 예는?','I prefer partner reading because partners can help each other.','My partner helped me read a new word.','I read a new word by myself.','My partner read a different book.'],
  ['Which closing sentence returns to the opinion?','처음 의견으로 돌아가 마무리하는 문장은?','Our class should display student art so visitors can see our work.','Let’s make a space for our art.','Let’s make more space for supplies.','Let’s invite visitors to a concert.']],'write');
 bank('poetry3','Poetry Patterns','시 속의 규칙','3.T.T.4.a',[
  ['Which end words rhyme?','각 행의 끝 낱말 중 끝소리가 같은 짝은?','I set my lantern by the light.\nIt kept me company at night.','light / night','set / lantern','company / by'],

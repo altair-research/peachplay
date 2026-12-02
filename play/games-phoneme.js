@@ -77,7 +77,17 @@ hand ✋ h.a.n.d h.a.n.d|milk 🥛 m.i.l.k m.i.l.k|sled 🛷 s.l.e.d s.l.e.d|gif
   // Similar-sounding pictures: same sounds in the same places first (O1: plausible distractors).
   const sim = (a, b) => a.ph.reduce((s, p, i) => s + (b.ph[i] === p ? 1 : 0), 0) + (a.ph.at(-1) === b.ph.at(-1) ? 0.5 : 0) + (a.ph.length === b.ph.length ? 0.5 : 0);
   const near = (t, pool, n) => { const c = shuffle(pool.filter(x => x !== t && x.e !== t.e)).sort((x, y) => sim(t, y) - sim(t, x)); return shuffle(c.slice(0, n + 2)).slice(0, n); };
-  const picOpts = (right, wrong) => [right, ...wrong].map(x => ({ html: pic(x), ok: x === right }));
+  // Pictures a child may call by the other's name (hut "house", cap "hat", 🐀 "mouse"...): never two of one pair in a set (12-01, 서연 ⑤).
+  const ALIKE = ['house hut', 'cup mug', 'rat mouse', 'boat ship', 'hat cap', 'car van bus', 'bug bee ant', 'dish pan egg', 'box gift', 'hen duck', 'whale fish', 'cake pie', 'rock log'].map(p => p.split(' '));
+  const alike = (x, y) => x.w !== y.w && ALIKE.some(p => p.includes(x.w) && p.includes(y.w));
+  // A swapped-in wrong picture differs from the answer in its first sound, last sound and rhyme, so it stays wrong for every kind here.
+  const safeWrong = (right, have) => pick(W.filter(x => x !== right && x.e !== right.e && !have.some(h => h === x || h.e === x.e || alike(h, x)) && !alike(x, right)
+    && (!right.ph || (x.ph[0] !== right.ph[0] && x.ph.at(-1) !== right.ph.at(-1) && rime(x) !== rime(right)))));
+  const picOpts = (right, wrong) => {
+    const keep = [];
+    wrong.forEach(x => { keep.push(x && !alike(x, right) && !keep.some(k => alike(k, x)) ? x : safeWrong(right, [right, ...keep])); });
+    return [right, ...keep.filter(Boolean)].map(x => ({ html: pic(x), ok: x === right }));
+  };
 
   // ---- shared item builders (used by phoneme and soundplay) ----
   // Blend: hear the parts one by one, pick the picture. parts = [{say, show}] (phonemes, or onset + rime).
@@ -208,7 +218,6 @@ hand ✋ h.a.n.d h.a.n.d|milk 🥛 m.i.l.k m.i.l.k|sled 🛷 s.l.e.d s.l.e.d|gif
       const lv = lvl('soundswap') > 1 ? 2 : 1, { s, t, pos } = pick(SWAPS.filter(p => lv === 1 ? p.pos === 0 : p.pos > 0));
       const oldS = cue(s.ph[pos]), newS = cue(t.ph[pos]);
       // Wrong pictures: a word with the new sound in the same place, and near words (rhymes first).
-      const ALIKE = ['house hut', 'cup mug', 'rat mouse', 'boat ship', 'hat cap', 'car van', 'bug bee', 'bug ant', 'dish pan', 'pan egg'], alike = (x, y) => ALIKE.some(p => p.split(' ').includes(x.w) && p.split(' ').includes(y.w));   // pictures a child may name alike
       const no = SW.filter(x => x !== t && x !== s && x.e !== t.e && x.e !== s.e && !alike(x, t) && !alike(x, s)), c1 = pick(no.filter(x => x.ph[pos] === t.ph[pos])), rest = near(t, no.filter(x => x !== c1), 2);
       const wrong = [c1, ...rest].filter(Boolean).slice(0, 2);
       const cues = fresh => talk([[s.w, 0.7], oldS, newS], { fresh, gap: 480, onStart: k => lightIn('.show .ph-box')(k ? pos : -1) });

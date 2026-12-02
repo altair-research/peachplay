@@ -233,7 +233,7 @@ const mapBank49=(id,en,ko,code,rows,note)=>{
    banks[0].push(()=>q(B('Which name matches A?','A가 있는 곳의 이름은?'),map49(rows,i,m)+(note?mapCaption49(L(note)):''),r.n,rows.filter(x=>x.n.en!==r.n.en).slice(0,2).map(x=>x.n)));
    if(id==='explorerroute3'){
     const cs=[B('England','잉글랜드'),B('Spain','스페인'),B('The Netherlands','네덜란드'),B('France','프랑스')];
-    banks[1].push(()=>q(m===0?B('Which country backed route A?','A 경로를 지원한 나라는?'):B('Which destination matches route A?','A 경로와 맞는 도착 지역은?'),map49(rows,i,r.p.length-1)+mapCaption49(L(r.n)+' · '+r.y),m===0?r.c:r.d,(m===0?cs:rows.map(x=>x.d)).filter(x=>x.en!==(m===0?r.c:r.d).en).slice(0,2)));
+    banks[1].push(()=>q(m===0?B('Which country backed route A?','A 경로를 지원한 나라는?'):B('Which destination matches route A?','A 경로와 맞는 도착 지역은?'),map49(rows,i,r.p.length-1)+mapCaption49(L(r.n)+' · '+r.y),m===0?r.c:r.d,(m===0?cs:rows.slice(1).map(x=>x.d)).filter(x=>x.en!==(m===0?r.c:r.d).en).slice(0,2)));
    }else{
     const j=id==='mountains3'?1-i:(i+1+m)%rows.length;
     const west=PeachMaps.location(rows,i,m)[0]<PeachMaps.location(rows,j,m)[0];
