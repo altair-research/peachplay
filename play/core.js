@@ -174,7 +174,13 @@ const koParticles = ko => typeof ko !== 'string' || !ko.includes('(') ? ko : ko.
   const jong = (c.charCodeAt(0) - 0xac00) % 28, [a, b] = KO_PARTICLES[p];
   return c + (a === '으로' ? (jong === 0 || jong === 8 ? b : a) : jong ? a : b);
 });
-const B = (en, ko) => ({ en, ko: koParticles(ko) });
+// 12-03 math check: a number before the placeholder ("5을(를)", "77은(는)") was left as is. Read the last digit:
+// 2 이, 4 사, 5 오, 9 구 end in a vowel; 1 일, 7 칠, 8 팔 end in ㄹ (로); 0 (십·백·천·만·영), 3 삼, 6 육 end in a consonant.
+const koParticlesNum = ko => typeof ko !== 'string' || !ko.includes('(') ? ko : ko.replace(/([0-9])(은\(는\)|는\(은\)|을\(를\)|를\(을\)|이\(가\)|가\(이\)|과\(와\)|와\(과\)|\(으\)로|으로\(로\))/g, (m, c, p) => {
+  const jong = '2459'.includes(c) ? 0 : '178'.includes(c) ? 8 : 1, [a, b] = KO_PARTICLES[p];
+  return c + (a === '으로' ? (jong === 0 || jong === 8 ? b : a) : jong ? a : b);
+});
+const B = (en, ko) => ({ en, ko: koParticlesNum(koParticles(ko)) });
 // art90: finished action pictures (src/art/*.svg, precached in sw.js). alt is a short B(en, ko); h is the CSS height of the slot.
 const artPic = (name, alt, h = 'clamp(52px,10dvh,80px)') => `<img class="artpic" src="art/${name}.svg" alt="${L(alt).replace(/"/g, '&quot;')}" draggable="false" style="height:${h};width:auto;max-width:100%;vertical-align:middle">`;
 const $ = (s) => document.querySelector(s);

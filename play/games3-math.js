@@ -31,7 +31,7 @@ reg('compare3','Compare Big Numbers','큰 수 비교','3.NR.1.2',lv=>{
 });
 reg('round3','Near Tens and Hundreds','몇십, 몇백으로 반올림','3.NR.1.3',lv=>{
  const step=lv===1?10:pick([10,100]),n=rnd(lv===1?101:1001),lo=Math.floor(n/step)*step,hi=lo+step,a=Math.floor(n/step+0.5)*step,x=25+(n-lo)/step*250;
- return q(B(`Round to the nearest ${step}. If it is halfway, choose the larger multiple.`,`${step===10?'몇십':'몇백'}으로 반올림(rounding)해요. 딱 중간이면 더 큰 수를 골라요.`),panel(`<svg viewBox="0 0 300 100" role="img" aria-label="${lo} — ${n} — ${hi}"><path d="M25 50 H275 M25 42 V58 M275 42 V58" stroke="currentColor" stroke-width="2"/><circle cx="${x}" cy="50" r="6" fill="#ba4a22"/><text x="${x}" y="25" text-anchor="middle">${n}</text><text x="25" y="82" text-anchor="middle">${lo}</text><text x="275" y="82" text-anchor="middle">${hi}</text></svg>`),a,[a===lo?hi:lo,a+step],B(`${n} → ${a}`,`${n} → ${a}`));
+ return q(B(`Round to the nearest ${step}. If it is halfway, choose the larger multiple.`,`${step===10?'몇십':'몇백'}으로 반올림(rounding)해요. 딱 중간이면 더 큰 수를 골라요.`),panel(`<svg viewBox="0 0 300 100" role="img" aria-label="${lo} — ${n} — ${hi}"><path d="M25 50 H275 M25 42 V58 M275 42 V58" stroke="currentColor" stroke-width="2"/><circle cx="${x}" cy="50" r="6" fill="#ba4a22"/><text x="${x}" y="25" text-anchor="middle">${n}</text><text x="25" y="82" text-anchor="middle">${lo}</text><text x="275" y="82" text-anchor="middle">${hi}</text></svg>`),a,[a===lo?hi:lo,a===lo?(lo>=step?lo-step:hi+step):a+step],B(`${n} → ${a}`,`${n} → ${a}`));
 });
 reg('addsub3','Calculation Strategies','여러 방법으로 계산하기','3.PAR.2.1',lv=>{
  const a=100+rnd(700),b=10+rnd(Math.min(190,1000-a)),minus=!!rnd(2),ans=minus?a-b:a+b;

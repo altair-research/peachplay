@@ -60,7 +60,7 @@ reg('equivalent3','Equal Fractions','크기가 같은 분수','3.NR.4.4',lv=>{
   const mode=pick([0,0,1,1,1,2]);
   if(mode===0){
    const [d,factor]=pick([[2,2],[2,3],[2,4],[3,2],[4,2]]),n=1+rnd(d-1),D=d*factor,N=n*factor,o=pick(SPLIT);
-   return q(B(`${o[0]} has ${d} equal parts, and ${n} ${n>1?'are':'is'} painted. Each part is split into ${factor}. Which fraction still equals ${n}/${d}?`,`${o[1]} ${d}등분해서 ${n}칸을 칠했어요. 각 칸을 다시 ${factor}등분하면 ${n}/${d}와 크기가 같은 분수는?`),svg(strip(d,n),65),`${N}/${D}`,w2(`${N}/${D}`,[`${n}/${D}`,`${N-1}/${D}`,`${N+1}/${D}`]),B(`${n}/${d} = ${N}/${D}`,`${n}/${d} = ${N}/${D}`));
+   return q(B(`${o[0]} has ${d} equal parts, and ${n} ${n>1?'are':'is'} painted. Each part is split into ${factor}. Which fraction still equals ${n}/${d}?`,`${o[1]} ${d}등분해서 ${n}칸을 칠했어요. 각 칸을 다시 ${factor}등분하면 ${n}/${d}${[2,4,5,9].includes(n%10)?'와':'과'} 크기가 같은 분수는?`),svg(strip(d,n),65),`${N}/${D}`,w2(`${N}/${D}`,[`${n}/${D}`,`${N-1}/${D}`,`${N+1}/${D}`]),B(`${n}/${d} = ${N}/${D}`,`${n}/${d} = ${N}/${D}`));
   }
   if(mode===1){
    const [n,d,N,D]=pick(EQP),askTop=rnd(2),ans=askTop?N:D,s=askTop?`${n}/${d} = ?/${D}`:`${n}/${d} = ${N}/?`;
@@ -98,13 +98,13 @@ reg('clock3','Minute Clock','몇 시 몇 분 읽기','3.MDR.5.2',lv=>{
  const h=1+rnd(12),m=rnd(60),t=h*60+m,round=lv>1&&rnd(2),answer=round?Math.round(t/15)*15:t;
  return q(round?B('About what time, to the nearest 15 minutes?','가장 가까운 15분 단위(정각, 15분, 30분, 45분)로 어림하면 몇 시 몇 분일까요?'):B('Read the clock to the minute.','시계를 보고 몇 시 몇 분인지 읽어요.'),clock(h,m),time(answer),[time(answer+(round?15:1)),time(answer-(round?15:1))],B(time(answer),time(answer)));
 });
-const ACTS=[['Soccer practice','축구 연습'],['A movie','영화'],['Art class','미술 수업'],['A picnic','소풍'],['Swim lessons','수영 강습'],['A library visit','도서관 방문'],['Piano practice','피아노 연습'],['A bike ride','자전거 타기']];
+const ACTS=[['Soccer practice','축구 연습'],['A movie','영화'],['Art class','미술 수업'],['A picnic','소풍'],['A swim lesson','수영 강습'],['A library visit','도서관 방문'],['Piano practice','피아노 연습'],['A bike ride','자전거 타기']];
 reg('elapsed3','Time Passed','걸린 시간 구하기','3.MDR.5.3',lv=>{
  if(lv===2){const start=480+rnd(8)*15,ride=15*(1+rnd(4)),wait=5+rnd(5),end=start+ride+wait;return q(B(`Both times are morning, and ${wait} minutes were spent waiting. How many minutes were spent riding?`,`둘 다 오전이고 그중 ${wait}분은 기다렸어요. 타고 간 시간은 몇 분인가요?`),panel(`${time(start)} → ${time(end)}`),ride,[ride+wait,ride+2*wait]);}
  // 11-18: on the hour / half hour only (3.MDR.5.3), a.m. 6:00-11:30 or p.m. 1:00-8:30, never crossing noon; ask the minutes or the end time.
  let pm,start,duration;do{pm=rnd(2);start=(pm?13+rnd(6):6+rnd(5))*60+30*rnd(2);duration=30*(1+rnd(4));}while(!pm&&start+duration>=720);
  const end=start+duration,act=pick(ACTS),en=t=>`${time(t)} ${pm?'p.m.':'a.m.'}`,ko=t=>`${pm?'오후':'오전'} ${time(t)}`,at=t=>L(B(en(t),ko(t)));
- if(rnd(2))return q(B(`${act[0]} starts at ${en(start)} and lasts ${duration} minutes. What time does it end?`,`${act[1]}: ${ko(start)}에 시작해서 ${duration}분 동안 해요. 끝나는 시각은?`),panel(`<div class="g3-time">${at(start)} + ${duration} ${L(B('min','분'))} → ?</div>`),time(end),w2(time(end),[time(end+30),time(end-30),time(end+60)]),B(`${en(start)} + ${duration} minutes = ${en(end)}`,`${ko(start)} + ${duration}분 = ${ko(end)}`));
+ if(rnd(2))return q(B(`${act[0]} starts at ${en(start)} and lasts ${duration} minutes. What time does it end?`,`${act[1]}: ${ko(start)}에 시작해서 ${duration}분 동안 해요. 끝나는 시각은?`),panel(`<div class="g3-time">${at(start)} + ${L(B(`${duration} min`,`${duration}분`))} → ?</div>`),time(end),w2(time(end),[time(end+30),time(end-30),time(end+60)]),B(`${en(start)} + ${duration} minutes = ${en(end)}`,`${ko(start)} + ${duration}분 = ${ko(end)}`));
  return q(B(`${act[0]} starts and ends at these times. How many minutes does it last?`,`${act[1]}의 시작 시각과 끝 시각이에요. 몇 분 동안 했을까요?`),panel(`<div class="g3-time">${at(start)} → ${at(end)}</div>`),duration,w2(duration,[duration+30,duration>30?duration-30:duration+60,duration+60]),B(`${duration} minutes`,`${duration}분`));
 });
 const rulerPic=(unit,max,start,len)=>{const scale=280/max;return svg(`<rect x="${(20+start*scale).toFixed(1)}" y="14" width="${(len*scale).toFixed(1)}" height="14" fill="#ba4a22"/><path d="M20 50 H300" stroke="currentColor"/>${Array.from({length:max+1},(_,i)=>`<path d="M${(20+i*scale).toFixed(1)} 50 V${i%unit===0?72:(unit===4&&i%2===0?67:62)}" stroke="currentColor"/>${i%unit===0?text((20+i*scale).toFixed(1),94,i/unit):''}`).join('')}`,105);};
@@ -149,7 +149,7 @@ reg('measure3','Choose a Unit','알맞은 단위','3.MDR.5.5',lv=>{
 });
 reg('graph3','Data Stories','자료 이야기','3.MDR.5.1',lv=>{
  const a=1+rnd(6),b=1+rnd(6),c=1+rnd(6),k=lv===1?1:2,compare=lv>1&&rnd(2),ans=compare?(a+b+c)*k:a*k;
- return q(compare?B('Made-up class data. How many votes altogether?','연습용 학급 자료예요. 모두 몇 표일까요?'):B('Made-up class data. How many votes for A?','연습용 학급 자료예요. A는 몇 표를 받았나요?'),panel(`<div>${L(B(`Each ● = ${k} votes`,`● 하나 = ${k}표`))}</div><table>${[a,b,c].map((n,i)=>`<tr><th>${'ABC'[i]}</th><td>${'● '.repeat(n)}</td></tr>`).join('')}</table>`),ans,[ans+k,Math.max(0,ans-k)],B(`${ans} votes`,`${ans}표`));
+ return q(compare?B('Made-up class data. How many votes altogether?','연습용 학급 자료예요. 모두 몇 표일까요?'):B('Made-up class data. How many votes for A?','연습용 학급 자료예요. A는 몇 표를 받았나요?'),panel(`<div>${L(B(`Each ● = ${k} vote${k>1?'s':''}`,`● 하나 = ${k}표`))}</div><table>${[a,b,c].map((n,i)=>`<tr><th>${'ABC'[i]}</th><td>${'● '.repeat(n)}</td></tr>`).join('')}</table>`),ans,[ans+k,Math.max(0,ans-k)],B(`${ans} votes`,`${ans}표`));
 });
 // 11-18 bank widening: 13 shapes (was 5), drawn turned and flipped (level 1 quarter turns, level 2 any 15° step).
 // `also` lists names that are ALSO true of the shape, so they never appear as a wrong description; trapezoid is kept off

@@ -38,7 +38,7 @@ if(id==='opinion5'){
 if(id==='figurative5')wrong=(lv===1?[
  ['Her smile hid disappointment.','Her smile showed uncertainty.'],['The books were neatly separated in small groups.','A few books were available.'],['He made the group more uncomfortable.','He changed the topic to winter.'],['The wait felt surprisingly short.','The bus ride felt long.'],['The wind made a harsh booming sound.','The grass made no movement or sound.'],['They looked thin and flat.','They looked sharp and jagged.'],['People worked slowly and quietly.','People had stopped working.'],['It felt difficult.','It felt unfinished.'],['It felt light to carry.','It felt empty.'],['It was easy to open.','It opened smoothly after a push.']
  ]:[
- ['It emphasizes rough choppy motion.','It emphasizes the pond’s depth.'],['It signals a successful ending.','It suggests a calm uneventful moment.'],['It makes the motion seem slow and stiff.','It stresses the weight of the leaves.'],['It highlights separation.','It highlights confusion.'],['It suggests conspicuous noisy movement.','It suggests hesitation before entering.'],['It stresses the difficulty of climbing.','It stresses a small tidy workload.'],['It suggests activity ending.','It suggests activity continuing unchanged.'],['It stresses a gentle uneventful response.','It stresses a physical trip to the coast.'],['It means speaking more angrily.','It means avoiding the disagreement.'],['It highlights a dark unlit space.','It highlights many equally bright lamps.']
+ ['It emphasizes rough choppy motion.','It emphasizes the pond’s depth.'],['It signals a successful ending.','It suggests a calm uneventful moment.'],['It makes the motion seem slow and stiff.','It stresses the weight of the leaves.'],['It highlights separation.','It highlights confusion.'],['It suggests loud, noticeable movement.','It suggests hesitation before entering.'],['It stresses the difficulty of climbing.','It stresses a small tidy workload.'],['It suggests activity ending.','It suggests activity continuing unchanged.'],['It stresses a gentle uneventful response.','It stresses a physical trip to the coast.'],['It means speaking more angrily.','It means avoiding the disagreement.'],['It highlights a dark unlit space.','It highlights many equally bright lamps.']
  ])[i];
 if(id==='source5'&&lv===1)wrong=[
  ['Monday’s checkout log','Tuesday’s book-return log'],['the trail maintenance log','the outdated trail map'],['a cup capacity table','a water-temperature table'],['last year’s club schedule','the dated club attendance list'],['the bench purchase log','the bench cleaning log'],['our tool checkout list','our model measurement table'],['last month’s gate log','the gate construction plan'],['the survey question sheet','the survey invitation list'],['a bridge map from before the closure','a road-distance table without closure details'],['the article publication date','the article publisher’s address']
@@ -91,7 +91,7 @@ The narrow path fit only one walker.|not wide|unsafe|icy
 The abundant crop filled many baskets.|more than enough|almost absent|fully rotten
 The room was vacant; nobody occupied it.|empty|noisy|crowded
 The transparent lid let us see inside.|see-through|heavy|unbreakable
-The damp cloth still held a little water.|slightly wet|slightly damp|very smooth
+The damp cloth still held a little water.|slightly wet|slightly cold|very smooth
 The sturdy shelf held heavy books.|strong and solid|easily bent|brightly colored
 The rapid stream moved very quickly.|fast|shallow|silent
 The enormous tent covered the yard.|very large|nearly invisible|rather tiny
@@ -121,7 +121,7 @@ thermometer : temperature :: ruler : __|length|weight|time
 The bass swam near the dock. Bass is __.|a fish|a low musical range|a rope
 They wound the clock. Wound means __.|tightened a spring|a skin injury|a wind gust
 The crane lifted a beam. Crane is __.|a machine|a bird|an insect
-The band’s conductor raised a baton. Baton is __.|a conductor’s stick|a relay stick|a tree branch
+The band leader raised a baton. Baton is __.|a conductor’s stick|a relay stick|a tree branch
 The river bank held grass. Bank is __.|land beside water|a money business|a cloud
 He repaired a tear in fabric. Tear is __.|a rip|a teardrop|a noise`)]);
 bank('wordshade5','Precise Words','뜻의 미묘한 차이','5.L.V.3.c',[B('Choose the precise action word.','행동에 정확히 맞는 낱말을 골라요.'),B('Match every condition in the description.','설명한 조건에 모두 맞게 골라요.')],[rows(`Speak quietly so only a nearby friend hears.|whisper|shout|announce
@@ -190,12 +190,12 @@ Match the intensive pronoun to I.|I myself made it.|I himself made it.|I ourselv
 Match the intensive pronoun to she.|She herself checked it.|She myself checked it.|She themselves checked it.
 Match the intensive pronoun to we.|We ourselves planned it.|We itself planned it.|We herself planned it.
 A short poem title uses paired quotation marks.|We read “Morning Path.”|We read “Morning Path.|We read Morning Path.”
-A full book title is italicized. Choose the instruction.|Italicize the book title.|Capitalize the entire paragraph.|Delete the title.`),rows(`Preserve singular agreement for each student.|Each student has a folder.|Each student have a folder.|Each student are a folder.
+Choose how to show a full book title in typed text.|Italicize the book title.|Put the book title in quotation marks.|Write the book title in all capitals.`),rows(`Preserve singular agreement for each student.|Each student has a folder.|Each student have a folder.|Each student are a folder.
 Every person attended yesterday. Use nobody and keep past tense.|Nobody was absent.|Nobody were absent.|Nobody are absent.
 Set off the opening clause about rain.|When the rain stopped, we left.|When, the rain stopped we left.|When the rain stopped we, left.
 The team members checked their own work. Stress them.|They themselves checked it.|They himself checked it.|They myself checked it.
 We stay if lightning continues. Keep the condition.|Unless lightning stops, we will stay.|Unless lightning stops, we leave.|We cause lightning to stop.
-Ari saw Ben while Ari carried a box. Remove ambiguity.|While Ari carried a box, Ari saw Ben.|While Ben carried a box, Ari saw Ben.|Ben carried Ari’s box.
+Ari saw Ben while he carried a box. Make it clear that Ari carried it.|While Ari carried a box, he saw Ben.|While Ben carried a box, Ari saw him.|Ben carried Ari’s box.
 Packing finished before the bus arrived. Keep the order.|We had packed before the bus arrived.|We will pack after it arrives.|We packed after it arrived.
 Set off the introductory phrase.|With great care, Maya lifted it.|With great care Maya, lifted it.|With, great care Maya lifted it.
 Match an intensive pronoun to he.|He himself built it.|He themselves built it.|He yourself built it.
@@ -218,7 +218,7 @@ Persuade classmates with a relevant reason.|A book swap lets us share existing b
 Explain a new device.|Press green to start the timer.|Activate it as usual.|Green reminds me of grass.
 Thank a volunteer specifically.|Your repair made the bench usable.|You did some stuff.|No repair happened.
 Give a schedule to families.|Concert: 6 p.m. in the gym.|The concert is wonderful.|Attend whenever you like.
-Invite a garden expert politely.|Could you share how you plan gardens?|You must plant the whole garden for us.|Could we borrow your tools without a lesson?`)]);
+Invite a garden expert politely.|Could you visit our class to talk about gardens?|You must plant the whole garden for us.|Could we borrow your tools without a lesson?`)]);
 bank('viewpoint5','Compare Viewpoints','관점 비교','5.T.C.2.a,c',[B('Identify the narrator’s viewpoint.','서술자의 관점을 보여 주는 표현을 골라요.'),B('How do the accounts differ?','두 기록의 관점은 어떻게 다를까요?')],[rows(`I waited at the finish for my friend.|I and my show first person|he shows first person|they show first person
 Nora checked her bag.|Nora and her show third person|The narrator uses “I”|The narrator uses “we”
 We built our bridge together.|We and our show first person|she shows first person|Nora shows first person
@@ -266,15 +266,15 @@ Nora prepared a speech and spoke while still nervous.|Courage can include fear.|
 Ari asked why his model failed, then improved it.|Questions can support learning.|Knowing the answer matters more than asking a question.|Keeping a neat model matters more than testing it.
 Jo taught a younger reader. Both enjoyed the last page.|Sharing knowledge can help others grow.|Teaching prevents enjoyment.|Age alone decides skill.
 Dee listened before replying. A compromise followed.|Listening can resolve disagreement.|Loudness proves correctness.|Compromise needs permanent silence.
-Tao watered the garden daily, even when bored.|Care includes steady effort.|Exciting work matters more than routine care.|Wishes alone grow gardens.`),rows(`A retested a failed recipe. B redesigned a broken base.|Mistakes can guide improvement.|An unsuccessful attempt is a reason to abandon the task.|Neither changed anything.
+Tao watered the garden daily, even when bored.|Care includes steady effort.|Exciting work matters more than routine care.|Wishes alone grow gardens.`),rows(`A: A cook retested a failed recipe. B: A builder redesigned a broken base.|Mistakes can guide improvement.|An unsuccessful attempt is a reason to abandon the task.|Neither changed anything.
 A: Neighbors shared tools. B: Classmates divided a task.|Cooperation can make work possible.|Teamwork prevents success.|Having better tools matters more than sharing tasks.
-A admitted a foul. B corrected an unsupported claim.|Honesty can require admitting errors.|Winning justifies any claim.|Errors should stay secret.
-A welcomed a newcomer. B made space for a new member.|Inclusion supports belonging.|Belonging requires exclusion.|Isolation is the shared goal.
-A shy singer rehearsed. B a worried cyclist practiced safely.|Preparation can support courage.|Feeling fear means preparation has failed.|Both chose to avoid their activity.
-A asked for help. B learned from a neighbor.|Seeking knowledge can improve work.|Help proves permanent inability.|Learning ends in childhood.
-A returned a tool. B completed an agreed task.|Keeping commitments supports trust.|Promises do not matter.|A confident appearance matters more than reliability.
+A: A player admitted a foul. B: A writer corrected an unsupported claim.|Honesty can require admitting errors.|Winning justifies any claim.|Errors should stay secret.
+A: A student welcomed a newcomer. B: A club made space for a new member.|Inclusion supports belonging.|Belonging requires exclusion.|Isolation is the shared goal.
+A: A shy singer rehearsed. B: A worried cyclist practiced safely.|Preparation can support courage.|Feeling fear means preparation has failed.|Both chose to avoid their activity.
+A: A gardener asked for help. B: A painter learned from a neighbor.|Seeking knowledge can improve work.|Help proves permanent inability.|Learning ends in childhood.
+A: A neighbor returned a tool. B: A classmate completed an agreed task.|Keeping commitments supports trust.|Promises do not matter.|A confident appearance matters more than reliability.
 A club revised plans after listening. Friends heard both sides.|Listening can change decisions.|It is best to keep the first plan.|Disagreement cannot change.
-A watered daily. B read a little each evening.|Steady effort supports growth.|A big single effort is better than a daily routine.|Waiting for inspiration is better than regular work.
+A: A gardener watered daily. B: A reader read a little each evening.|Steady effort supports growth.|A big single effort is better than a daily routine.|Waiting for inspiration is better than regular work.
 A builder used feedback. An artist tried a suggestion.|Useful feedback can encourage growth.|Following a first plan is better than considering feedback.|Following advice matters more than testing its effect.`)]);
 bank('structure5','Text Structure','글의 짜임','5.T.SS.1.a–d',[B('How is this text organized?','글의 짜임을 골라요.'),B('Which revision improves organization?','짜임을 살리는 수정 방법을 골라요.')],[rows(`First mark, next cut, finally join.|sequence|comparison|description
 Both cups hold water, but one has a lid.|comparison|sequence|problem and solution
@@ -304,16 +304,16 @@ Clouds were like soft pillows.|They looked fluffy.|They were filled with cloth.|
 The room was a beehive of activity.|People were busy.|Only insects filled it.|Everyone stood still.
 The task was a piece of cake for her.|It felt easy.|It was edible.|It required baking.
 His backpack weighed a ton in his tired arms.|It felt very heavy.|It was measured at one ton.|Nobody could ever lift it.
-The stubborn door refused to open.|It was hard to open.|It decided consciously.|It answered aloud.`),rows(`The pond lay like a mirror.|The simile emphasizes smooth reflection.|It emphasizes loud currents.|It proves glass composition.
-The warning was a red flag.|The metaphor signals trouble.|An actual flag is required.|It means victory.
-Leaves danced along the path.|Personification makes movement lively.|Leaves have human muscles.|The path is motionless.
-Her words bridged the groups.|The metaphor highlights connection.|It is a building plan.|Words are steel.
-He moved like a shadow through the quiet hall.|It suggests unobtrusive movement.|It suggests loud steps.|He has no body.
-A mountain of paperwork covered the desk.|Exaggeration stresses the amount.|It reports mountain height.|No papers exist.
-The city woke as shutters opened.|Personification suggests activity starting.|A city is a person.|Everyone sleeps longer.
-News hit him like a wave.|The simile stresses emotional impact.|Seawater entered the room.|He felt only mild boredom.
-She kept her cool in the argument.|The idiom means staying calm.|It measures body temperature.|She stopped listening.
-The tiny lamp was a star in the shed.|The metaphor highlights a bright point.|The lamp uses nuclear fusion.|There is no light.`)]);
+The stubborn door refused to open.|It was hard to open.|It decided consciously.|It answered aloud.`),rows(`The pond lay like a mirror.|It emphasizes smooth reflection.|It emphasizes loud currents.|It proves glass composition.
+The warning was a red flag.|It signals trouble ahead.|An actual flag is required.|It means victory.
+Leaves danced along the path.|It makes the movement seem lively.|Leaves have human muscles.|The path is motionless.
+Her words bridged the groups.|It highlights connection.|It is a building plan.|Words are steel.
+He moved like a shadow through the quiet hall.|It suggests quiet, unnoticed movement.|It suggests loud steps.|He has no body.
+A mountain of paperwork covered the desk.|It stresses the large amount.|It reports mountain height.|No papers exist.
+The city woke as shutters opened.|It suggests activity starting.|A city is a person.|Everyone sleeps longer.
+News hit him like a wave.|It stresses a strong emotional impact.|Seawater entered the room.|He felt only mild boredom.
+She kept her cool in the argument.|It means staying calm.|It measures body temperature.|She stopped listening.
+The tiny lamp was a star in the shed.|It highlights a bright point.|The lamp uses nuclear fusion.|There is no light.`)]);
 bank('explain5','Explain with Evidence','설명의 근거','5.T.T.2.a–d',[B('Which detail supports the explanation?','설명을 뒷받침하는 근거를 골라요.'),B('Connect the records within their evidence.','자료에서 확인할 수 있는 내용에 맞게 두 기록을 연결해요.')],[rows(`Covered cup lost 2 mL; open cup lost 8 mL in our test.|Covered lost less.|Both lost zero.|The open cup lost less.
 Old route: 900 m. New: 600 m.|New was 300 m shorter.|Old was shorter.|Nobody walked.
 A tree’s shadow covered our bench at noon.|The bench was shaded then.|The bench was shaded at sunset.|The tree needs no water.
@@ -335,7 +335,7 @@ A: Log identifies loose hinge. B: Photo shows repaired door.|Log explains repair
 A: Chart lists daily rain. B: Paragraph gives the week’s sum.|The paragraph summarizes chart data.|The paragraph measures another week.|Charts supply no evidence.`)]);
 bank('opinion5','Support an Opinion','의견 뒷받침하기','5.T.T.3.a,c',[B('Choose a relevant reason for the claim.','주장에 관련 있는 이유를 골라요.'),B('Choose supported evidence or a conclusion.','주장을 뒷받침하는 근거나 마무리를 골라요.')],[rows(`Claim: Hold a book swap.|We can share books we have finished.|Blue is nice.|Clocks have hands.
 Claim: Add a shaded rest area.|Visitors can rest out of direct sun.|Pencils are short.|Rain falls.
-Claim: Label supply bins.|Labels help finding and returning supplies.|The door is wooden.|Lunch is at noon.
+Claim: Label supply bins.|Labels help us find and return supplies.|The door is wooden.|Lunch is at noon.
 Claim: Repair the bench.|A usable bench offers seating.|The moon has craters.|The school has a name.
 Claim: Keep quiet reading time.|Quiet may support focusing on books.|Paper comes in packs.|The wall is tall.
 Claim: Plan a class garden.|We can observe plant growth.|Buses have wheels.|The ocean is large.
@@ -425,7 +425,7 @@ const bankGrowthRows={
 {"ask":{"en":"Combine the parts and use their meanings.","ko":"조각을 합치고 뜻도 생각해 골라요."},"show":{"en":"sub = under; marine = of the sea. Which word means a ship that goes under the sea?","ko":"sub = under; marine = of the sea. Which word means a ship that goes under the sea?"},"right":{"en":"submarine","ko":"submarine"},"wrong":[{"en":"marina","ko":"marina"},{"en":"mariner","ko":"mariner"}]},
 {"ask":{"en":"Combine the parts and use their meanings.","ko":"조각을 합치고 뜻도 생각해 골라요."},"show":{"en":"non = without; stop = a pause. Which word means without a pause?","ko":"non = without; stop = a pause. Which word means without a pause?"},"right":{"en":"nonstop","ko":"nonstop"},"wrong":[{"en":"stopping","ko":"stopping"},{"en":"stopover","ko":"stopover"}]},
 {"ask":{"en":"Combine the parts and use their meanings.","ko":"조각을 합치고 뜻도 생각해 골라요."},"show":{"en":"inter = between; national = of a nation. Which word means between nations?","ko":"inter = between; national = of a nation. Which word means between nations?"},"right":{"en":"international","ko":"international"},"wrong":[{"en":"nationality","ko":"nationality"},{"en":"internationally","ko":"internationally"}]},
-{"ask":{"en":"Combine the parts and use their meanings.","ko":"조각을 합치고 뜻도 생각해 골라요."},"show":{"en":"care = attention; less = without; ly = in that way. Which word means acting without attention?","ko":"care = attention; less = without; ly = in that way. Which word means acting without attention?"},"right":{"en":"carelessly","ko":"carelessly"},"wrong":[{"en":"carefully","ko":"carefully"},{"en":"careless","ko":"careless"}]},
+{"ask":{"en":"Combine the parts and use their meanings.","ko":"조각을 합치고 뜻도 생각해 골라요."},"show":{"en":"care = attention; less = without; ly = in that way. Which word means in a way without attention?","ko":"care = attention; less = without; ly = in that way. Which word means in a way without attention?"},"right":{"en":"carelessly","ko":"carelessly"},"wrong":[{"en":"carefully","ko":"carefully"},{"en":"careless","ko":"careless"}]},
 {"ask":{"en":"Combine the parts and use their meanings.","ko":"조각을 합치고 뜻도 생각해 골라요."},"show":{"en":"dis = opposite of; appear = come into view. Which word means the opposite of come into view?","ko":"dis = opposite of; appear = come into view. Which word means the opposite of come into view?"},"right":{"en":"disappear","ko":"disappear"},"wrong":[{"en":"reappear","ko":"reappear"},{"en":"appearance","ko":"appearance"}]},
 {"ask":{"en":"Combine the parts and use their meanings.","ko":"조각을 합치고 뜻도 생각해 골라요."},"show":{"en":"peace = calm; ful = full of; ness = state of. Which word means the state of being full of calm?","ko":"peace = calm; ful = full of; ness = state of. Which word means the state of being full of calm?"},"right":{"en":"peacefulness","ko":"peacefulness"},"wrong":[{"en":"peacefully","ko":"peacefully"},{"en":"peaceful","ko":"peaceful"}]},
 {"ask":{"en":"Combine the parts and use their meanings.","ko":"조각을 합치고 뜻도 생각해 골라요."},"show":{"en":"pre = before; view = look at. Which word means look at before?","ko":"pre = before; view = look at. Which word means look at before?"},"right":{"en":"preview","ko":"preview"},"wrong":[{"en":"review","ko":"review"},{"en":"viewer","ko":"viewer"}]},
@@ -535,7 +535,7 @@ const bankGrowthRows={
 ],
 "2": [
 {"ask":{"en":"Use the punctuation and the meaning together.","ko":"문장 부호와 뜻을 함께 살펴요."},"show":{"en":"“You finished already?” Jo asked in surprise.","ko":"“You finished already?” Jo asked in surprise."},"right":{"en":"Use a surprised question voice.","ko":"Use a surprised question voice."},"wrong":[{"en":"Use a calm command voice.","ko":"Use a calm command voice."},{"en":"Use a flat statement voice.","ko":"Use a flat statement voice."}]},
-{"ask":{"en":"Use the punctuation and the meaning together.","ko":"문장 부호와 뜻을 함께 살펴요."},"show":{"en":"The package was marked fragile, so I reread the word before setting it down gently.","ko":"The package was marked fragile, so I reread the word before setting it down gently."},"right":{"en":"Link the warning to the careful action.","ko":"Link the warning to the careful action."},"wrong":[{"en":"Link the warning to a forceful toss.","ko":"Link the warning to a forceful toss."},{"en":"Read so as if it signals contrast.","ko":"Read so as if it signals contrast."}]},
+{"ask":{"en":"Use the punctuation and the meaning together.","ko":"문장 부호와 뜻을 함께 살펴요."},"show":{"en":"The package was marked fragile, so I reread the word before setting it down gently.","ko":"The package was marked fragile, so I reread the word before setting it down gently."},"right":{"en":"Link the warning to the careful action.","ko":"Link the warning to the careful action."},"wrong":[{"en":"Link the warning to a forceful toss.","ko":"Link the warning to a forceful toss."},{"en":"Read “so” as if it signals contrast.","ko":"Read “so” as if it signals contrast."}]},
 {"ask":{"en":"Use the punctuation and the meaning together.","ko":"문장 부호와 뜻을 함께 살펴요."},"show":{"en":"“Wait for me!” Leo called as the bus pulled away.","ko":"“Wait for me!” Leo called as the bus pulled away."},"right":{"en":"Use an urgent, raised voice.","ko":"Use an urgent, raised voice."},"wrong":[{"en":"Use a slow, sleepy voice.","ko":"Use a slow, sleepy voice."},{"en":"Read it as a quiet question.","ko":"Read it as a quiet question."}]},
 {"ask":{"en":"Use the punctuation and the meaning together.","ko":"문장 부호와 뜻을 함께 살펴요."},"show":{"en":"The old map—torn at one corner—still showed the trail.","ko":"The old map—torn at one corner—still showed the trail."},"right":{"en":"Lower your voice a little for the aside.","ko":"Lower your voice a little for the aside."},"wrong":[{"en":"Stop reading at the first dash.","ko":"Stop reading at the first dash."},{"en":"Read the aside as the main idea.","ko":"Read the aside as the main idea."}]},
 {"ask":{"en":"Use the punctuation and the meaning together.","ko":"문장 부호와 뜻을 함께 살펴요."},"show":{"en":"“I guess so,” Mina said, shrugging.","ko":"“I guess so,” Mina said, shrugging."},"right":{"en":"Use an unsure, hesitant tone.","ko":"Use an unsure, hesitant tone."},"wrong":[{"en":"Use an excited, cheering tone.","ko":"Use an excited, cheering tone."},{"en":"Use a firm, commanding tone.","ko":"Use a firm, commanding tone."}]},
