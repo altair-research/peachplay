@@ -29,16 +29,16 @@ const wholeModel=(d,on,shape)=>shape===0?svg(stripOn(d,on),65):shape===1?svg(pie
 const STORY=[['A ribbon','the ribbon','리본을'],['A sandwich','the sandwich','샌드위치를'],['A chocolate bar','the chocolate bar','초콜릿을'],['A pizza','the pizza','피자를'],['A paper strip','the paper strip','종이 띠를']];
 reg('unitfraction3','Unit Fractions','단위분수 만들기','3.NR.4.1',lv=>{
  if(lv===2){
-  const d=pick([3,4,6,8]),used=1+rnd(d-1),left=d-used,mode=rnd(3),on=shuffle([...Array(d).keys()]).slice(0,used),model=wholeModel(d,on,rnd(3)),frac=`${used}/${d}`,wrongFrac=w2(frac,[`${left}/${d}`,`1/${d}`,`${d}/${used}`,`${used}/${d+1}`]);
+  const d=pick([3,4,6,8]),used0=1+rnd(d-1),used=used0*2===d?used0-1:used0,left=d-used,mode=rnd(3),on=shuffle([...Array(d).keys()]).slice(0,used),model=wholeModel(d,on,rnd(3)),frac=`${used}/${d}`,wrongFrac=w2(frac,[`${left}/${d}`,`1/${d}`,`${d}/${used}`,`${used}/${d+1}`]);
   if(mode===0)return q(B(`One whole has ${d} equal pieces, and the ${used} shaded pieces are used. How many pieces of 1/${d} remain?`,`전체를 ${d}등분해서 색칠한 ${used}조각을 썼어요. 1/${d}인 조각이 몇 개 남나요?`),model,left,w2(left,[d,used,left+1,left+2]));
   if(mode===1)return q(B('What fraction of the whole is shaded?','색칠한 부분은 전체의 얼마인지 분수로 골라요.'),model,frac,wrongFrac,B(`${used} pieces of 1/${d}: ${frac}`,`1/${d}인 조각 ${used}개: ${frac}`));
   const o=pick(STORY);
   return q(B(`${o[0]} is cut into ${d} equal pieces. Mia takes ${used} of them. What fraction of ${o[1]} does she take?`,`${o[2]} 똑같이 ${d}조각으로 나누었어요. 미아가 ${used}조각을 가져갔어요. 미아가 가져간 것은 전체의 얼마일까요?`),'',frac,wrongFrac,B(`${used} of ${d} equal pieces: ${frac}`,`같은 크기 ${d}조각 중 ${used}조각: ${frac}`));
  }
  const d=pick(DEN),mode=rnd(4),model=wholeModel(d,[rnd(d)],rnd(3));
- if(mode===1)return q(B('How many equal parts make this whole?','전체를 똑같은 몇 조각으로 나누었나요?'),model,d,[d+1,d-1]);
- if(mode===2)return q(B(`How many pieces of 1/${d} make one whole?`,`1/${d}인 조각이 몇 개 모이면 전체가 될까요?`),model,d,[d+1,d-1]);
- if(mode===3)return q(B('How many more pieces the same size as the shaded one would make one whole?','색칠한 조각과 같은 크기의 조각이 몇 개 더 있으면 전체가 될까요?'),model,d-1,w2(d-1,[d,d+1,d-2>0?d-2:d+2]),B(`${d} pieces make the whole, 1 is shaded: ${d-1} more`,`${d}조각이 전체, 1조각은 색칠: ${d-1}개 더`));
+ if(mode===1)return q(B('How many equal parts make this whole?','전체를 똑같은 몇 조각으로 나누었나요?'),model,d,rnd(2)?[d+1,d-1]:[d-1,d>2?d-2:d+1]);
+ if(mode===2)return q(B(`How many pieces of 1/${d} make one whole?`,`1/${d}인 조각이 몇 개 모이면 전체가 될까요?`),model,d,rnd(2)?[d+1,d-1]:[d-1,d>2?d-2:d+1]);
+ if(mode===3)return q(B('How many more pieces the same size as the shaded one would make one whole?','색칠한 조각과 같은 크기의 조각이 몇 개 더 있으면 전체가 될까요?'),model,d-1,w2(d-1,rnd(2)?[d,d+1]:[d,d-2>0?d-2:d+1]),B(`${d} pieces make the whole, 1 is shaded: ${d-1} more`,`${d}조각이 전체, 1조각은 색칠: ${d-1}개 더`));
  return q(B('One whole, equal parts. What fraction is shaded?','전체를 똑같이 나누었어요. 색칠한 부분은 전체의 얼마인지 분수로 골라요.'),model,`1/${d}`,[`1/${d+1}`,`${d}/1`],B(`1 of ${d} equal parts: 1/${d}`,`같은 크기 ${d}조각 중 한 조각: 1/${d}`));
 });
 const fline=(d,wh,marks)=>{const step=280/(d*wh);return svg(`<path d="M20 55 H300" stroke="currentColor"/>${Array.from({length:d*wh+1},(_,i)=>`<path d="M${(20+i*step).toFixed(1)} 47 V63" stroke="currentColor"/>${i%d===0?text((20+i*step).toFixed(1),88,i/d):''}`).join('')}${marks(step)}`,100);};
@@ -96,7 +96,7 @@ const clock=(hour,minute)=>{
 const time=t=>`${Math.floor(t/60)%12||12}:${String(t%60).padStart(2,'0')}`;
 reg('clock3','Minute Clock','몇 시 몇 분 읽기','3.MDR.5.2',lv=>{
  const h=1+rnd(12),m=rnd(60),t=h*60+m,round=lv>1&&rnd(2),answer=round?Math.round(t/15)*15:t;
- return q(round?B('About what time, to the nearest 15 minutes?','가장 가까운 15분 단위(정각, 15분, 30분, 45분)로 어림하면 몇 시 몇 분일까요?'):B('Read the clock to the minute.','시계를 보고 몇 시 몇 분인지 읽어요.'),clock(h,m),time(answer),[time(answer+(round?15:1)),time(answer-(round?15:1))],B(time(answer),time(answer)));
+ return q(round?B('About what time, to the nearest 15 minutes?','가장 가까운 15분 단위(정각, 15분, 30분, 45분)로 어림하면 몇 시 몇 분일까요?'):B('Read the clock to the minute.','시계를 보고 몇 시 몇 분인지 읽어요.'),clock(h,m),time(answer),(()=>{const s=pick([1,-1])*(round?15:1),slip=m>=30?(round&&answer%60===0?-60:60):round?-s:pick([5,-5]);return [time(answer+s),time(answer+slip)];})(),B(time(answer),time(answer)));
 });
 const ACTS=[['Soccer practice','축구 연습'],['A movie','영화'],['Art class','미술 수업'],['A picnic','소풍'],['A swim lesson','수영 강습'],['A library visit','도서관 방문'],['Piano practice','피아노 연습'],['A bike ride','자전거 타기']];
 reg('elapsed3','Time Passed','걸린 시간 구하기','3.MDR.5.3',lv=>{
@@ -163,10 +163,10 @@ const SHAPES=[
  {id:'trap',name:B('trapezoid','사다리꼴'),p:[[-25,-30],[25,-30],[50,30],[-50,30]],angles:0,parallel:1,symmetry:1,sides:4},
  {id:'rtrap',name:B('trapezoid','사다리꼴'),p:[[-45,-30],[15,-30],[45,30],[-45,30]],angles:2,parallel:1,symmetry:0,sides:4},
  {id:'kite',p:[[0,-45],[30,-10],[0,50],[-30,-10]],angles:0,parallel:0,symmetry:1,sides:4},
- {id:'rt',name:B('right triangle','직각삼각형'),p:[[-40,-40],[-40,40],[45,40]],angles:1,parallel:0,symmetry:0,sides:3},
+ {id:'rt',name:B('right triangle','직각삼각형'),p:[[-45,-30],[-45,30],[50,30]],angles:1,parallel:0,symmetry:0,sides:3},
  {id:'iso',name:B('isosceles triangle','이등변삼각형'),p:[[0,-50],[-35,45],[35,45]],angles:0,parallel:0,symmetry:1,sides:3},
  {id:'equi',name:B('equilateral triangle','정삼각형'),also:['iso'],p:regular(3),angles:0,parallel:0,symmetry:3,sides:3},
- {id:'scal',p:[[-50,30],[40,30],[-10,-35]],angles:0,parallel:0,symmetry:0,sides:3},
+ {id:'scal',p:[[-50,35],[40,35],[-35,-40]],angles:0,parallel:0,symmetry:0,sides:3},
  {id:'pent',name:B('pentagon','오각형'),p:regular(5),angles:0,parallel:0,symmetry:5,sides:5},
  {id:'hex',name:B('hexagon','육각형'),p:regular(6),angles:0,parallel:3,symmetry:6,sides:6}
 ];
@@ -184,8 +184,8 @@ reg('polygon3','Shape Properties','도형의 성질 탐정','3.GSR.6.1–6.3',lv
  const show=drawShape(s,lv);
  if(mode===0)return q(B('How many right angles are in this shape?','이 도형의 직각은 몇 개일까요?'),show,s.angles,[s.angles===0?1:0,s.angles===4?2:4]);
  if(mode===1)return q(B('How many PAIRS of parallel sides?','평행한 변은 몇 쌍인가요?'),show,s.parallel,[s.parallel===0?1:0,s.parallel===2?1:2]);
- if(mode===3)return lv===1?q(B('How many corners (vertices) does this shape have?','이 도형의 꼭짓점은 몇 개인가요?'),show,s.sides,[s.sides+1,s.sides-1]):q(B('How many pairs of neighboring sides meet at a right angle?','이웃한 두 변이 수직으로 만나는 곳은 몇 군데인가요?'),show,s.angles,[s.angles===0?1:0,s.angles===4?2:4]);
- if(mode===2)return q(lv===1?B('How many sides are in this polygon?','이 다각형의 변은 몇 개인가요?'):B('How many lines of symmetry does this shape have?','이 도형의 대칭축은 몇 개인가요?'),show,lv===1?s.sides:s.symmetry,lv===1?[s.sides+1,s.sides-1]:[s.symmetry+1,s.symmetry===0?2:0]);
+ if(mode===3)return lv===1?q(B('How many corners (vertices) does this shape have?','이 도형의 꼭짓점은 몇 개인가요?'),show,s.sides,pick([[s.sides+1,s.sides-1],[s.sides+1,s.sides+2]])):q(B('How many pairs of neighboring sides meet at a right angle?','이웃한 두 변이 수직으로 만나는 곳은 몇 군데인가요?'),show,s.angles,[s.angles===0?1:0,s.angles===4?2:4]);
+ if(mode===2)return q(lv===1?B('How many sides are in this polygon?','이 다각형의 변은 몇 개인가요?'):B('How many lines of symmetry does this shape have?','이 도형의 대칭축은 몇 개인가요?'),show,lv===1?s.sides:s.symmetry,lv===1?pick([[s.sides+1,s.sides-1],[s.sides+1,s.sides+2]]):[s.symmetry+1,s.symmetry===0?2:0]);
  const pool=shuffle(SHAPES.filter(x=>x.name&&x.name.en!==s.name.en&&!(s.also||[]).includes(x.id))),seen=new Set(),wrong=[...pool.filter(x=>x.sides===s.sides),...pool.filter(x=>x.sides!==s.sides)].filter(x=>!seen.has(x.name.en)&&seen.add(x.name.en)).slice(0,2).map(x=>x.name);
  return {ask:B('Choose the true description.','맞는 설명을 골라요.'),show,opts:opts(s.name,wrong),cls:'words g3-geometry-options',after:s.name};
 });
@@ -193,15 +193,15 @@ const tiles=(w,h,cut=0)=>svg(Array.from({length:w*h},(_,i)=>{const x=i%w,y=Math.
 reg('area3','Area Tiles','넓이 타일','3.GSR.7.1–7.3 · 3.GSR.8.2',lv=>{
  if (gap50Next('area3')) return gap50Rect(lv, true);
  const w=2+rnd(6),h=2+rnd(4),cut=lv>1&&rnd(2),ans=w*h-(cut?h-1:0);
- return q(B('Each tile is 1 square unit. What is the area?','한 칸의 넓이는 1제곱단위(square unit)예요. 넓이는 몇 제곱단위일까요?'),tiles(w,h,cut),ans,[ans+1,ans+w],B(`${ans} square units`,`${ans}제곱단위`));
+ return q(B('Each tile is 1 square unit. What is the area?','한 칸의 넓이는 1제곱단위(square unit)예요. 넓이는 몇 제곱단위일까요?'),tiles(w,h,cut),ans,(()=>{const s=rnd(2)?1:-1;return cut?[w*h,w*h===ans+s?ans-s:ans+s]:[ans+s,ans+(rnd(2)?w:-w)];})(),B(`${ans} square units`,`${ans}제곱단위`));
 });
 reg('perimeter3','Perimeter Plans','둘레 설계','3.GSR.8.1–8.2',lv=>{
  if (gap50Next('perimeter3')) return gap50Rect(lv, false);
  const w=2+rnd(7),h=2+rnd(5),ans=2*(w+h);
  const scale=125/Math.max(w,h),W=w*scale,H=h*scale,x=160-W/2,y=35;
  const show=svg(`<rect x="${x}" y="${y}" width="${W}" height="${H}" fill="#fff2dd" stroke="#234" stroke-width="2"/>${text(160,y-10,`${w} cm`)}${text(160,y+H+22,`${w} cm`)}${text(x-30,y+H/2,`${h} cm`)}${text(x+W+30,y+H/2,`${h} cm`)}`,H+65);
- if(lv>1&&rnd(2))return q(B(`A rectangle has perimeter ${ans} cm and length ${w} cm. What is its width in cm?`,`직사각형 둘레는 ${ans}cm, 가로는 ${w}cm예요. 세로는 몇 cm일까요?`),panel(`<div class="g3-time">${w} + n + ${w} + n = ${ans}</div>`),h,[h+1,h+2]);
- return q(B('Add the outside edges. What is the perimeter in cm?','네 변의 길이를 모두 더해요. 둘레는 몇 cm일까요?'),show,ans,[ans+2,ans-2],B(`${w} + ${h} + ${w} + ${h} = ${ans} cm`,`${w} + ${h} + ${w} + ${h} = ${ans}cm`));
+ if(lv>1&&rnd(2))return q(B(`A rectangle has perimeter ${ans} cm and length ${w} cm. What is its width in cm?`,`직사각형 둘레는 ${ans}cm, 가로는 ${w}cm예요. 세로는 몇 cm일까요?`),panel(`<div class="g3-time">${w} + n + ${w} + n = ${ans}</div>`),h,[2*h,rnd(2)?h+1:h-1]);
+ return q(B('Add the outside edges. What is the perimeter in cm?','네 변의 길이를 모두 더해요. 둘레는 몇 cm일까요?'),show,ans,[w+h,rnd(2)?ans+2:ans-2],B(`${w} + ${h} + ${w} + ${h} = ${ans} cm`,`${w} + ${h} + ${w} + ${h} = ${ans}cm`));
 });
 // Fixed-condition comparisons have one true explanation; no free design is scored.
 const gap50Turns={};
@@ -211,8 +211,8 @@ const gap50Rect=(lv,sameArea)=>{
  let [a,b,c,d]=pick(pairs);if(rnd(2))[a,b,c,d]=[c,d,a,b];if(rnd(2))[a,b]=[b,a];if(rnd(2))[c,d]=[d,c];
  // Orientation changes preserve the condition; the two shapes are never rotation-only equivalents.
  const A=a*b,C=c*d,P=2*(a+b),Q=2*(c+d),labels=[B('Same perimeter; different areas','둘레는 같고 넓이는 달라요'),B('Same area; different perimeters','넓이는 같고 둘레는 달라요'),B('Same area and perimeter','넓이와 둘레가 모두 같아요')];
- const rect=(x,w,h,name)=>{const s=80/Math.max(w,h);return `<rect x="${x}" y="20" width="${w*s}" height="${h*s}" fill="#d4eafa" stroke="#234"/>${text(x+40,15,`${name}: ${w} × ${h}`)}`;};
- const model=svg('<rect width="320" height="105" rx="6" fill="#fff"/>'+rect(20,a,b,'A')+rect(180,c,d,'B'),105)+panel(L(B('Side lengths: units. Area: square units.','변 길이: 단위. 넓이: 제곱단위.')));
+ const rect=(x,w,h,name)=>{const s=80/Math.max(a,b,c,d);return `<rect x="${x}" y="20" width="${w*s}" height="${h*s}" fill="#d4eafa" stroke="#234"/>${text(x+40,15,`${name}: ${w} × ${h}`)}`;};
+ const model=svg('<rect width="320" height="105" rx="6" fill="#fff"/>'+rect(20,a,b,'A')+rect(180,c,d,'B'),105)+panel(L(B('Side lengths are in units; area is in square units.','변의 길이는 단위, 넓이는 제곱단위로 나타내요.')));
  if(lv===1)return q(B('Compare the two rectangles. Which statement is true?','두 직사각형을 비교해요. 무엇이 같고 다를까요?'),model,labels[sameArea?1:0],labels.filter((_,i)=>i!==(sameArea?1:0)),B(`Areas ${A}, ${C}; perimeters ${P}, ${Q}.`,`넓이는 ${A}, ${C}제곱단위, 둘레는 ${P}, ${Q}단위예요.`));
  const evidence=(first,second)=>sameArea?`${a} × ${b} ${first} ${c} × ${d}; ${P} ${second} ${Q}`:`2 × (${a} + ${b}) ${first} 2 × (${c} + ${d}); ${A} ${second} ${C}`;
  return q(B(sameArea?'Which evidence shows equal areas but different perimeters?':'Which evidence shows equal perimeters but different areas?',sameArea?'넓이는 같고 둘레는 다르다는 근거는?':'둘레는 같고 넓이는 다르다는 근거는?'),model,evidence('=','≠'),[evidence('≠','≠'),evidence('=','=')]);

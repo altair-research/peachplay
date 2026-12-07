@@ -30,8 +30,8 @@ reg('compare3','Compare Big Numbers','큰 수 비교','3.NR.1.2',lv=>{
  return {ask:B('Which sign belongs in the box?','□ 안에 알맞은 기호를 골라요.'),show:eq(`${a} □ ${b}`),opts:['<','=','>'].map(s=>({html:`<span class="num">${s==='<'?'&lt;':s==='>'?'&gt;':s}</span>`,ok:s===(a<b?'<':a>b?'>':'=')})),after:B(`${a} ${a<b?'<':a>b?'>':'='} ${b}`,`${a} ${a<b?'<':a>b?'>':'='} ${b}`)};
 });
 reg('round3','Near Tens and Hundreds','몇십, 몇백으로 반올림','3.NR.1.3',lv=>{
- const step=lv===1?10:pick([10,100]),n=rnd(lv===1?101:1001),lo=Math.floor(n/step)*step,hi=lo+step,a=Math.floor(n/step+0.5)*step,x=25+(n-lo)/step*250;
- return q(B(`Round to the nearest ${step}. If it is halfway, choose the larger multiple.`,`${step===10?'몇십':'몇백'}으로 반올림(rounding)해요. 딱 중간이면 더 큰 수를 골라요.`),panel(`<svg viewBox="0 0 300 100" role="img" aria-label="${lo} — ${n} — ${hi}"><path d="M25 50 H275 M25 42 V58 M275 42 V58" stroke="currentColor" stroke-width="2"/><circle cx="${x}" cy="50" r="6" fill="#ba4a22"/><text x="${x}" y="25" text-anchor="middle">${n}</text><text x="25" y="82" text-anchor="middle">${lo}</text><text x="275" y="82" text-anchor="middle">${hi}</text></svg>`),a,[a===lo?hi:lo,a===lo?(lo>=step?lo-step:hi+step):a+step],B(`${n} → ${a}`,`${n} → ${a}`));
+ const step=lv===1?10:pick([10,100]),n=(v=>v%step?v:Math.max(1,v-1-rnd(step-1)))(rnd(lv===1?101:1001)),lo=Math.floor(n/step)*step,hi=lo+step,a=Math.floor(n/step+0.5)*step,x=25+(n-lo)/step*250;
+ return q(B(`Round to the nearest ${step}. If it is halfway, choose the larger multiple.`,`${step===10?'몇십':'몇백'}으로 반올림(rounding)해요. 딱 중간이면 더 큰 수를 골라요.`),panel(`<svg viewBox="0 0 300 100" role="img" aria-label="${lo} — ${n} — ${hi}"><path d="M25 50 H275 M25 42 V58 M275 42 V58 M150 45 V55" stroke="currentColor" stroke-width="2"/><circle cx="${x}" cy="50" r="6" fill="#ba4a22"/><text x="${x}" y="25" text-anchor="middle">${n}</text><text x="25" y="82" text-anchor="middle">${lo}</text><text x="275" y="82" text-anchor="middle">${hi}</text></svg>`),a,[a===lo?hi:lo,a===lo?(lo>=step?lo-step:hi+step):a+step],B(`${n} → ${a}`,`${n} → ${a}`));
 });
 reg('addsub3','Calculation Strategies','여러 방법으로 계산하기','3.PAR.2.1',lv=>{
  const a=100+rnd(700),b=10+rnd(Math.min(190,1000-a)),minus=!!rnd(2),ans=minus?a-b:a+b;
@@ -47,7 +47,7 @@ reg('barstory3','Bar Stories','막대 그림 문제','3.PAR.2.2',lv=>{
  return q(asks[m],panel(`<div class="g3-bar"><span style="flex:${a}">${v[0]}</span><span style="flex:${b}">${v[1]}</span></div><div>${v[2]}</div>`),ans,[ans+10,ans+100],B(`${a} + ${b} = ${t}`,`${a} + ${b} = ${t}`));
 });
 reg('array3','Multiplication Arrays','곱셈 배열','3.PAR.3.2',lv=>{
- if(lv===2){const r=2+rnd(7),c=2+rnd(7),removed=1+rnd(c-1);return q(B(`Remove ${removed} dots from this array. How many remain?`,`이 배열에서 점 ${removed}개를 빼면 몇 개가 남나요?`),dots(r,c),r*c-removed,[r*c,r*c+removed]);}
+ if(lv===2){const r=2+rnd(7),c=2+rnd(7),removed=1+rnd(c-1);return q(B(`Remove ${removed} dot${removed>1?'s':''} from this array. How many remain?`,`이 배열에서 점 ${removed}개를 빼면 몇 개가 남나요?`),dots(r,c),r*c-removed,[r*c,r*c+removed]);}
  // 11-18 bank widening: rows 2-6 × 2-9 dots, and half the time "which multiplication matches this array?"
  const r=2+rnd(5),c=2+rnd(8);
  if(rnd(2)){const right=`${r} × ${c}`,wrong=shuffle([r+c!==r*c?`${r} + ${c}`:`${r} + ${c+1}`,`${r+1} × ${c}`,`${r} × ${c-1}`]).slice(0,2);
@@ -68,7 +68,7 @@ reg('factfamily3','Related Facts','곱셈과 나눗셈의 관계','3.PAR.3.2',lv
 reg('splitmultiply3','Split to Multiply','쪼개서 곱하기','3.PAR.3.3',lv=>{
  if(lv===2){const a=2+rnd(4),b=1+rnd(4),c=2+rnd(8),ans=b*c;return q(B(`There are ${a+b} rows of ${c}, and the top ${a} rows are packed away. How many dots remain?`,`한 줄에 ${c}개씩 ${a+b}줄이에요. 위 ${a}줄을 치우면 몇 개가 남나요?`),dots(a+b,c,a),ans,[(a+b)*c,a*c],B(`${a+b} × ${c} − ${a} × ${c} = ${ans}`,`${a+b} × ${c} − ${a} × ${c} = ${ans}`));}
  const a=2+rnd(4),b=1+rnd(4),c=2+rnd(5);   // 11-18: 2-5 rows + 1-4 rows, 2-6 in each row (was 36 distinct)
- return q(B('Add the two parts. How many dots altogether?','두 부분을 합쳐요. 점은 모두 몇 개일까요?'),dots(a+b,c,a),(a+b)*c,[a*c,b*c],B(`${a} × ${c} + ${b} × ${c} = ${(a+b)*c}`,`${a} × ${c} + ${b} × ${c} = ${(a+b)*c}`));
+ return q(B('Add the two parts. How many dots altogether?','두 부분을 합쳐요. 점은 모두 몇 개일까요?'),dots(a+b,c,a),(a+b)*c,[a*c,a===b?(a+b-1)*c:b*c],B(`${a} × ${c} + ${b} × ${c} = ${(a+b)*c}`,`${a} × ${c} + ${b} × ${c} = ${(a+b)*c}`));
 });
 reg('multiplytens3','Multiply Tens','몇십 곱하기','3.PAR.3.5',lv=>{
  if(lv===2){const packs=2+rnd(7),each=10*(1+rnd(8)),used=1+rnd(9);return q(B(`${packs} packs hold ${each} sheets each, and you use ${used} sheets. How many remain?`,`${packs}묶음에 종이가 ${each}장씩 있어요. ${used}장을 쓰면 몇 장이 남나요?`),'',packs*each-used,[packs*each,packs*each+used]);}
