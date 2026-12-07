@@ -195,8 +195,11 @@ const DIAG = { active: false };                    // quick-check mode (see prof
 const lvl = (id) => (DIAG.active ? (DIAG.lv || 1) : SESSION.review ? SESSION.review[SESSION.n].lv : SESSION.easyLevel ? 1 : stat(id).level);
 
 // Speech is always paired with visible text/visuals, so muted devices (and missing voices) still work.
+// 12-07: what was asked to be spoken, newest last, so quiz() can tell whether a question's extra words were already said.
+const SAID_LOG = [];
 function say(text, lang, keepQueue) {
   try {
+    if (text) { SAID_LOG.push(String(text)); if (SAID_LOG.length > 60) SAID_LOG.splice(0, 30); }
     if (S.muted || S.voiceOff || !('speechSynthesis' in window) || !text) return;
     if (!keepQueue) speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
@@ -227,6 +230,7 @@ function spreadNums(a, step = 1, big = 10) {
 // voice is clipped. Say it twice, a little slower, as two separate utterances so there is a natural pause.
 function sayWord(word, keepQueue) {
   try {
+    if (word) { SAID_LOG.push(String(word)); if (SAID_LOG.length > 60) SAID_LOG.splice(0, 30); }
     if (S.muted || S.voiceOff || !('speechSynthesis' in window) || !word) return;
     if (!keepQueue) speechSynthesis.cancel();
     for (let k = 0; k < 2; k++) {
@@ -625,7 +629,19 @@ function quiz(game, item, ctx = {}) {
     if (S.lang === 'en') LANGUAGE_PAIRS.forEach((ko, en) => { if (/[가-힣]/.test(ko) && !/[가-힣]/.test(en)) text = text.replaceAll(ko, en); });
     return text;
   };
-  const ask = () => { say(item.askSay ? question(item.askSay) : heading() + question(item.ask)); if (item.askExtra && S.lang === 'ko') (item.askExtra.word ? sayWord(item.askExtra.t, true) : say(item.askExtra.t, item.askExtra.lang, true)); };
+  // 12-07 (live listen check, user: sound is English first): askExtra — the word to listen to, the clue, the sentence — was
+  // spoken only in Korean, so in English 42 games never said it (endsound "moon", "Spell it." with no word). English now says
+  // it too, after the question, unless the question or the game's own handler (run in the same turn) already said it.
+  const extraSay = () => item.askExtra.word ? sayWord(item.askExtra.t, true) : say(item.askExtra.t, item.askExtra.lang, true);
+  const flat = x => String(x).toLowerCase().replace(/[^a-z0-9가-힣]+/g, ' ').trim();
+  const ask = () => {
+    const mark = SAID_LOG.length;
+    say(item.askSay ? question(item.askSay) : heading() + question(item.ask));
+    if (!item.askExtra || !item.askExtra.t) return;
+    if (S.lang === 'ko') return extraSay();
+    setTimeout(() => { if (view().firstElementChild !== root0) return; const need = flat(item.askExtra.t).split(' ').filter(Boolean), heard = new Set(flat(SAID_LOG.slice(mark).join(' ')).split(' ')); if (need.length && !need.every(w => heard.has(w))) extraSay(); }, 0);
+  };
+  const root0 = view().firstElementChild;
   $('#sp').onclick = ask; ask();
   if (!ctx.step) addPrevButton();
   const root = view().firstElementChild, still = () => view().firstElementChild === root;
