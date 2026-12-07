@@ -5,7 +5,26 @@
   addEventListener('resize', () => activeFit?.());
   const signature = item => JSON.stringify([item.ask, item.askSay || '', (item.show || '').replace(/style="[^"]*"/g,''), item.opts.filter(o=>o.ok).map(o=>[o.html,o.label || ''])]);
   const text = (en, ko) => L(B(en, ko));
+  // 12-07 (user tried count: the demo said "Tap one picture" but the game wants a number): the demo says the game's own
+  // question and names what the child taps, read from the choices themselves.
+  const optText = o => { const d = document.createElement('div'); d.innerHTML = o.html || ''; return ((d.textContent || '') + ' ' + (o.label ? (typeof o.label === 'string' ? o.label : o.label.en || '') : '')).trim(); };
+  const kindOf = item => {
+    const ts = item.opts.map(optText), pic = o => /<(svg|img)|class="[^"]*(emo|pic|art)/.test(o.html || '');
+    if (ts.every(t => /^\d+([.,]\d+)?$/.test(t))) return 'number';
+    if (ts.every(t => /^[A-Za-z]$/.test(t))) return 'letter';
+    if (item.opts.every(o => pic(o)) || ts.every(t => !/[A-Za-z0-9가-힣]/.test(t))) return 'picture';
+    if (ts.every(t => /^[A-Za-z' -]+$/.test(t))) return 'word';
+    return 'answer';
+  };
+  const KIND = { number: ['number', '숫자를'], letter: ['letter', '글자를'], picture: ['picture', '그림을'], word: ['word', '낱말을'], answer: ['answer', '답을'] };
+  const askOf = item => { const t = L(item.askSay || item.ask || B('', '')).trim(); return t && !/[.?!。]$/.test(t) ? t + '.' : t; };
+  const narration = (item, board) => {
+    const k = KIND[kindOf(item)], q = askOf(item);
+    if (board) return text(`Watch. ${q} Join one top picture to one bottom picture. The picture left over shows which group has more. Then it is your turn.`, `보아요. ${q} 위 그림 하나와 아래 그림 하나를 이어요. 남는 그림이 있는 쪽이 더 많아요. 다음은 내 차례예요.`);
+    return text(`Watch. ${q} The finger taps the right ${k[0]}. Then it is your turn.`, `보아요. ${q} 손가락이 맞는 ${k[1]} 눌러요. 다음은 내 차례예요.`).replace(/\s+/g, ' ');
+  };
   window.PictureDemo = {
+    kindOf, narration,
     intercept(game, item) {
       const demoId = item.thinking ? game.id + '-thinking' : game.id;
       if (pending && pending.id === demoId) {
@@ -27,7 +46,7 @@
           !(['P', 'K'].includes(gradeOf(game)) || gradeOf(game)==='both' && kidGrade()==='K') || S.demoSeen?.[demoId]) return false;
       const key = signature(item);
       view().innerHTML = `<section class="picture-demo" aria-label="${text('Watch first', '먼저 보아요')}">
-        <div class="prompt">👀 ${text('Watch first', '먼저 보아요')}<button class="say" id="demoSay" aria-label="${T().listen}">🔊</button></div>
+        <div class="prompt">👀 ${text('Watch first', '먼저 보아요')}${gradeOf(game) === 'P' ? '' : `<span class="demo-ask">${askOf(item)}</span>`}<button class="say" id="demoSay" aria-label="${T().listen}">🔊</button></div>
         <div class="demo-stage"><div class="demo-material">${item.show || ''}</div>
         <div class="demo-options" style="--demo-cols:${item.opts.length>3?2:item.opts.length}">${item.opts.map(o => `<div class="demo-option">${o.html}${o.label ? `<span class="ol">${labelText(o.label)}</span>` : ''}</div>`).join('')}</div></div>
         <span class="demo-finger" aria-hidden="true">👆</span>
@@ -93,14 +112,15 @@
           if (st.tap && k === steps.length - 2) await new Promise(r => setTimeout(r, 900));   // let the leftover glow be seen
         }
       };
-      $('#demoSay').onclick = () => say(board ? text('Watch. Join one top picture to one bottom picture. The picture left over shows which group has more. Then it is your turn.', '보아요. 위 그림 하나와 아래 그림 하나를 이어요. 남는 그림이 있는 쪽이 더 많아요. 다음은 내 차례예요.') : text('Watch. Tap one picture. Then it is your turn.', '보아요. 그림 하나를 눌러요. 다음은 내 차례예요.'));
+      $('#demoSay').onclick = () => say(narration(item, board));
       $('#demoReplay').onclick = replay;
       $('#demoGo').onclick = () => {
         run++; finger.getAnimations().forEach(x => x.cancel()); S.demoSeen ||= {}; S.demoSeen[demoId] = true; save();
         pending = {id: demoId, key, tries: 0}; game.play();
       };
       // fix91: the example pictures look tappable; a tap starts the real question like My turn. Nothing is scored.
-      root.querySelector('.demo-options').onclick = e => { if (e.target.closest('.demo-option')) $('#demoGo').click(); };
+      // 12-07: a tap on the material (the ducks to count) also starts the real question, so no tap does nothing.
+      root.querySelector('.demo-stage').onclick = () => $('#demoGo').click();
       requestAnimationFrame(replay); $('#demoGo').focus();
       return true;
     },
