@@ -209,11 +209,18 @@ function say(text, lang, keepQueue) {
 // 11-11 (sweep after the user's child found shortcuts): generic number distractors were always on the same side
 // (answer +1/+10 -> always the smallest; answer +-step -> always the middle). spreadNums gives two distractors at the
 // same distances but on a random side, so the answer's place in size order changes. Never below 0, never a duplicate.
+// 12-06 (12-03 math check: "21000 ; 20999", "0.025 ; 0.026" — a neighbour by 1 is not a mistake a child makes): one distractor
+// is a near miss at a sensible place (1 / 10 / 100, or the step), the other a real slip: place shift (x10, /10), the two
+// last digits swapped, or off by the 'big' amount. Sides stay random, so the answer's size order still varies.
 function spreadNums(a, step = 1, big = 10) {
-  const r = x => Math.round(x * 1e6) / 1e6;
-  const sets = big ? [[step, big], [-step, big], [-step, -big], [step, -big]] : [[step, -step], [step, 2 * step], [-step, -2 * step]];
-  const ok = shuffle(sets).map(([x, y]) => [r(a + x), r(a + y)]).filter(([x, y]) => x >= 0 && y >= 0 && x !== a && y !== a && x !== y);
-  return ok[0] || [r(a + step), r(a + (big || 2 * step))];
+  const r = x => Math.round(x * 1e6) / 1e6, ok = x => x >= 0 && x !== a && Number.isFinite(x);
+  const s = big ? (a >= 1000 ? pick([10, 100]) : a >= 100 ? pick([1, 10]) : 1) : step;
+  const swap = big && a >= 10 && Number.isInteger(a) && a % 10 !== Math.floor(a / 10) % 10 ? Math.floor(a / 100) * 100 + (a % 10) * 10 + Math.floor(a / 10) % 10 : -1;
+  const near = shuffle([r(a + s), r(a - s)]).filter(ok);
+  const fs = (big ? [r(a + big), r(a - big), swap, a >= 10 ? r(a * 10) : -1, a % 10 === 0 ? r(a / 10) : -1] : [r(a + 2 * step), r(a - 2 * step), r(a * 10), r(a / 10)]).filter(x => ok(x) && x !== near[0]);
+  const up = fs.filter(x => x > a), down = fs.filter(x => x < a), far = shuffle(up.length && down.length ? pick([up, down]) : fs);
+  const two = [near[0], far[0]].filter(x => x !== undefined);
+  return two.length === 2 && two[0] !== two[1] ? shuffle(two) : [r(a + step), r(a + (big || 2 * step))];
 }
 
 // 11-11 (user: sight word "pronunciation is not good"): a lone short word (to, do, of) said once by a speech

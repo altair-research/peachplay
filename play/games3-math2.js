@@ -137,7 +137,7 @@ const STORIES=[
  (a,b)=>[B(`A rope is ${a} yards long. You use ${b} yards. How many yards are left?`,`밧줄 길이가 ${a}야드예요. ${b}야드를 쓰면 몇 야드가 남을까요?`),a-b,'−','yards','야드']];
 reg('measure3','Choose a Unit','알맞은 단위','3.MDR.5.5',lv=>{
  if(lv>1){
-  if(rnd(2)){const a=10+rnd(51),b=2+rnd(Math.min(30,a-3)),[ask,ans,op,ue,uk]=pick(STORIES)(a,b),other=op==='+'?a-b:a+b;return q(ask,'',ans,w2(ans,[other,ans+10,ans+1,Math.max(1,ans-1)]),B(`${a} ${op} ${b} = ${ans} ${ue}`,`${a} ${op} ${b} = ${ans}${uk}`));}
+  if(rnd(2)){const a=10+rnd(51),b0=2+rnd(Math.min(30,a-3)),b=b0*2===a?b0+1:b0/* 12-06: a=2b made a−b equal b (answer shown in the story) */,[ask,ans,op,ue,uk]=pick(STORIES)(a,b),other=op==='+'?a-b:a+b;return q(ask,'',ans,w2(ans,[other,ans+10,ans+1,Math.max(1,ans-1)]),B(`${a} ${op} ${b} = ${ans} ${ue}`,`${a} ${op} ${b} = ${ans}${uk}`));}
   const t=pick(THINGS.filter(x=>x[4])),D=DIM[t[0]],u=D.units[t[3]],far=t[4]==='S'?D.units[D.units.length-1]:D.units[0];
   return {ask:B(`Which unit is the BEST choice to measure the ${D.cap} of ${t[1]}?`,`${t[2]}의 ${D.ko}를 잴 때 가장 알맞은 단위는?`),opts:opts(u,[far,pick(otherUnits(t[0]))]),cls:'words g3-geometry-options',after:u};
  }
