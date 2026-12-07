@@ -139,8 +139,10 @@ function importScreen() {
     <button class="link" id="b">${T().back}</button>`;
   $('#b').onclick = intro;
   if (window.SchoolResults) { $('#srIr').onclick = () => window.SchoolResults.irScreen(); $('#srCk').onclick = () => window.SchoolResults.checkScreen(); }
-  $('#file').onchange = () => { const f = $('#file').files[0]; $('#fileName').textContent = f ? f.name : ''; };
-  $('#go').onclick = async () => {
+  // 12-07 (plan A ③, "report card -> Today's 10 minutes in 3 taps"): choosing a file reads it at once (no extra "Read it" tap),
+  // and the result's main button starts Today's 10 minutes, re-planned from the new picks. Pasted text still uses "Read it".
+  $('#file').onchange = () => { const f = $('#file').files[0]; $('#fileName').textContent = f ? f.name : ''; if (f) read(); };
+  const read = async () => {
     const out = $('#result'); out.textContent = '…';
     try {
       const f = $('#file').files[0];
@@ -154,12 +156,16 @@ function importScreen() {
       save();
       out.innerHTML = `<p>✅ ${T().found(parsed.items.length, graded.length)}</p>
         ${sc.unmapped.length ? `<p class="note2">${T().unmapped}: ${sc.unmapped.join(' · ')}</p>` : ''}
-        <button class="next" id="seePicks">${T().seePicks}</button>
+        ${window.Today ? `<button class="next" id="todayGo">⏱️ ${L(B("Start Today's 10 minutes", '오늘 10분 시작'))}</button>` : ''}
+        <button class="${window.Today ? 'pill' : 'next'}" id="seePicks">${T().seePicks}</button>
         ${window.SchoolResults ? `<div><button class="pill" id="srCard">🗂️ ${L(B('Result card for grown-ups', '보호자용 결과 풀이 카드'))}</button></div>` : ''}`;
       $('#seePicks').onclick = () => picksScreen(false);
+      ($('#todayGo') || $('#seePicks')).scrollIntoView({ block: 'center' });
+      if (window.Today) $('#todayGo').onclick = () => { S.introSeen = true; if (S.today && !(S.today.step > 0)) S.today.d = ''; save(); window.Today.start(); };
       if (window.SchoolResults) $('#srCard').onclick = () => window.SchoolResults.cardScreen();
     } catch (e) { out.innerHTML = `<p class="warn">${T().readFail}</p>`; }
   };
+  $('#go').onclick = read;
 }
 
 // ---- screens ----

@@ -14,18 +14,22 @@
     good: B('Going well', '잘 되고 있어요'),
     more: B('Practise more', '더 연습해요'),
     school: B('from school results', '학교 결과 기준'),
-    next: B('Next week, three things', '다음 주에 할 것 3가지'),
+    next: B('Next week', '다음 주에 할 것'),
     app: (area, game) => B(`In the app: ${area} — play ${game} (or Today's 10 minutes picks it).`, `앱에서: ${area} — ${game} (오늘 10분이 골라 줘요).`),
     appArea: (area) => B(`In the app: ${area} — Today's 10 minutes picks the game.`, `앱에서: ${area} — 오늘 10분이 게임을 골라 줘요.`),
     home: B('At home', '집에서'),
     talk: B('Ask', '물어보기'),
     copy: B('Copy as text', '글로 복사'),
     copied: B('Copied', '복사했어요'),
+    teacher: (en) => B(`To the teacher: "We practised ${en} at home this week."`, `선생님께 영어로 한마디: "We practised ${en} at home this week."`),
     note: B('Made on this device only, from practice records. It is not a school grade.', '이 기기 안에서만 연습 기록으로 만들어요. 학교 성적이 아니에요.'),
   };
   const dayStart = (back) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - back); return Math.floor(d.getTime() / 1000); };
   const acc = rows => rows.length ? rows.filter(r => r[3] === 1).length / rows.length : null;
   const pct = v => Math.round(100 * v);
+  // 12-07 (plan A ④, Korean parent report): a Korean screen shows the school area in Korean AND in the English the teacher and
+  // the report card use, e.g. "수와 연산 (Number and Operations)", so the parent can talk with the school in its own words.
+  const nm = (n, L) => { const t = L(n); return n && n.en && t !== n.en ? `${t} (${n.en})` : t; };
 
   function data(source = S, weak = null) {
     const all = window.LearnLog.clean(source.log).filter(r => !(r[5] & 2) && gameById(r[1]) && gradeOf(gameById(r[1])) !== 'P');
@@ -61,22 +65,23 @@
   function lines(d, translate = L, grade = kidGrade()) {
     const L = translate;
     if (!d.week.length && !d.more.length && !d.thinking.count) return null;
-    const out = { head: [], good: d.good.map(a => `${L(a.dom.n)} ${pct(a.now)}%`), more: d.more.map(a => L(a.dom.n)), todo: [] };
+    const out = { head: [], good: d.good.map(a => `${nm(a.dom.n, L)} ${pct(a.now)}%`), more: d.more.map(a => nm(a.dom.n, L)), todo: [] };
     if (d.week.length) {
       out.head.push(L((d.thinking.count ? TX.ordinaryDays : TX.days)(d.days, d.week.length)));
       out.head.push(L(TX.acc(pct(acc(d.week)), d.prev.length >= 5 ? pct(acc(d.prev)) : null)));
     } else if (d.thinking.count) out.head.push(L(TX.ordinaryDays(d.days, 0)));
     else out.head.push(L(TX.none));
-    out.head.push(L(window.LearnLog.thinkingText(d.thinking.count, d.thinking.correct)));
+    if (d.thinking.count) out.head.push(L(window.LearnLog.thinkingText(d.thinking.count, d.thinking.correct)));   // 12-07: no "0 of 0" line
     const focus = d.more[0];
     if (focus) {
       const g = missedGame(focus.rows);
-      out.todo.push(g ? L(TX.app(L(focus.dom.n), `${g.icon} ${L(g.title)}`)) : L(TX.appArea(L(focus.dom.n))));
+      out.todo.push(g ? L(TX.app(nm(focus.dom.n, L), `${g.icon} ${L(g.title)}`)) : L(TX.appArea(nm(focus.dom.n, L))));
       if (window.HomeCard && window.HomeCard.ACT[focus.k]) {
         const c = window.HomeCard.card(focus.k, today(), grade);
         out.todo.push(`${L(TX.home)}: ${L(c.home.t)}`);
         out.todo.push(`${L(TX.talk)}: ${L(c.talk.q)}`);
       }
+      if (focus.dom.n && focus.dom.n.en) out.todo.push(L(TX.teacher(focus.dom.n.en)));
     }
     return out;
   }
@@ -86,7 +91,7 @@
     const d = data(source, weak), x = lines(d, translate, source === S ? kidGrade() : 'K');
     const kpis = `<div class="grown-kpis"><div class="grown-kpi"><b>${d.days}</b><span>${L(PT.days)}</span></div><div class="grown-kpi"><b>${d.week.length}</b><span>${L(PT.answers)}</span></div><div class="grown-kpi"><b>${d.week.length ? pct(acc(d.week)) + '%' : '–'}</b><span>${L(PT.acc)}</span></div></div>`;
     const steady = a => a.week.length >= 8 && (a.now >= 0.8 || (a.then !== null && a.now - a.then >= 0.1));
-    const areaRows = d.areas.filter(a => a.week.length >= 5).map(a => `<tr><td>${L(a.dom.n)}</td><td><span class="grown-meter" aria-hidden="true"><i style="width:${pct(a.now)}%"></i></span>${pct(a.now)}%</td><td><span class="grown-status ${steady(a) ? '' : 'practice'}">${L(steady(a) ? B('Steady', '안정') : B('Practising', '연습 중'))}</span></td></tr>`).join('');
+    const areaRows = d.areas.filter(a => a.week.length >= 5).map(a => `<tr><td>${nm(a.dom.n, L)}</td><td><span class="grown-meter" aria-hidden="true"><i style="width:${pct(a.now)}%"></i></span>${pct(a.now)}%</td><td><span class="grown-status ${steady(a) ? '' : 'practice'}">${L(steady(a) ? B('Steady', '안정') : B('Practising', '연습 중'))}</span></td></tr>`).join('');
     const areaTable = areaRows ? `<div class="tablewrap"><table><thead><tr><th>${L(B('School area', '학교 영역'))}</th><th>${L(PT.acc)}</th><th>${L(B('Practice', '연습'))}</th></tr></thead><tbody>${areaRows}</tbody></table></div>` : '';
     const body = !x ? `<p>${L(TX.none)}</p>` : `${x.head.map(t => `<p>${t}</p>`).join('')}
       ${x.good.length ? `<p class="wk-good">✅ <b>${L(TX.good)}</b> ${x.good.join(' · ')}</p>` : ''}
