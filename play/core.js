@@ -398,7 +398,8 @@ function recentKey(key) {
   return (a >>> 0).toString(16).padStart(8, '0') + (b >>> 0).toString(16).padStart(8, '0');
 }
 
-// Retry at most eight times so a small pool can still deliver a round.
+// Retry at most 20 times so a small pool can still deliver a round. 12-06 (plan A, K core audit): 8 tries still let one
+// repeat through in about 1 of 30 rounds in addsub, numline and shapes3d; 20 tries cost only a few extra item builds.
 function dup(game, key) {
   if (SESSION.review) return false;
   const history = S.recent ||= Object.create(null);
@@ -410,7 +411,7 @@ function dup(game, key) {
   }
   const keys = history[id], hash = recentKey(key);
   game._tries ||= 0;
-  if (keys.includes(hash) && game._tries < 8) { game._tries++; return true; }
+  if (keys.includes(hash) && game._tries < 20) { game._tries++; return true; }
   game._tries = 0;
   keys.push(hash);
   if (keys.length > RECENT_ITEMS) keys.shift();
