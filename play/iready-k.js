@@ -81,7 +81,7 @@
     return `<section class="irk-area" data-k="${a.k}"><h3><span class="irk-ic" aria-hidden="true">${a.icon}</span><span class="irk-names"><b>${L(a.kid)}</b><small>${dot(a.k)}i-Ready · ${irName(a.k)}</small></span><button class="home-say irk-say" data-say="${L(a.kid).replace(/"/g, '&quot;')}" aria-label="${T().listen}: ${L(a.kid)}">🔊</button></h3><div class="menu">${gs.map(gameBtn).join('')}</div></section>`;
   };
   function open() {
-    mode = true; relook(); document.body.classList.remove('grown'); hideCrumbs();
+    leavePlay(); mode = true; relook(); document.body.classList.remove('grown'); hideCrumbs();
     const s = placed(), hasPlace = s && Object.keys(s.ir).length;
     // 서연 11-20: the two things grown-ups want most (diagnostic practice, entering results) were at the very bottom.
     view().innerHTML = `<h1>📝 ${L(B('i-Ready K practice', 'i-Ready K 준비'))}</h1>

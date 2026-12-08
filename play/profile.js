@@ -79,7 +79,8 @@ function startDiag(scope) {
   DIAG.items = buildCheck(DIAG.scope); DIAG.active = true; DIAG.i = 0; DIAG.res = []; DIAG.busy = false; diagStep();
 }
 function diagStep() {
-  if (DIAG.i >= DIAG.items.length) return finishDiag();
+  if (DIAG.i >= DIAG.items.length) { leavePlay(); return finishDiag(); }
+  playEnglish();
   if (DIAG.adapt) DIAG.items[DIAG.i] = DIAG.adapt.next();                     // adaptive practice chooses each question from the last answer
   const it = DIAG.items[DIAG.i]; DIAG.lv = it.lv; gameById(it.id).play();
 }

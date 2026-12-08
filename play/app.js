@@ -134,7 +134,7 @@ function goalHtml(compact = false) {
   const done = fractions.reduce((sum, m) => sum + Math.min(+m[1], +m[2]), 0), total = fractions.reduce((sum, m) => sum + +m[2], 0) || GOAL;
   return `<section class="quest-card"><div class="quest-ring" style="--quest-pct:${Math.min(100, 100 * done / total)}" aria-hidden="true"><span>${done}/${total}</span></div><div class="quest-content"><h2>${L(B("Today's quest", '오늘의 퀘스트'))}</h2>${html}${tailored && st > 1 ? `<small>🔥 ${L(B(`${st} days in a row`, `${st}일 연속`))}</small>` : ''}</div></section>`;
 }
-const PREFS = [['sfxOff', '🎵', B('Sound effects', '효과음'), true], ['voiceOff', '🗣️', B('Read-aloud voice', '읽어 주는 목소리'), true], ['calm', '🌙', B('Less motion (no confetti or shaking)', '움직임 줄이기 (색종이·흔들림 없음)'), false], ['readable', '🔤', B('Easy-to-read letters', '읽기 쉬운 글꼴'), false]];
+const PREFS = [['koHelp', '🇰🇷', B('Korean help in games (games stay English; a small Korean line and 🔊한)', '게임 속 한국어 도움 (게임은 영어 그대로, 작은 한국어 줄과 🔊한)'), false], ['sfxOff', '🎵', B('Sound effects', '효과음'), true], ['voiceOff', '🗣️', B('Read-aloud voice', '읽어 주는 목소리'), true], ['calm', '🌙', B('Less motion (no confetti or shaking)', '움직임 줄이기 (색종이·흔들림 없음)'), false], ['readable', '🔤', B('Easy-to-read letters', '읽기 쉬운 글꼴'), false]];
 function applyPrefs() {
   if (!['auto', 'peachy', 'explorer'].includes(S.skin)) S.skin = 'auto';
   S.rounds ||= {};
@@ -150,7 +150,7 @@ function settings(focusKey, focusLook) {
   // the first two are stored as "off" switches so that older saves keep sound on
   const on = (p) => (p[3] ? !S[p[0]] : !!S[p[0]]);
   view().innerHTML = `<h1>⚙️ ${L(B('Settings', '설정'))}</h1><p class="tag">${L(B('These settings are saved for this child on this device.', '이 기기에서 이 아이에게만 저장돼요.'))}</p>
-    <div class="prefs"><button class="pref" id="langPick"><span class="pi">🌐</span><span class="pt">Language · 언어</span><span class="ps">${S.lang === 'ko' ? '한국어' : 'English'}</span></button>${LOOKS.map(p => { const cur = p[3].find(v => v[0] === (S[p[0]] || p[3][0][0])) || p[3][0]; return `<button class="pref look" data-look="${p[0]}"><span class="pi">${p[1]}</span><span class="pt">${L(p[2])}</span><span class="ps">${L(cur[1])}${p[0] === 'skin' ? `<small>${L(B('Now: ', '현재: '))}${document.body.classList.contains('skin-explorer') ? L(B('Explorer', '탐험가')) : L(B('Peachy', '피치'))}</small>` : ''}</span></button>`; }).join('')}${PREFS.map(p => `<button class="pref${on(p) ? ' on' : ''}" data-k="${p[0]}" aria-pressed="${on(p)}"><span class="pi">${p[1]}</span><span class="pt">${L(p[2])}</span><span class="ps">${on(p) ? L(B('On', '켜짐')) : L(B('Off', '꺼짐'))}</span></button>`).join('')}</div>
+    <div class="prefs"><button class="pref" id="langPick"><span class="pi">🌐</span><span class="pt">Language · 언어</span><span class="ps">${S.lang === 'ko' ? '한국어' : 'English'}<small>${L(B('Grown-up screens. Games are always in English.', '어른 화면 언어예요. 게임은 늘 영어예요.'))}</small></span></button>${LOOKS.map(p => { const cur = p[3].find(v => v[0] === (S[p[0]] || p[3][0][0])) || p[3][0]; return `<button class="pref look" data-look="${p[0]}"><span class="pi">${p[1]}</span><span class="pt">${L(p[2])}</span><span class="ps">${L(cur[1])}${p[0] === 'skin' ? `<small>${L(B('Now: ', '현재: '))}${document.body.classList.contains('skin-explorer') ? L(B('Explorer', '탐험가')) : L(B('Peachy', '피치'))}</small>` : ''}</span></button>`; }).join('')}${PREFS.map(p => `<button class="pref${on(p) ? ' on' : ''}" data-k="${p[0]}" aria-pressed="${on(p)}"><span class="pi">${p[1]}</span><span class="pt">${L(p[2])}</span><span class="ps">${on(p) ? L(B('On', '켜짐')) : L(B('Off', '꺼짐'))}</span></button>`).join('')}</div>
     ${window.Voice && 'speechSynthesis' in window ? `<div class="voice-pick"><h2>🗣️ ${L(B('Choose the voice', '목소리 고르기'))}</h2>${['en', 'ko'].map(lg => { const o = window.Voice.options(lg); if (!o.length) return ''; let cur = ''; try { cur = localStorage.getItem('pp.voice.' + lg) || ''; } catch (e) {} return `<label class="vp-row"><span>${lg === 'en' ? 'English' : '한국어'}</span><select data-vlang="${lg}"><option value="">${L(B('Best on this device (auto)', '이 기기에서 가장 좋은 목소리 (자동)'))}</option>${o.map(v => `<option value="${vEsc(v.uri)}"${v.uri === cur ? ' selected' : ''}>${vEsc(v.name)}${v.cloud ? ' ☁️' : ''}</option>`).join('')}</select><button class="pill" data-vtry="${lg}">▶ ${L(B('Try', '들어 보기'))}</button></label>`; }).join('')}<p class="tag">${L(B('☁️ = online voice: only the sentence is sent to the browser company to make the sound; no child information. When offline, a voice on this device is used.', '☁️ = 온라인 목소리: 소리를 만들려고 문장만 브라우저 회사로 가고, 아이 정보는 가지 않아요. 인터넷이 없으면 기기 안의 목소리를 써요.'))}</p></div>` : ''}
     <p class="offline-status" role="status" data-offline-status>${T()[window.peachOfflineState || 'offlinePreparing']}</p>
     ${kidGrade() === 'P' ? '' : `<button class="pill" id="learnerPrefs">${L(B('Child profile: learning approach', '아이 프로필: 학습 접근 방식'))}</button>`}
@@ -229,6 +229,7 @@ function challengeTable() {
 
 // A small question for grown-ups before the settings page (keeps the reset and backup buttons away from small children).
 function gate(next) {
+  leavePlay();
   document.body.classList.add('grown');
   const x = 6 + rnd(4), y = 6 + rnd(4);
   view().innerHTML = `<h1>🔒 ${T().grownups}</h1><p class="tag">${L(B(`Grown-ups only. What is ${x} × ${y}?`, `어른용 화면이에요. ${x} × ${y} = ?`))}</p>
@@ -299,7 +300,7 @@ $('#stkChip').onclick = () => { quitDiag(); stickerBook(); };
 $('#langBtn').onclick = () => {
   if (DIAG.active && !confirm(T().languageEndsPractice)) return;
   const from = S.lang, diagnostic = DIAG.active;
-  S.lang = from === 'en' ? 'ko' : 'en'; keptLang = null; save();
+  S.lang = from === 'en' ? 'ko' : 'en'; keptLang = null; if (S.lang === 'ko' && typeof S.koHelp !== 'boolean') S.koHelp = true; save();
   try { speechSynthesis.cancel(); } catch (_) {}
   if (diagnostic) { quitDiag(); home(); return; }
   if (LANGUAGE_SCREEN && LANGUAGE_SCREEN.root === view().firstElementChild) {
@@ -319,6 +320,7 @@ for (const name of ['home', 'subjectScreen', 'grownups', 'stickerBook', 'setting
   if (typeof window[name] !== 'function') continue;
   const original = window[name];
   window[name] = function (...args) {
+    leavePlay();   // 12-07: grown-up and home screens are in the chosen language again
     LANGUAGE_PAIRS.clear();
     document.body.classList.toggle('grown', ['grownups', 'prekGrownups', 'progressScreen', 'profilesScreen', 'faqScreen'].includes(name));
     const result = original.apply(this, args);
@@ -332,7 +334,7 @@ for (const name of ['home', 'subjectScreen', 'grownups', 'stickerBook', 'setting
 try {
   const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
   const landing = localStorage.getItem('peachy-landing-lang');
-  if (!['en', 'ko'].includes(saved.lang) && ['en', 'ko'].includes(landing)) S.lang = landing;
+  if (!['en', 'ko'].includes(saved.lang) && ['en', 'ko'].includes(landing)) { S.lang = landing; if (landing === 'ko' && typeof S.koHelp !== 'boolean') S.koHelp = true; }
 } catch (_) {}
 renderPeaches(); renderProfBtn();
 // Review link: index.html?game=<id> opens one game directly (for teachers and reviewers; works for hidden grades too). ?lang=ko|en sets the language for this visit only.
@@ -341,6 +343,7 @@ renderPeaches(); renderProfBtn();
   if (q.get('example') === '1') { Example.open(0, lg); return; }
   // A link's language is for this visit only; save() keeps the saved/Settings language (fix91).
   if ((lg === 'en' || lg === 'ko') && lg !== S.lang) { keptLang = S.lang; S.lang = lg; }
+  if (lg === 'ko') KO_HELP_VISIT = true;   // 12-07: a Korean review link shows the English game with Korean help (this visit only)
   document.documentElement.lang = S.lang;
   $('#langBtn').textContent = T().switchTo; renderNav();
   // &lv=1|2 (sample review links): start that game at the given level so a reviewer sees the exact screen being judged.

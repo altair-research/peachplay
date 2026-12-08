@@ -761,3 +761,7 @@ body:not(.muted):not(.voice-off) .show .auto-cap{padding-right:44px!important}
 .ix-pair{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.ix-pair .emo{font-size:clamp(28px,min(9vw,6dvh),56px)}
 /* P-len123: answer buttons of one question share one height where the screen is tall enough */
 @media (min-height:700px){.opts.words{display:grid;grid-auto-rows:1fr;grid-template-columns:minmax(0,460px);width:100%;justify-content:center;align-items:stretch}}
+/* 12-07 Korean help (grown-up setting): small Korean line under the English question; the English stays the main text. */
+.ko-help{display:flex;align-items:center;justify-content:center;gap:6px;margin:-2px auto 4px;max-width:92%;font-size:clamp(12px,1.9dvh,15px);line-height:1.25;color:var(--muted,#6b5a55);text-align:center}
+.ko-help .ko-say{font-size:12px;padding:2px 6px;min-height:0;flex:none}
+.ko-help .ko-t{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}

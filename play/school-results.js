@@ -153,6 +153,7 @@
   const gradeNote = () => { const s = read(); return s && s.grade !== kidGrade() ? `<p class="warn">${L(B(`Saved results are for ${s.grade === 'K' ? 'kindergarten' : 'grade ' + s.grade}, so they are not used now. Enter this grade's results.`, `저장된 결과는 ${s.grade === 'K' ? '유치원' : s.grade + '학년'} 것이라 지금은 쓰지 않아요. 이번 학년 결과를 넣어 주세요.`))}</p>` : ''; };
 
   function open(back, input = false) {
+    leavePlay();
     if (typeof back === 'function') backTo = back;
     if (kidGrade() === 'P') { S.introSeen = true; return home(); }
     const s = current();

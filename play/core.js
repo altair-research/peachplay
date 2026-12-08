@@ -54,7 +54,7 @@ function cleanState(s) {                                  // keeps only known, w
   if (isObj(s.homecard) && window.HomeCard) { const hc = window.HomeCard.clean(s.homecard); if (hc) o.homecard = hc; }
   if (Array.isArray(s.fluency) && window.Fluency) o.fluency = window.Fluency.clean(s.fluency);
   if (isObj(s.ladder)) o.ladder = { r: Math.min(99, Math.max(1, Math.floor(numOr(s.ladder.r, 1)))), low: s.ladder.low === 1 ? 1 : 0, best: Math.min(99, Math.max(1, Math.floor(numOr(s.ladder.best, 1)))), h: (Array.isArray(s.ladder.h) ? s.ladder.h : []).filter(e => Array.isArray(e) && e.length === 6 && /^\d{4}-\d{2}-\d{2}$/.test(e[0]) && e.slice(1).every(Number.isFinite)).slice(-40) };   // Number Ladder rung (games-ladder.js re-checks with Ladder.clean)
-  ['muted', 'introSeen', 'showK', 'sfxOff', 'voiceOff', 'calm', 'readable'].forEach(k => { if (typeof s[k] === 'boolean') o[k] = s[k]; });
+  ['muted', 'introSeen', 'showK', 'koHelp', 'sfxOff', 'voiceOff', 'calm', 'readable'].forEach(k => { if (typeof s[k] === 'boolean') o[k] = s[k]; });
   if (isObj(s.hist)) { o.hist = {}; Object.entries(s.hist).forEach(([d, v]) => { if (/^\d{4}-\d{2}-\d{2}$/.test(d) && isObj(v)) { const g = {}; if (isObj(v.g)) Object.entries(v.g).forEach(([id, x]) => { if (Array.isArray(x) && x.length === 2 && x.every(Number.isFinite)) g[id] = [Math.max(0, x[0]), Math.max(0, x[1])]; }); o.hist[d] = { r: Math.max(0, numOr(v.r)), w: Math.max(0, numOr(v.w)), g }; } }); }
   if (isObj(s.metWords)) {
     o.metWords = Object.fromEntries(Object.entries(s.metWords).filter(([word, date]) =>
@@ -75,12 +75,29 @@ const curKid = () => PROF.list.find(k => k.id === PROF.active) || PROF.list[0];
 const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const freshStat = () => ({ right: 0, wrong: 0, streak: 0, level: 1 });
 let S = { lang: 'en', peaches: 0, stats: {}, addr: { street: '', city: '' } };
-try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, cleanState(JSON.parse(raw))); } catch (e) {}
+try { const raw = localStorage.getItem(KEY); if (raw) { S = Object.assign(S, cleanState(JSON.parse(raw))); if (typeof S.koHelp !== 'boolean') S.koHelp = S.lang === 'ko'; } } catch (e) {}   // 12-07: a device that used Korean keeps Korean help on
 // fix91: a ?lang= link changes the language for this visit only. keptLang holds the language to save
 // (chosen in Settings, or English); the language button clears it because that is a real choice.
 let keptLang = null;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(keptLang ? { ...S, lang: keptLang } : S)); } catch (e) {} };
 const T = () => I18N[S.lang];
+// 12-07 (대표: "소리는 다 영어로. 한글은 보조" — children here learn at a US school): game screens always play in English
+// (text and voice). S.lang stays the grown-up's language for home, settings, reports and help; while a game is on screen
+// S.lang is 'en' and PLAY_FROM keeps the grown-up's choice (keptLang makes save() store it). Korean is help only: koHelpOn()
+// adds a small Korean line and a 🔊한 button under the English question (quiz) and Korean under English word labels.
+let PLAY_FROM = null, PLAY_KEPT = false, KO_HELP_VISIT = false;
+const koHelpOn = () => !!(S.koHelp || KO_HELP_VISIT);
+function playEnglish() {
+  if (S.lang === 'en' || window.__qaKeepLang) return;   // QA harness only: keeps Korean so the Korean text (used by Korean help) is still checked
+  PLAY_FROM = S.lang; if (!keptLang) { keptLang = S.lang; PLAY_KEPT = true; }
+  S.lang = 'en'; document.documentElement.lang = 'en';
+  if (typeof renderNav === 'function') renderNav(); if (typeof renderProfBtn === 'function') renderProfBtn();
+}
+function leavePlay() {
+  if (!PLAY_FROM) return;
+  S.lang = PLAY_FROM; PLAY_FROM = null; if (PLAY_KEPT) { keptLang = null; PLAY_KEPT = false; }
+  document.documentElement.lang = S.lang;
+}
 // Remember bilingual render strings so language changes can preserve live controls,
 // closures, drawings, option order and pending answer/next-button state.
 const LANGUAGE_PAIRS = new Map();
@@ -367,7 +384,7 @@ function reviewSolved() {
   if (window.Spacing) window.Spacing.solved(it);
 }
 function startReview() {
-  quitDiag();
+  quitDiag(); playEnglish();
   const eligible = (cleanState({ review: S.review }).review || []).filter(x => gameById(x.id) && !CHECK_SKIP.includes(x.id));
   const pool = kidGrade() === 'P' ? eligible.filter(x => gradeOf(gameById(x.id)) === 'P' && !gameById(x.id).pkOpen) : eligible.filter(x => gradeOf(gameById(x.id)) !== 'P');
   // Keep other grades' saved review entries intact.
@@ -423,6 +440,7 @@ function dup(game, key) {
   return false;
 }
 function launch(game, mix) {
+  playEnglish();
   document.body.classList.remove('grown');
   window.LearnLog.leave();
   window.Learner.choose(game);
@@ -617,9 +635,13 @@ function quiz(game, item, ctx = {}) {
   if (DIAG.confirm) window.Learner.confirmOptions(item.opts.length);
   if (!follow) window.LearnLog.begin(game, lvl(game.id), thinking);
   const opts = shuffle(item.opts);
+  // 12-07: Korean help (grown-up setting) — the same question in Korean, small, under the English one; 🔊한 reads it only when tapped.
+  const koOf = v => v && typeof v === 'object' && typeof v.ko === 'string' && v.ko !== v.en ? v.ko : '';
+  const koLine = koHelpOn() && S.lang === 'en' ? koOf(item.ask) : '';
   view().innerHTML = `
     <div class="prompt"${pk ? ` aria-label="${askText.replace(/"/g, '&quot;')}"` : ''}>${pk ? '' : askText}<button class="say" id="sp" aria-label="${T().listen}">🔊</button></div>
-    ${pk ? `<div class="pk-adult">${T().prekTogether}</div>` : ''}
+    ${koLine ? `<div class="ko-help" lang="ko"><button class="say ko-say" id="spk" aria-label="한국어로 듣기">🔊한</button><span class="ko-t">${koLine}</span></div>` : ''}
+    ${pk ? `<div class="pk-adult">${T().prekTogether}${koHelpOn() ? `<br><span lang="ko">${I18N.ko.prekTogether}</span>` : ''}</div>` : ''}
     ${item.show ? `<div class="show">${item.show}</div>` : ''}
     <div class="opts ${item.cls || ''}">${opts.map((o, i) => `<button class="opt" data-i="${i}">${o.html}${o.label ? `<span class="ol">${labelText(o.label)}</span>` : ''}</button>`).join('')}</div>
     ${pk ? '<div class="cheer" id="cheer" role="status" aria-live="polite"></div>' : '<pk-cheer class="cheer" id="cheer"></pk-cheer>'}<div class="fact" id="fact" role="status"></div>`;
@@ -643,6 +665,7 @@ function quiz(game, item, ctx = {}) {
   };
   const root0 = view().firstElementChild;
   $('#sp').onclick = ask; ask();
+  if ($('#spk')) $('#spk').onclick = () => { const t = $('.ko-help .ko-t').textContent.trim(); if (t) say(t, 'ko-KR'); };
   if (!ctx.step) addPrevButton();
   const root = view().firstElementChild, still = () => view().firstElementChild === root;
   view().languageRefresh = { root: view().firstElementChild,
@@ -764,7 +787,7 @@ function quiz(game, item, ctx = {}) {
   });
 }
 // Bilingual labels: English mode shows English; Korean mode shows English + Korean (vocabulary help).
-function labelText(l) { if (typeof l === 'string') return l; return S.lang === 'en' ? l.en : `${l.en}<br>${l.ko}`; }
+function labelText(l) { if (typeof l === 'string') return l; return S.lang === 'en' && !koHelpOn() ? l.en : `${l.en}<br>${l.ko}`; }   // 12-07: Korean under the English word only with Korean help on
 
 // Helpers for building visuals
 const emojiRow = (n, e, cls = '') => `<div class="grp ${cls}">${Array.from({ length: n }, () => `<span>${e}</span>`).join('')}</div>`;
