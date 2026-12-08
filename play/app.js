@@ -8,7 +8,7 @@ const SUBJECT_ORDER = SUBJECT_GROUPS.flatMap(group => group.subjects);
 const SUBJECT_ICON = { math: '🔢', read: '📖', write: '✏️', ss: '🗺️', sci: '🔬', life: '🌈', create: '🎭', gifted: '🚀', brain: '🧠' };
 GAMES.forEach(g => {
   const play = g.play.bind(g);
-  g.play = (...args) => { LANGUAGE_PAIRS.clear(); return play(...args); };
+  g.play = (...args) => { LANGUAGE_PAIRS.clear(); const r = play(...args); soundOffCard(g); return r; };   // 12-08: big sound-off card in sound games
 });
 
 function home() {

@@ -450,7 +450,7 @@ function launch(game, mix) {
   SESSION.review = null; NEXT_TOK++;
   if (!DIAG.active && !mix) { S.last = game.id; save(); }                     // for the home screen's Continue button
   Object.keys(MISS).forEach(k => { MISS[k] = false; });
-  Object.assign(SESSION, { id: game.id, n: 0, mix: !!mix, done: 0, rounds: mix ? Math.min(3, game.rounds || 3) : (game.rounds || ROUNDS) });
+  Object.assign(SESSION, { soundAsked: null, id: game.id, n: 0, mix: !!mix, done: 0, rounds: mix ? Math.min(3, game.rounds || 3) : (game.rounds || ROUNDS) });
   SESSION.misses = 0; SESSION.easyNext = false; SESSION.easyLevel = false; SESSION.prevPeek = null;
   SESSION.learnerMode = kidGrade() === 'P' || gradeOf(game) === 'P' ? 'unknown' : window.Learner.style();
   SESSION.styleWeak = kidGrade() !== 'P' && gradeOf(game) !== 'P' && window.Learner.weakDomain(window.Learner.domainFor(game.id));
@@ -608,6 +608,26 @@ function balanceNumberOptions(item, id) {
     const t = txt(o.html), n = dec ? pickd[i].toFixed(dec) : String(pickd[i]), h = String(o.html);
     o.html = /</.test(h) ? h.replace('>' + t + '<', '>' + n + '<') : n;
   });
+}
+
+// 12-08 (대표: "소리가 안 나올 때가 많으니 소리 없이 화면으로 다 말할 수 있게"; 서연 mute review: a small 🔇 is not noticed):
+// in games whose content IS sound (hear the letter, the word, the rhyme, the sentence), sound off gets a big picture card
+// at the start of the round — 🔇 ➜ 🔊 — with a big 🔊 that turns sound on and a small ⏭ to play anyway. No reading needed.
+// How to play stays wordless in every game (the example); this card is only about the sound itself. Once per round.
+const SOUND_GAMES = new Set(['letters', 'sounds', 'rhyme', 'readmatch', 'sight', 'syllable', 'phoneme', 'wordchain', 'soundswap', 'soundplay', 'directions', 'listenpic', 'endsound', 'adwordsK', 'admeaningK', 'adstoryK', 'adstoryorderK', 'adinfoK', 'adinfotopicK', 'rhymeP', 'listenP']);
+const soundIsOff = () => !!(S.muted || S.voiceOff || !('speechSynthesis' in window));
+function soundOffCard(game) {
+  if (!game || !(SOUND_GAMES.has(game.id) || game.needsSound) || !soundIsOff() || SESSION.soundAsked === game.id || DIAG.active) return;
+  if (window.__qa && !window.__qa.soundCard) return;   // QA harness pages mute on purpose
+  if (!view().firstElementChild || view().querySelector('.sound-off')) return;
+  SESSION.soundAsked = game.id;
+  const c = document.createElement('div'); c.className = 'sound-off'; c.setAttribute('role', 'dialog');
+  c.setAttribute('aria-label', L(B('This game needs sound. Turn sound on?', '이 게임은 소리가 필요해요. 소리를 켤까요?')));
+  c.innerHTML = `<div class="so-card"><div class="so-pic" aria-hidden="true"><span class="so-off">🔇</span><span class="so-arrow">➜</span><span class="so-onpic">🔊</span><span class="so-ear">👂</span></div>
+    <button class="so-on" id="soOn" aria-label="${L(B('Turn sound on', '소리 켜기'))}">🔊</button><button class="so-skip" id="soSkip" aria-label="${L(B('Play without sound', '소리 없이 하기'))}">⏭</button></div>`;
+  view().append(c);
+  $('#soOn').onclick = () => { S.muted = false; S.voiceOff = false; save(); if (typeof renderMute === 'function') renderMute(); if (typeof applyPrefs === 'function') applyPrefs(); c.remove(); ($('#demoSay') || $('#sp'))?.click(); };
+  $('#soSkip').onclick = () => c.remove();
 }
 
 // Generic multiple-choice round.

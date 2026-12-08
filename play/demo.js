@@ -92,30 +92,58 @@
       const resetResult = () => { root.querySelectorAll('.demo-picked').forEach(e => e.classList.remove('demo-picked')); if (item.demoShow && material.innerHTML !== firstShow) { material.innerHTML = firstShow; fit(); } material.classList.remove('demo-changed'); };
       const showResult = el => { el.classList.add('demo-picked'); if (item.demoShow) { material.innerHTML = item.demoShow; material.classList.add('demo-changed'); fit(); } };
       const resetPairs = () => { if (!board) return; board.querySelector('.pair-lines').innerHTML = ''; board.querySelectorAll('.pair-token').forEach(e => { e.classList.remove('paired', 'pair-leftover'); e.setAttribute('aria-pressed', 'false'); }); };
+      // 12-08 (대표: "말하지 않아도 문제를 이해할 수 있게", "레고 설명서처럼"; 서연: the example showed the answer, not how):
+      // the finger now shows the steps. Count: it touches each thing to count and a number appears on it (only when the answer
+      // is a number equal to how many things there are, so it never counts the wrong things). Compare: it counts each choice.
+      // Otherwise it first points at the picture to look at. Then it taps the answer; a '?' in the picture is filled with it.
+      // Last it points at My turn. Nothing is scored.
+      const isTok = e => { const tn = e.tagName.toLowerCase(); if (tn === 'svg' || tn === 'img') return !e.parentElement.closest('svg'); if (e.closest('svg') || e.children.length) return false; const t = e.textContent.trim(); return !!t && !/[A-Za-z0-9?]/.test(t) && [...t].length <= 4 && /\p{Extended_Pictographic}/u.test(t); };
+      const tokensOf = el => el ? [...el.querySelectorAll('*')].filter(isTok).filter(e => { const r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4; }) : [];
+      const badges = [];
+      const badge = (el, n) => { const r = root.getBoundingClientRect(), t = el.getBoundingClientRect(), b = document.createElement('span'); b.className = 'demo-count'; b.textContent = n; b.style.left = `${t.left - r.left + t.width / 2}px`; b.style.top = `${t.top - r.top}px`; root.append(b); badges.push(b); };
+      const countSteps = () => {
+        if (board) return [];
+        const right = item.opts.find(o => o.ok), num = /^\d+$/.test(optText(right)) ? +optText(right) : null;
+        const mat = tokensOf(material);
+        if (num && num <= 12 && mat.length === num) return mat.map((el, i) => ({ el, tap: () => badge(el, i + 1), quick: true }));
+        if (mat.length) return [];
+        const per = [...root.querySelectorAll('.demo-option')].map(tokensOf), n = per.map(x => x.length), ri = item.opts.indexOf(right);
+        if (n.every(x => x >= 1 && x <= 10) && new Set(n).size === n.length && (n[ri] === Math.max(...n) || n[ri] === Math.min(...n)))
+          return per.flatMap(list => list.map((el, i) => ({ el, tap: () => badge(el, i + 1), quick: true })));
+        return [];
+      };
+      const slotIn = () => [...material.querySelectorAll('*')].find(e => !e.children.length && e.textContent.trim() === '?');
+      const fill = target => { if (item.demoShow) return; const slot = slotIn(); if (!slot) return; slot.dataset.demoWas = slot.innerHTML; const c = target.cloneNode(true); c.querySelectorAll('.ol').forEach(x => x.remove()); slot.innerHTML = c.innerHTML; slot.classList.add('demo-filled'); };
+      const unfill = () => material.querySelectorAll('[data-demo-was]').forEach(e => { e.innerHTML = e.dataset.demoWas; delete e.dataset.demoWas; e.classList.remove('demo-filled'); });
+      const go = root.querySelector('#demoGo');
       const replay = async () => {
         if (!root.isConnected) return;
-        const me = ++run; finger.getAnimations().forEach(x => x.cancel()); resetPairs(); resetResult();
+        const me = ++run; finger.getAnimations().forEach(x => x.cancel()); resetPairs(); unfill(); resetResult();
+        badges.splice(0).forEach(b => b.remove()); material.classList.remove('demo-look'); go.classList.remove('demo-myturn');
         const target = root.querySelectorAll('.demo-option')[item.opts.findIndex(o => o.ok)];
         if (!target) return;
         const calm = S.calm || matchMedia('(prefers-reduced-motion: reduce)').matches;
         const at = el => { const r = root.getBoundingClientRect(), t = el.getBoundingClientRect(); return { left: `${t.left - r.left + t.width / 2 - 18}px`, top: `${t.top - r.top + t.height / 2}px`, opacity: 1 }; };
-        const steps = [...pairSteps(), { el: target }];
+        const counts = countSteps();
+        const look = !board && !counts.length && (material.textContent.trim() || material.querySelector('svg,img')) && material.getBoundingClientRect().height > 8 ? [{ el: material, tap: () => material.classList.add('demo-look'), quick: true, hold: 500 }] : [];
+        const steps = [...pairSteps(), ...counts, ...look, { el: target, answer: true }, { el: go, tap: () => go.classList.add('demo-myturn'), end: true }];
         let from = { left: '5px', top: '20px', opacity: 0 };
         for (const [k, st] of steps.entries()) {
           const end = at(st.el), last = k === steps.length - 1;
           animation = finger.animate(calm ? [{ ...end, opacity: 0 }, end, end, ...(last ? [{ ...end, opacity: 0 }] : [])] :
             [from, ...(k ? [] : [{ ...from, opacity: 1 }]), end, { ...end, transform: 'scale(.8)' }, ...(last ? [{ ...end, opacity: 0 }] : [end])],
-            { duration: calm ? 900 : (steps.length > 1 ? (last ? 1800 : 700) : 3000), fill: 'forwards' });
+            { duration: calm ? 700 : st.quick ? 650 : st.answer ? 1500 : last ? 1400 : 900, fill: 'forwards' });
           try { await animation.finished; } catch (e) { return; }
           if (me !== run || !root.isConnected) return;
-          st.tap?.(); if (last && !board) showResult(st.el); from = end;
-          if (st.tap && k === steps.length - 2) await new Promise(r => setTimeout(r, 900));   // let the leftover glow be seen
+          st.tap?.(); if (st.answer && !board) { showResult(st.el); fill(st.el); } from = end;
+          const pause = st.answer ? 1100 : st.hold || (board && st.tap && steps[k + 1]?.answer ? 900 : 0);   // let the result (and the pair leftover) be seen
+          if (pause) { await new Promise(r => setTimeout(r, pause)); if (me !== run || !root.isConnected) return; }
         }
       };
       $('#demoSay').onclick = () => say(narration(item, board));
       $('#demoReplay').onclick = replay;
       $('#demoGo').onclick = () => {
-        run++; finger.getAnimations().forEach(x => x.cancel()); S.demoSeen ||= {}; S.demoSeen[demoId] = true; save();
+        run++; finger.getAnimations().forEach(x => x.cancel()); badges.splice(0).forEach(b => b.remove()); S.demoSeen ||= {}; S.demoSeen[demoId] = true; save();
         pending = {id: demoId, key, tries: 0}; game.play();
       };
       // fix91: the example pictures look tappable; a tap starts the real question like My turn. Nothing is scored.

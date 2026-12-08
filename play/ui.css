@@ -769,3 +769,14 @@ body:not(.muted):not(.voice-off) .show .auto-cap{padding-right:44px!important}
 .ko-help .ko-say{background:#fff3e8;color:#a3471a;border:2px solid #f2a774;border-radius:14px;box-shadow:none;width:auto;height:auto;min-width:0}
 .ko-note{background:#fff3e8;border:1px solid #f2a774;border-radius:12px;padding:8px 10px;margin:4px 0 8px;font-size:14px;line-height:1.45;text-align:left}
 .ko-note .pill{margin-left:4px;padding:4px 10px}
+/* 12-08 sound-off card (sound games, sound off): pictures only, big 🔊 turns sound on, small ⏭ plays anyway. */
+.sound-off{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(255,247,240,.82);backdrop-filter:blur(2px)}
+.sound-off .so-card{display:flex;flex-direction:column;align-items:center;gap:14px;background:#fff;border:3px solid #f2a774;border-radius:24px;padding:20px 26px;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+.sound-off .so-pic{display:flex;align-items:center;gap:10px;font-size:clamp(44px,9dvh,72px);line-height:1}
+.sound-off .so-arrow{font-size:.6em;color:#c4561f}
+.sound-off .so-ear{font-size:.7em}
+.sound-off .so-on{font-size:clamp(40px,8dvh,60px);width:clamp(86px,15dvh,120px);height:clamp(86px,15dvh,120px);border-radius:50%;border:none;background:#4cc3e8;color:#fff;box-shadow:0 0 0 0 rgba(76,195,232,.6);animation:soPulse 1.4s ease-in-out infinite;cursor:pointer}
+.sound-off .so-skip{font-size:22px;padding:6px 14px;border-radius:14px;border:2px solid #e3cfc2;background:#fff;color:#7a675c;cursor:pointer}
+@keyframes soPulse{50%{box-shadow:0 0 0 16px rgba(76,195,232,0)}}
+body.calm .sound-off .so-on{animation:none}
+@media (prefers-reduced-motion:reduce){.sound-off .so-on{animation:none}}

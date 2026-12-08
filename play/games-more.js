@@ -177,16 +177,18 @@ registerGame({
 const OPP = [[['hot', '뜨거워요', '🔥'], ['cold', '차가워요', '🧊']], [['up', '위', '⬆️'], ['down', '아래', '⬇️']], [['day', '낮', '☀️'], ['night', '밤', '🌙']], [['happy', '기뻐요', '😀'], ['sad', '슬퍼요', '😢']],
   [['big', '커요', '🐘'], ['small', '작아요', '🐭']], [['fast', '빨라요', '🐇'], ['slow', '느려요', '🐢']], [['wet', '젖었어요', '💧'], ['dry', '말랐어요', '🏜️']], [['old', '나이 들었어요', '👴'], ['young', '어려요', '👶']],
   [['tall', '키가 커요', '🦒'], ['short', '키가 작아요', '🐁']], [['open', '열려 있어요', '📖'], ['closed', '닫혀 있어요', '📕']]];
-const K_OPPOSITE_SCENES = [["hot","cold","🔥","🧊","cool","🌡️","The soup boiled on the stove.","수프가 냄비에서 끓었어요.","The soup sat in the fridge.","수프를 냉장고에 뒀어요."],
-  ["big","small","🐘","🐜","tiny","🐞","We filled a tiny balloon with air.","작은 풍선에 바람을 불어 넣었어요.","We let air out of a big balloon.","큰 풍선에서 바람을 뺐어요."],
+// 12-08 (서연 v5.40 mute review: big → 'small' and 'tiny' were both right): the third word must not mean the same as either
+// pair word (tiny/small, cool/cold, damp/wet, steady/slow, wide/open, long vs short, soft/quiet, grown/old were) — now unrelated words.
+const K_OPPOSITE_SCENES = [["hot","cold","🔥","🧊","wet","💧","The soup boiled on the stove.","수프가 냄비에서 끓었어요.","The soup sat in the fridge.","수프를 냉장고에 뒀어요."],
+  ["big","small","🐘","🐜","round","⭕","We filled a tiny balloon with air.","작은 풍선에 바람을 불어 넣었어요.","We let air out of a big balloon.","큰 풍선에서 바람을 뺐어요."],
   ["up","down","⬆️","⬇️","across","➡️","The kite rose from the ground.","연이 땅에서 높이 올라갔어요.","The kite fell to the ground.","연이 땅으로 떨어졌어요."],
-  ["wet","dry","💧","☀️","damp","🌦️","I dipped a dry towel in water.","마른 수건을 물에 담갔어요.","I left the wet towel in the sun all day.","젖은 수건을 온종일 햇볕에 뒀어요."],
-  ["fast","slow","🐇","🐌","steady","🐢","The runner sped past everyone.","달리는 아이가 모두를 앞질렀어요.","The runner took tiny steps on ice.","달리던 아이가 얼음 위에선 살금살금 걸었어요."],
-  ["open","closed","📖","📕","wide","↔️","I lifted the lid off the box.","상자의 뚜껑을 들어 올렸어요.","I put the lid back on the box.","뚜껑을 다시 상자에 덮었어요."],
-  ["tall","short","🦒","🐁","long","🐍","The little plant grew past the fence.","작던 풀이 울타리보다 높게 자랐어요.","I cut the plant down to my knee.","풀을 무릎 높이로 잘랐어요."],
+  ["wet","dry","💧","☀️","loud","📢","I dipped a dry towel in water.","마른 수건을 물에 담갔어요.","I left the wet towel in the sun all day.","젖은 수건을 온종일 햇볕에 뒀어요."],
+  ["fast","slow","🐇","🐌","loud","📢","The runner sped past everyone.","달리는 아이가 모두를 앞질렀어요.","The runner took tiny steps on ice.","달리던 아이가 얼음 위에선 살금살금 걸었어요."],
+  ["open","closed","📖","📕","clean","✨","I lifted the lid off the box.","상자의 뚜껑을 들어 올렸어요.","I put the lid back on the box.","뚜껑을 다시 상자에 덮었어요."],
+  ["tall","short","🦒","🐁","heavy","🏋️","The little plant grew past the fence.","작던 풀이 울타리보다 높게 자랐어요.","I cut the plant down to my knee.","풀을 무릎 높이로 잘랐어요."],
   ["full","empty","🪣","🕳️","half","🌗","I poured water all the way to the rim.","컵 끝까지 물을 부었어요.","I poured out every drop.","물을 한 방울도 남기지 않고 쏟았어요."],
   ["heavy","light","🏋️","🪶","thick","📚","I put many bricks into my bag.","가방에 벽돌을 많이 넣었어요.","I took every brick out of my bag.","가방에서 벽돌을 모두 뺐어요."],
-  ["loud","quiet","📢","🤫","soft","🪶","The drum boomed and shook the room.","북이 크게 울려 방이 흔들렸어요.","We stopped playing and sat without a sound.","연주를 멈추고 소리 없이 앉았어요."],
+  ["loud","quiet","📢","🤫","round","⭕","The drum boomed and shook the room.","북이 크게 울려 방이 흔들렸어요.","We stopped playing and sat without a sound.","연주를 멈추고 소리 없이 앉았어요."],
   ["near","far","📍","🏔️","behind","↩️","I walked right up to the tree.","나무 바로 앞까지 걸어갔어요.","I walked until the tree looked tiny.","나무가 작게 보일 때까지 걸었어요."],
   ["inside","outside","🏠","🌳","beside","↔️","I went through the door into the room.","문을 지나 방에 들어갔어요.","I went through the door into the yard.","문을 지나 마당에 나갔어요."],
   ["day","night","🌞","🌙","dawn","🌅","The sun lit up the playground.","해가 놀이터를 환하게 비췄어요.","Stars shone in the dark sky.","깜깜한 하늘에 별이 빛났어요."],
@@ -196,7 +198,7 @@ const K_OPPOSITE_SCENES = [["hot","cold","🔥","🧊","cool","🌡️","The sou
   ["awake","asleep","👀","😴","tired","🥱","I opened my eyes and got up.","눈을 뜨고 일어났어요.","I closed my eyes and began to dream.","눈을 감고 꿈을 꾸기 시작했어요."],
   ["smooth","rough","🪞","🪨","flat","⬜","I rubbed the wood until the bumps were gone.","울퉁불퉁한 곳이 없어질 때까지 나무를 문질렀어요.","I felt bumps all over the bark.","나무 껍질 여기저기에 울퉁불퉁한 곳이 느껴졌어요."],
   ["straight","bent","📏","🪝","round","⭕","I pulled the string tight.","실을 팽팽하게 당겼어요.","I folded the wire into a hook.","철사를 고리 모양으로 접었어요."],
-  ["young","old","🐣","🐔","grown","🐓","The bird had just hatched.","새가 알에서 막 나왔어요.","The bird had lived many years.","새가 여러 해를 살았어요."],
+  ["young","old","🐣","🐔","wet","💧","The bird had just hatched.","새가 알에서 막 나왔어요.","The bird had lived many years.","새가 여러 해를 살았어요."],
   ["hard","soft","🪨","🧸","smooth","🪞","The clay dried until it would not bend.","찰흙이 말라서 구부러지지 않아요.","I added water so I could squeeze the clay.","찰흙에 물을 넣으니 손으로 눌러져요."],
   ["light","dark","🔆","🌑","dim","🌘","I opened the curtains and sunlight filled the room.","커튼을 열자 방에 햇빛이 가득했어요.","I shut out every bit of light.","빛이 하나도 들어오지 않게 막았어요."],
   ["long","short","🐍","🪱","tall","🦒","I tied on more yarn so it reached across the room.","실을 더 이으니 방 건너까지 닿았어요.","I cut the yarn to fit in my palm.","실을 손바닥에 들어가게 잘랐어요."],
@@ -242,6 +244,8 @@ function kOppositeItem(level, inContext) {
     ask: B('Find the opposite.', '반대말을 골라요.'),
     askExtra: { t: other, lang: 'en-US' },
     show: '<span class="emo">' + otherIcon + '</span><span class="word">' + other + '</span>',
+    // 12-08 (서연 mute review): the example ends with the pair side by side, so "opposite" is shown, not said.
+    demoShow: '<span class="emo">' + otherIcon + '</span><span class="word">' + other + '</span> <span class="emo" aria-hidden="true">↔</span> <span class="emo">' + targetIcon + '</span><span class="word">' + target + '</span>',
     opts: options.map(([word, icon], i) => ({ html: '<span class="emo">' + icon + '</span>', label: word, ok: i === 0 })),
     cls: 'shapes'
   };

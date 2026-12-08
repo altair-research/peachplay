@@ -19,3 +19,12 @@ body.calm .demo-actions #demoGo{animation:none}
 @keyframes demoChanged{from{opacity:.35;transform:scale(.97)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.demo-material.demo-changed{animation:none}}
 .picture-demo .demo-ask{display:block;font-size:.8em;font-weight:600;margin-top:2px}
+/* 12-08 "Lego manual" example: count numbers on the things, a glow on what to look at, the filled '?', and My turn. */
+.picture-demo .demo-count{position:absolute;transform:translate(-50%,-70%);min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#426daa;color:#fff;font:800 14px/22px system-ui,sans-serif;text-align:center;pointer-events:none;z-index:3;animation:demoPop .25s ease-out}
+.picture-demo .demo-look{outline:3px dashed #f2a774;outline-offset:4px;border-radius:12px}
+.picture-demo .demo-filled{outline:3px solid #2e9e5b;border-radius:8px;background:#eafaf0}
+.picture-demo #demoGo.demo-myturn{animation:demoPulse 1s ease-in-out 3}
+@keyframes demoPop{from{transform:translate(-50%,-70%) scale(.3)}to{transform:translate(-50%,-70%) scale(1)}}
+@keyframes demoPulse{50%{transform:scale(1.08);box-shadow:0 0 0 6px rgba(242,167,116,.5)}}
+@media (prefers-reduced-motion:reduce){.picture-demo .demo-count,.picture-demo #demoGo.demo-myturn{animation:none}}
+body.calm .picture-demo .demo-count,body.calm .picture-demo #demoGo.demo-myturn{animation:none}
