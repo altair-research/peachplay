@@ -240,13 +240,18 @@ function kOppositeItem(level, inContext) {
   const [target, other, targetIcon, otherIcon] = flip ? [a, b, iconA, iconB] : [b, a, iconB, iconA];
   const context = B(flip ? enA : enB, flip ? koA : koB);
   const options = [[target, targetIcon], [other, otherIcon], [middle, iconMiddle]];
+  // 12-08 (서연 mute review, 지안 decided): level 1 no longer offers the shown picture itself as a choice (a child who cannot
+  // read picks the same picture). Its place goes to a plainly unrelated word that is neither pair word.
+  const SPARE = [['round', '⭕'], ['wet', '💧'], ['loud', '📢'], ['clean', '✨'], ['heavy', '🏋️'], ['thick', '📚']];
+  const spare = pick(SPARE.filter(([w]) => ![a, b, middle].includes(w)));
+  const options1 = [[target, targetIcon], [middle, iconMiddle], spare];
   if (level === 1) return {
     ask: B('Find the opposite.', '반대말을 골라요.'),
     askExtra: { t: other, lang: 'en-US' },
     show: '<span class="emo">' + otherIcon + '</span><span class="word">' + other + '</span>',
     // 12-08 (서연 mute review): the example ends with the pair side by side, so "opposite" is shown, not said.
     demoShow: '<span class="emo">' + otherIcon + '</span><span class="word">' + other + '</span> <span class="emo" aria-hidden="true">↔</span> <span class="emo">' + targetIcon + '</span><span class="word">' + target + '</span>',
-    opts: options.map(([word, icon], i) => ({ html: '<span class="emo">' + icon + '</span>', label: word, ok: i === 0 })),
+    opts: options1.map(([word, icon], i) => ({ html: '<span class="emo">' + icon + '</span>', label: word, ok: i === 0 })),
     cls: 'shapes'
   };
   const ask = inContext ? B('How did it change?', '어떻게 달라졌을까요?') : B('Which word fits the scene?', '장면에 맞는 낱말은?');
