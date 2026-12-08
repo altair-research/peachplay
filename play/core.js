@@ -54,7 +54,7 @@ function cleanState(s) {                                  // keeps only known, w
   if (isObj(s.homecard) && window.HomeCard) { const hc = window.HomeCard.clean(s.homecard); if (hc) o.homecard = hc; }
   if (Array.isArray(s.fluency) && window.Fluency) o.fluency = window.Fluency.clean(s.fluency);
   if (isObj(s.ladder)) o.ladder = { r: Math.min(99, Math.max(1, Math.floor(numOr(s.ladder.r, 1)))), low: s.ladder.low === 1 ? 1 : 0, best: Math.min(99, Math.max(1, Math.floor(numOr(s.ladder.best, 1)))), h: (Array.isArray(s.ladder.h) ? s.ladder.h : []).filter(e => Array.isArray(e) && e.length === 6 && /^\d{4}-\d{2}-\d{2}$/.test(e[0]) && e.slice(1).every(Number.isFinite)).slice(-40) };   // Number Ladder rung (games-ladder.js re-checks with Ladder.clean)
-  ['muted', 'introSeen', 'showK', 'koHelp', 'sfxOff', 'voiceOff', 'calm', 'readable'].forEach(k => { if (typeof s[k] === 'boolean') o[k] = s[k]; });
+  ['muted', 'introSeen', 'showK', 'koHelp', 'koHelpNote', 'sfxOff', 'voiceOff', 'calm', 'readable'].forEach(k => { if (typeof s[k] === 'boolean') o[k] = s[k]; });
   if (isObj(s.hist)) { o.hist = {}; Object.entries(s.hist).forEach(([d, v]) => { if (/^\d{4}-\d{2}-\d{2}$/.test(d) && isObj(v)) { const g = {}; if (isObj(v.g)) Object.entries(v.g).forEach(([id, x]) => { if (Array.isArray(x) && x.length === 2 && x.every(Number.isFinite)) g[id] = [Math.max(0, x[0]), Math.max(0, x[1])]; }); o.hist[d] = { r: Math.max(0, numOr(v.r)), w: Math.max(0, numOr(v.w)), g }; } }); }
   if (isObj(s.metWords)) {
     o.metWords = Object.fromEntries(Object.entries(s.metWords).filter(([word, date]) =>
@@ -75,7 +75,7 @@ const curKid = () => PROF.list.find(k => k.id === PROF.active) || PROF.list[0];
 const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const freshStat = () => ({ right: 0, wrong: 0, streak: 0, level: 1 });
 let S = { lang: 'en', peaches: 0, stats: {}, addr: { street: '', city: '' } };
-try { const raw = localStorage.getItem(KEY); if (raw) { S = Object.assign(S, cleanState(JSON.parse(raw))); if (typeof S.koHelp !== 'boolean') S.koHelp = S.lang === 'ko'; } } catch (e) {}   // 12-07: a device that used Korean keeps Korean help on
+try { const raw = localStorage.getItem(KEY); if (raw) { S = Object.assign(S, cleanState(JSON.parse(raw))); if (typeof S.koHelp !== 'boolean') { S.koHelp = S.lang === 'ko'; if (S.koHelp) S.koHelpNote = true; } } } catch (e) {}   // 12-07: a device that used Korean keeps Korean help on
 // fix91: a ?lang= link changes the language for this visit only. keptLang holds the language to save
 // (chosen in Settings, or English); the language button clears it because that is a real choice.
 let keptLang = null;

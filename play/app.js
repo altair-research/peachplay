@@ -315,6 +315,13 @@ $('#langBtn').onclick = () => {
   document.documentElement.lang = S.lang;
 };
 let LANGUAGE_SCREEN = null;
+// 12-07 (서연 v5.39): a device that used Korean moved to English games with Korean help — say so once on home.
+function koHelpNotice() {
+  const d = document.createElement('div'); d.className = 'ko-note'; d.setAttribute('role', 'status');
+  d.innerHTML = `<b>${L(B('Games are now in English', '바뀌었어요: 게임은 이제 영어예요'))}</b> ${L(B('Questions, voice and praise are in English. A small Korean line and 🔊한 (Korean only when tapped) help under each question. Turn it off in ⚙️ Settings > Korean help.', '문제·목소리·칭찬은 영어로 나와요. 문제 아래 작은 한국어 줄과 🔊한(누를 때만 한국어)이 도와요. ⚙️ 설정 > 게임 속 한국어 도움에서 끌 수 있어요.'))} <button class="pill" id="koNoteOk">${L(B('OK', '알겠어요'))}</button>`;
+  view().prepend(d);
+  $('#koNoteOk').onclick = () => { S.koHelpNote = false; save(); d.remove(); };
+}
 // These shell screens may be safely rendered again; gameplay keeps its live DOM.
 for (const name of ['home', 'subjectScreen', 'grownups', 'stickerBook', 'settings', 'progressScreen', 'profilesScreen', 'faqScreen', 'prekGrownups']) {
   if (typeof window[name] !== 'function') continue;
@@ -324,6 +331,7 @@ for (const name of ['home', 'subjectScreen', 'grownups', 'stickerBook', 'setting
     LANGUAGE_PAIRS.clear();
     document.body.classList.toggle('grown', ['grownups', 'prekGrownups', 'progressScreen', 'profilesScreen', 'faqScreen'].includes(name));
     const result = original.apply(this, args);
+    if (name === 'home' && S.koHelpNote) koHelpNotice();
     refreshShellUI();
     LANGUAGE_SCREEN = { root: view().firstElementChild, draw: () => window[name](...args) };
     return result;

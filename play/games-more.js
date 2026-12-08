@@ -274,7 +274,7 @@ registerGame({
     const w = pick(END_WORDS.filter(x => x[0][0] !== x[0][x[0].length - 1])), last = w[0][w[0].length - 1], first = w[0][0];
     const ds = [first, pick('bdfgklmnprst'.split('').filter(c => !w[0].includes(c)))];
     quiz(this, {
-      ask: B(`Which letter does "${w[0]}" end with?`, `"${w[0]}"는 어떤 글자로 끝날까요?`), askSay: B(`Which letter does the word end with?`, `이 단어는 어떤 글자로 끝날까요?`), askExtra: { t: w[0], lang: 'en-US' },
+      ask: B(`Which letter does "${w[0]}" end with?`, `"${w[0]}" 낱말은 어떤 글자로 끝날까요?`), askSay: B(`Which letter does the word end with?`, `이 단어는 어떤 글자로 끝날까요?`), askExtra: { t: w[0], lang: 'en-US' },
       show: `<div class="bigword"><span class="emo">${w[1]}</span> ${w[0]}</div>`, opts: [last, ...ds].map(c => ({ html: `<span class="num">${c}</span>`, ok: c === last })), cls: 'shapes',
       after: B(`${w[0]} ends with ${last}.`, `${w[0]}는 ${last}로 끝나요.`), vocab: `${w[0]} ends with ${last}.`
     });
