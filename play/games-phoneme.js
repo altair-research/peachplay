@@ -93,12 +93,14 @@ hand ✋ h.a.n.d h.a.n.d|milk 🥛 m.i.l.k m.i.l.k|sled 🛷 s.l.e.d s.l.e.d|gif
 
   // ---- shared item builders (used by phoneme and soundplay) ----
   // Blend: hear the parts one by one, pick the picture. parts = [{say, show}] (phonemes, or onset + rime).
+  // 12-09 (대표 #15 "좀 어려움"): one sound-alike and one clearly different picture, not two sound-alikes.
+  const blendWrong = (t, pool) => { const n = near(t, pool, 2); const far = pool.filter(w => w !== t && !n.includes(w) && !w.ph.some(p => t.ph.includes(p))); return far.length ? [n[0], pick(far)] : n; };
   function blendItem(game, t, pool, parts, extra = {}) {
     const wide = parts.length === 2 && parts.some(p => p.show.length > 1);
     return quiz(game, {
       ask: B('Which picture matches the joined sounds?', '소리를 합치면 어떤 그림일까요?'),
       show: `${extra.top || ''}<div class="ph-stage">${HEAR()}${boxes(parts.length, [], -1, wide ? 'wide' : '')}</div>`,
-      opts: picOpts(t, near(t, pool, 2)), cls: 'shapes', vocab: t.w,
+      opts: picOpts(t, blendWrong(t, pool)), cls: 'shapes', vocab: t.w,
       after: B(`${parts.map(p => p.show).join(' · ')} → ${t.w}!`, `${parts.map(p => p.show).join(' · ')} → ${t.w}!`),
       onRender() { wire(fresh => talk(parts.map(p => p.say), { fresh, onStart: lightIn('.show .ph-box') })); picNames(); },
       onCorrect() { $$('.show .ph-box').forEach((b, i) => { b.textContent = parts[i].show; }); talk([...parts.map(p => p.say), [t.w, 0.8]], { gap: 160, onStart: lightIn('.show .ph-box') }); }
@@ -125,8 +127,8 @@ hand ✋ h.a.n.d h.a.n.d|milk 🥛 m.i.l.k m.i.l.k|sled 🛷 s.l.e.d s.l.e.d|gif
   // Letters that sound alike (never a letter that makes the same sound, e.g. c/k, so the wrong tile is surely wrong: O3).
   const CONF = { b: ['d', 'p'], d: ['b', 't'], p: ['b', 't'], t: ['d', 'p'], g: ['c', 'd'], c: ['g', 't'], k: ['g', 't'], m: ['n', 'w'], n: ['m', 'l'], f: ['v', 't'], v: ['f', 'b'],
     s: ['z', 'f'], z: ['s', 'v'], l: ['r', 'n'], r: ['l', 'w'], h: ['f', 'w'], w: ['r', 'v'], j: ['g', 'd'], a: ['e', 'i'], e: ['i', 'a'], i: ['e', 'a'], o: ['u', 'a'], u: ['o', 'a'] };
-  const BLEND1 = list(w => noX(w) && w.ph.length <= 3), SEG = list(w => noX(w) && w.ph.length >= 2 && w.ph.length <= 4);
-  const MAP = list(w => w.gr && w.gr.length === w.ph.length && w.gr.length >= 3 && w.gr.some(g => CONF[g]));
+  const BLEND1 = list(w => noX(w) && w.ph.length <= 3), SEG = list(w => noX(w) && w.ph.length >= 2 && w.ph.length <= 3);   // K.RF.2d is three-sound words; four sounds is grade 1
+  const MAP = list(w => w.gr && w.gr.length === w.ph.length && w.gr.length === 3 && w.gr.some(g => CONF[g]));
   function mapItem(game, t) {
     const q = pick(t.gr.map((g, i) => CONF[g] ? i : -1).filter(i => i >= 0)), right = t.gr[q];
     return quiz(game, {
@@ -175,7 +177,7 @@ hand ✋ h.a.n.d h.a.n.d|milk 🥛 m.i.l.k m.i.l.k|sled 🛷 s.l.e.d s.l.e.d|gif
       this._turn = (this._turn || 0) + 1;
       const read = this._turn % 2 === 1;
       const cues = fresh => talk(read ? [[s.w, 0.7]] : [[s.w, 0.7], [t.w, 0.7]], { fresh, gap: 500 });
-      const common = { vocab: t.w, after: B(`${s.w} → ${t.w}`, `${s.w} → ${t.w}`), onCorrect() { talk([[s.w, 0.8], [t.w, 0.8]], { gap: 300 }); } };
+      const common = { listen: false, vocab: t.w, after: B(`${s.w} → ${t.w}`, `${s.w} → ${t.w}`), onCorrect() { talk([[s.w, 0.8], [t.w, 0.8]], { gap: 300 }); } };
       if (read) {
         // Read turn: the changed tile is marked; decode the new word and find its picture.
         const other = pick(pairs(2, t).map(p => p.t).filter(x => x !== s)) || pick(pairs(2, s).map(p => p.t).filter(x => x !== t)) || pick(CH.filter(x => x !== s && x !== t));

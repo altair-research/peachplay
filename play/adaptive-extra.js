@@ -316,6 +316,10 @@
   // (always, between…) get a big listen card, since this level is about hearing the word, never seeing its spelling.
   const ADW_PIC={drink:'🥤',eight:'8️⃣',fall:'🍂',grow:'🌱',laugh:'😂',light:'💡',start:'🏁',today:'📅',draw:'🖍️',clean:'🧼',together:'👫',long:'📏',hold:'🤲',full:'🥛'};
   const adwCue=w=>`<div style="display:flex;align-items:center;justify-content:center;gap:16px">${ADW_PIC[w]?`<span class="emo" aria-hidden="true" style="font-size:clamp(48px,10dvh,84px)">${ADW_PIC[w]}</span>`:''}<button class="say" id="adwListen" style="width:auto;height:auto;padding:10px 22px;font-size:clamp(28px,5dvh,40px);border-radius:20px" aria-label="${L(B('Hear the word','낱말 듣기'))}">🔊 👂</button></div>`;
+  // 12-09 (대표 #28): K choices are read aloud, and a misspelling sounds the same as the answer (hav / have), so the K sentence
+  // question offers two real words that do not fit. K_WRONG replaces the older wrong word where it also fitted or sounded alike.
+  const K_WRONG = { here: 'is', all: 'is' };
+  const K_WRONG2 = { the: 'is', was: 'am', you: 'go', said: 'my', are: 'am', one: 'are', they: 'is', have: 'you', come: 'for', some: 'is', here: 'the', little: 'run', all: 'the', and: 'my', away: 'the', big: 'run', blue: 'green', can: 'the', down: 'is', find: 'red', for: 'is', funny: 'blue', go: 'red', help: 'big', into: 'is', jump: 'blue', look: 'is', make: 'blue', me: 'we', my: 'we', not: 'see', play: 'blue', red: 'blue', run: 'eat', see: 'eat', three: 'two', to: 'is', up: 'my', we: 'me', where: 'the', white: 'blue', will: 'am', yes: 'go', yellow: 'blue', no: 'go' };
   for (const grade of ['K', '1', '2', '3']) add('adwords' + grade, grade, B('Familiar Word Spellings', '익숙한 낱말 철자'), wordArea, lv0 => {
     // 11-20 (서연, 지안 decision): K spelling with letter tiles (this = 4 of 6 letters) was heavy for December K level 1 —
     // K plays the sentence-blank question at level 1 and spelling at level 2 (grades 1-3 unchanged).
@@ -326,8 +330,9 @@
     if(lv===1)return {ask:B(['K', '1'].includes(grade) ? 'Spell it.' : 'Listen and choose.','소리를 듣고 맞는 철자를 골라요.'),...(grade==='2'?{askSay:B('Listen and spell: '+t[0], '소리를 듣고 맞는 철자를 골라요.')} : {}),...(grade==='3'?{readGoal:'opts',show:adwCue(t[0]),quietShow:true,onRender(){if(S.lang==='en')say(t[0],'en-US',true);const sp=$('#sp'),old=sp.onclick;sp.onclick=()=>{old();if(S.lang==='en')say(t[0],'en-US',true);};const big=$('#adwListen');if(big)big.onclick=()=>say(t[0],'en-US');}}:{}),askExtra:{t:t[0],lang:'en-US'},opts:choices(t[0],t.slice(1)),cls:'words',after:B(t[0],t[0])};
     const contextWrong={K:['an','is','we','say','is','two','Them','has','comes','many','hear','few'],3:grade3ContextWrong};
     const alternatives=lv===2?[t[1],familiar?.[4]||(contextWrong[grade]||[])[index]|| (grade === 'K' ? kWordPractice[index - 12][4] : null) ||({'1':['was','their','who','who','there','must','am','was','doing','much','twice','four'],'2':['during','person','friendly','empty','never','think','though','answered','hear','always','all','another']}[grade]||['before','until'])[grade==='3'?index-10:index]]:t.slice(1);
+    if (grade === 'K' && lv === 2 && K_WRONG2[t[0]]) alternatives.splice(0, 2, K_WRONG[t[0]] || String(alternatives[1]).toLowerCase(), K_WRONG2[t[0]]);
     return { ...(grade==='3'?{readGoal:'opts'}:{}), ask: B(['K', '1'].includes(grade) ? 'Fill this blank.' : grade === '2' ? 'Pick the word that fits, with correct spelling.' : 'Which word fits and is spelled right?', '문장에 맞는 낱말의 올바른 철자를 골라요.'),
-      askExtra: { t: sentence.replace('___', 'blank'), lang: 'en-US' }, show: passage(sentence), opts: choices(t[0], alternatives), cls: 'words', after: B(sentence.replace('___', t[0]), sentence.replace('___', t[0])), vocab: t[0],
+      askExtra: { t: sentence.replace('___', 'blank'), lang: 'en-US' }, ...(grade === 'K' ? { autoRead: true } : {}), show: passage(sentence), opts: choices(t[0], alternatives), cls: 'words', after: B(sentence.replace('___', t[0]), sentence.replace('___', t[0])), vocab: t[0],
       onRender() { const button = $('.storytext .rd'); if (button) button.onclick = () => say(sentence.replace('___', 'blank'), 'en-US'); } };
   });
   const contexts = [
@@ -361,7 +366,7 @@
   const names = ['Mia', 'Ben', 'Ava', 'Leo', 'Sam', 'Zoe', 'Max', 'Lily', 'Noah', 'Ella'];
   const objects = [['kite', '🪁'], ['ball', '⚽'], ['hat', '🧢'], ['book', '📖'], ['bag', '🎒']];
   const textRound = (text, ask, right, wrongs, after) => ({ ask, show: passage(text), opts: choices(right, wrongs), cls: 'words', after,
-    onRender() { const button = $('.storytext .rd'); if (button) button.onclick = () => say(text, 'en-US'); }
+    hearText: text, onRender() { const button = $('.storytext .rd'); if (button) button.onclick = () => say(text, 'en-US'); }
   });
   for (const grade of ['K', '1']) add('adstory' + grade, grade, B('Tiny Story Details', '짧은 이야기 살펴봐요'), B('Comprehension: Literature', '이해: 이야기'), lv => {
     const name = pick(names), obj = pick(objects), others = shuffle(objects.filter(o => o !== obj)).slice(0, 2);
@@ -386,10 +391,12 @@
     const round = textRound(text, lv === 1 ? B('What happens first?', '먼저 일어난 일을 골라요.') : B('What happens next?', '그다음 일어난 일을 골라요.'), lv === 1 ? first : next, [lv === 1 ? next : first, B('😴 Sleeps', '😴 자요')], B(text, text));
     // panel 11-17 (서연 43): the panels now use the same action pictures as the choices (🔍 finds, 📦 packs) so a child who
     // cannot read links them; the whole panel is still not copied into a choice, and 😴 stays the third choice.
+    // 12-09 (대표 #31 "첫 번째에 찾는 게 있어 너무 쉬움"): no ring and no answer picture in the panels (👀 and 🎒, not 🔍 and 📦); 1 or 2 is asked by the cue.
+    round.cue = lv === 1 ? '1️⃣❓' : '2️⃣❓';
     // silent89: numbered story panels (1 the child spots it on the ground, 2 it goes into the bag). The panels use other
     // pictures than the answer icons (🔍 📦), and the asked panel is ringed, so the child reads the picture story, not a match.
     const panel = (n, body, asked) => `<span style="display:inline-flex;align-items:center;gap:2px;border:${asked ? '3px solid #e0703a' : '2px solid #d9c7b0'};border-radius:8px;padding:1px 6px;white-space:nowrap;background:${asked ? '#fff3ea' : '#fff'}"><small style="font-size:.45em">${n}</small>${body}</span>`;
-    round.show = `<div class="emo" aria-hidden="true" style="display:flex;gap:6px;justify-content:center;align-items:center;font-size:clamp(22px,4.4dvh,34px);line-height:1.1;white-space:nowrap">${panel(1, `🧒🔍<span style="font-size:.7em;align-self:flex-end">${obj[1]}</span>`, lv === 1)}➜${panel(2, `${obj[1]}➡️📦`, lv === 2)}</div>` + round.show;
+    round.show = `<div class="emo" aria-hidden="true" style="display:flex;gap:6px;justify-content:center;align-items:center;font-size:clamp(22px,4.4dvh,34px);line-height:1.1;white-space:nowrap">${panel(1, `🧒👀<span style="font-size:.7em;align-self:flex-end">${obj[1]}</span>`, false)}➜${panel(2, `${obj[1]}➡️🎒`, false)}</div>` + round.show;
     return round;
   });
   // 70b: picture step cards with two-word labels, so K children can use the pictures and read-aloud
@@ -470,20 +477,20 @@
     if (lv === 1) {
       const target = rnd(3), ordinal = ['first', 'second', 'last'][target];
       const ko = ['첫 번째', '두 번째', '마지막'][target];
-      return stepRound(B('Which is the ' + ordinal + ' step?', ko + ' 할 일은?'), show, text, steps[target],
-        steps.filter((_, i) => i !== target), B(text, text));
+      return { ...stepRound(B('Which is the ' + ordinal + ' step?', ko + ' 할 일은?'), show, text, steps[target],
+        steps.filter((_, i) => i !== target), B(text, text)), listen: false, cue: [0, 1, 2].map(i => i === target ? '🟠' : '⚪').join('<br>') };
     }
     const later = rnd(2) === 0, anchor = later ? rnd(2) : 1 + rnd(2), target = anchor + (later ? 1 : -1);
     const clue = steps[anchor][1], direction = later ? 'after' : 'before', ko = later ? '다음' : '바로 전';
-    return stepRound(B('What comes ' + direction + ' "' + clue + '"?', '"' + clue + '" ' + ko + '에 할 일은?'),
-      show, text, steps[target], steps.filter((_, i) => i !== target), B(text, text));
+    return { ...stepRound(B('What comes ' + direction + ' "' + clue + '"?', '"' + clue + '" ' + ko + '에 할 일은?'),
+      show, text, steps[target], steps.filter((_, i) => i !== target), B(text, text)), listen: false, cue: later ? `${steps[anchor][0]}<br>⬇️<br>❓` : `❓<br>⬇️<br>${steps[anchor][0]}` };
   });
   add('adinfotopicK', 'K', B('What Do the Steps Make?', '무엇을 만드는 글일까요?'), B('Comprehension: Informational Text', '이해: 정보 글'), lv => {
     const pool = [...projects, ...kTopicProjects];
     const index = rnd(pool.length), [title, picture, steps] = pool[index];
     if (lv === 1) {
       const ds = shuffle(pool.filter((x, j) => j !== index && x[1] !== picture)).filter((x, i, a) => a.findIndex(y => y[1] === x[1]) === i).slice(0, 2);
-      return stepRound(B('What do these steps make?', '이 순서로 무엇을 만들까요?'), stepCards(steps), spoken(steps), [picture, title], ds.map(x => [x[1], x[0]]), B(title, title));
+      return { ...stepRound(B('What do these steps make?', '이 순서로 무엇을 만들까요?'), stepCards(steps), spoken(steps), [picture, title], ds.map(x => [x[1], x[0]]), B(title, title)), listen: false, cue: '🛠️➡️❓' };
     }
     // L2: infer the missing finishing step from the first two steps.
     const shown = steps.slice(0, 2).concat([['❓', '', '']]);

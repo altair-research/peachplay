@@ -591,7 +591,7 @@ function scaffoldNote(game, type, ok) { const k = game.id + ':' + type; SCAFFOLD
 // When every choice is a plain number, keep each wrong number's distance from the answer but pick the side at random:
 // as written, mirrored, all above or all below. Never below 0, never a duplicate; decimals keep their places.
 // Only the games answer-skew.js flagged (11-11): other number games may use look-alike numbers (6/9) on purpose.
-const BALANCE_IDS = new Set(['dotplot4', 'wordprob', 'ruler', 'round3', 'ladder', 'arrays', 'count120', 'tenmoreless', 'equalgroups', 'phonemes1', 'place3', 'addsub3', 'barstory3', 'array3', 'divide3', 'factfamily3', 'splitmultiply3', 'multiplytens3', 'multpattern3', 'multstory3', 'elapsed3', 'graph3', 'sundata3', 'market3', 'round4', 'decimal4', 'daylight4', 'budget4', 'decimalround5']);
+const BALANCE_IDS = new Set(['skipcount', 'dotplot4', 'wordprob', 'ruler', 'round3', 'ladder', 'arrays', 'count120', 'tenmoreless', 'equalgroups', 'phonemes1', 'place3', 'addsub3', 'barstory3', 'array3', 'divide3', 'factfamily3', 'splitmultiply3', 'multiplytens3', 'multpattern3', 'multstory3', 'elapsed3', 'graph3', 'sundata3', 'market3', 'round4', 'decimal4', 'daylight4', 'budget4', 'decimalround5']);
 function balanceNumberOptions(item, id) {
   if (!item || item.__bal || !BALANCE_IDS.has(id) || !Array.isArray(item.opts) || item.opts.length < 3 || item.keepNumbers) return;
   item.__bal = true;
@@ -616,9 +616,42 @@ function balanceNumberOptions(item, id) {
 // at the start of the round — 🔇 ➜ 🔊 — with a big 🔊 that turns sound on and a small ⏭ to play anyway. No reading needed.
 // How to play stays wordless in every game (the example); this card is only about the sound itself. Once per round.
 const SOUND_GAMES = new Set(['letters', 'sounds', 'rhyme', 'readmatch', 'sight', 'syllable', 'phoneme', 'wordchain', 'soundswap', 'soundplay', 'directions', 'listenpic', 'endsound', 'adwordsK', 'admeaningK', 'adstoryK', 'adstoryorderK', 'adinfoK', 'adinfotopicK', 'rhymeP', 'listenP']);
+// 12-09 (대표: "소리 없이 푸는 게 기본, 소리가 꼭 필요한 문제엔 listen 표시를 꼭"): a question that cannot be answered without hearing it gets 🎧
+// and a bigger 🔊. Sound games count as listening unless the item says listen: false (its pictures are enough). In grade 1 reading, a
+// question whose spoken word is not written on the screen counts too.
+let CUR_EAR = null;
+function needsEar(game, item) {
+  if (item.listen !== undefined) return !!item.listen;
+  if (SOUND_GAMES.has(game.id) || game.needsSound) return true;
+  if (gradeOf(game) !== '1' || game.subject !== 'read' || !item.askExtra?.t) return false;
+  const words = t => String(t).toLowerCase().match(/[a-z0-9가-힣]+/g) || [], d = document.createElement('div');
+  d.innerHTML = (item.show || '') + ' ' + L(item.ask); d.querySelectorAll('[class*="ow-say"],.sr-only').forEach(e => e.remove());
+  const shown = new Set(words(d.textContent));
+  return !words(item.askExtra.t).every(w => shown.has(w));
+}
+function soundOn() { S.muted = false; S.voiceOff = false; save(); if (typeof renderMute === 'function') renderMute(); if (typeof applyPrefs === 'function') applyPrefs(); }
+// Reads the choices one by one and lights up the one being read (대표 12-09, #11·12·28·30).
+const AUTO_READ = new Set(['rhyme', 'adstoryK', 'adstoryorderK', 'adinfoK', 'adinfotopicK', 'admeaningK']);
+let RC_TOK = 0;
+function readChoices(keepQueue) {
+  const my = ++RC_TOK, list = $$('.opt').map(b => [b, speakable(b)]).filter(x => x[1]);
+  $$('.opt.reading').forEach(b => b.classList.remove('reading'));
+  list.forEach(([, t]) => { SAID_LOG.push(t); if (SAID_LOG.length > 60) SAID_LOG.splice(0, 30); });
+  if (soundIsOff()) return;
+  try {
+    if (!keepQueue) speechSynthesis.cancel();
+    list.forEach(([b, t]) => {
+      const u = new SpeechSynthesisUtterance(t), off = () => b.classList.remove('reading');
+      u.lang = speechLang(t) || T().speech; u.rate = 0.85; if (window.Voice) window.Voice.apply(u, u.lang);
+      u.onstart = () => { if (my !== RC_TOK || !b.isConnected || b.disabled) return; $$('.opt.reading').forEach(x => x.classList.remove('reading')); b.classList.add('reading'); };
+      u.onend = off; u.onerror = off;
+      speechSynthesis.speak(u);
+    });
+  } catch (e) {}
+}
 const soundIsOff = () => !!(S.muted || S.voiceOff || !('speechSynthesis' in window));
 function soundOffCard(game) {
-  if (!game || !(SOUND_GAMES.has(game.id) || game.needsSound) || !soundIsOff() || SESSION.soundAsked === game.id || DIAG.active) return;
+  if (!game || !(CUR_EAR ?? (SOUND_GAMES.has(game.id) || game.needsSound)) || !soundIsOff() || SESSION.soundAsked === game.id || DIAG.active) return;
   if (window.__qa && !window.__qa.soundCard) return;   // QA harness pages mute on purpose
   if (!view().firstElementChild || view().querySelector('.sound-off')) return;
   SESSION.soundAsked = game.id;
@@ -627,7 +660,7 @@ function soundOffCard(game) {
   c.innerHTML = `<div class="so-card"><div class="so-pic" aria-hidden="true"><span class="so-off">🔇</span><span class="so-arrow">➜</span><span class="so-onpic">🔊</span><span class="so-ear">👂</span></div>
     <button class="so-on" id="soOn" aria-label="${L(B('Turn sound on', '소리 켜기'))}">🔊</button><button class="so-skip" id="soSkip" aria-label="${L(B('Play without sound', '소리 없이 하기'))}">⏭</button></div>`;
   view().append(c);
-  $('#soOn').onclick = () => { S.muted = false; S.voiceOff = false; save(); if (typeof renderMute === 'function') renderMute(); if (typeof applyPrefs === 'function') applyPrefs(); c.remove(); ($('#demoSay') || $('#sp'))?.click(); };
+  $('#soOn').onclick = () => { soundOn(); c.remove(); ($('#demoSay') || $('#sp'))?.click(); };
   $('#soSkip').onclick = () => c.remove();
 }
 
@@ -653,6 +686,7 @@ function quiz(game, item, ctx = {}) {
   const follow = !!(ctx.step || ctx.resume);         // same question continues: no new dup/log entry, misses kept
   if (!follow && window.MathThinking?.eligible(game)) item = window.MathThinking.build(game);
   if (!follow) balanceNumberOptions(item, game.id);
+  const ear = CUR_EAR = needsEar(game, item);
   if (!follow && window.PictureDemo?.intercept(game, item)) return;
   confetti.clear?.();
   const pk=game.grade === 'P';
@@ -671,11 +705,12 @@ function quiz(game, item, ctx = {}) {
   if (DIAG.confirm) window.Learner.confirmOptions(item.opts.length);
   if (!follow) window.LearnLog.begin(game, lvl(game.id), thinking);
   const opts = shuffle(item.opts);
+  if (item.keepOrder) opts.splice(0, opts.length, ...item.opts);   // keepOrder: A on the left, B on the right (대표 12-09 #2)
   // 12-07: Korean help (grown-up setting) — the same question in Korean, small, under the English one; 🔊한 reads it only when tapped.
   const koOf = v => v && typeof v === 'object' && typeof v.ko === 'string' && v.ko !== v.en ? v.ko : '';
   const koLine = koHelpOn() && S.lang === 'en' ? koOf(item.ask) : '';
   view().innerHTML = `
-    <div class="prompt"${pk ? ` aria-label="${askText.replace(/"/g, '&quot;')}"` : ''}>${pk ? '' : askText}${item.cue ? `<span class="ask-cue" aria-hidden="true">${item.cue}</span>` : ''}<button class="say" id="sp" aria-label="${T().listen}">🔊</button></div>
+    <div class="prompt${ear ? ' listen' : ''}"${pk ? ` aria-label="${askText.replace(/"/g, '&quot;')}"` : ''}>${ear ? `<button class="say ear" id="ear" aria-label="${L(B('Listening question: hear it', '듣기 문제: 소리 듣기'))}">🎧</button>` : ''}${pk ? '' : askText}${item.cue ? `<span class="ask-cue" aria-hidden="true">${item.cue}</span>` : ''}<button class="say" id="sp" aria-label="${T().listen}">🔊</button></div>
     ${koLine ? `<div class="ko-help" lang="ko"><button class="say ko-say" id="spk" aria-label="한국어로 듣기">🔊한</button><span class="ko-t">${koLine}</span></div>` : ''}
     ${pk ? `<div class="pk-adult">${T().prekTogether}${koHelpOn() ? `<br><span lang="ko">${I18N.ko.prekTogether}</span>` : ''}</div>` : ''}
     ${item.show ? `<div class="show">${item.show}</div>` : ''}
@@ -701,6 +736,7 @@ function quiz(game, item, ctx = {}) {
   };
   const root0 = view().firstElementChild;
   $('#sp').onclick = ask; ask();
+  if (ear) $('#ear').onclick = () => { if (soundIsOff()) soundOn(); $('#sp')?.click(); };
   if ($('#spk')) $('#spk').onclick = () => { const t = $('.ko-help .ko-t').textContent.trim(); if (t) say(t, 'ko-KR'); };
   if (!ctx.step) addPrevButton();
   const root = view().firstElementChild, still = () => view().firstElementChild === root;
@@ -745,11 +781,15 @@ function quiz(game, item, ctx = {}) {
     : () => $$('.opt').map(b => speakable(b)).filter(Boolean);
   if (pk ? optTexts().length >= 2 && optTexts().join('').length >= 8 && !$$('.opt svg').length : !skipOpts && optTexts().some(t => /\p{L}/u.test(t))) {
     const rb = document.createElement('button'); rb.className = pk ? 'say' : 'say auto-say'; rb.id = 'spo'; rb.textContent = '🔉'; rb.setAttribute('aria-label', L(B('Read the choices', '보기 읽어 주기')));
-    rb.onclick = () => optTexts().forEach((t, i) => say(t, speechLang(t), i > 0));
+    rb.onclick = pk ? () => optTexts().forEach((t, i) => say(t, speechLang(t), i > 0)) : () => readChoices(false);
     $('#sp').after(rb);
   }
   $$('.storytext').forEach(st => { const txt = st.innerText; const b = document.createElement('button'); b.className = 'say rd'; b.setAttribute('aria-label', T().listen); b.textContent = '🔊'; b.onclick = () => say(txt); st.prepend(b); });   // read-aloud for stories and passages
   if (item.onRender) item.onRender();
+  // A K listening story is read by itself after the question (12-09): 🎧 must never ask about something not heard yet.
+  if (ear && item.hearText && gradeOf(game) === 'K') { say(item.hearText, 'en-US', true); const sp = $('#sp'), old = sp?.onclick; if (sp) sp.onclick = () => { old?.(); say(item.hearText, 'en-US', true); }; }
+  const autoRead = item.autoRead ?? (AUTO_READ.has(game.id) || undefined);
+  if (autoRead === true && !ctx.step && !DIAG.active) setTimeout(() => { if (view().firstElementChild === root0 && !$('.opt.ok')) readChoices(true); }, 60);
   const showBox = $('.show');
   if (!pk && !skipShow && !item.quietShow && showBox && !hasReplay(showBox) && /\p{L}/u.test(speakable(showBox))) {
     const mb = document.createElement('button'); mb.className = 'say auto-say auto-show'; mb.id = 'sps'; mb.textContent = '🔊'; mb.setAttribute('aria-label', L(B('Read this aloud', '자료 읽어 주기')));
@@ -792,7 +832,7 @@ function quiz(game, item, ctx = {}) {
       if (SESSION.misses >= 3) { SESSION.easyNext = true; SESSION.misses = 0; }
     }
     if (opts[+btn.dataset.i].ok) {
-      btn.classList.add('ok');
+      btn.classList.add('ok'); RC_TOK++; $$('.opt.reading').forEach(x => x.classList.remove('reading'));
       if (practice) { if (SESSION.review) reviewSolved(); else SESSION.done++; PK.recordPlay(game.id); } else recordFinal(game.id, pk ? false : missed, thinking); if (pk || !missed) addPeach();
       $('#cheer').textContent = pk ? T().prekNice : SESSION.learnerMode === 'slow' ? L(B('Great try!', '잘 도전했어요!')) : pick(T().right) + (SESSION.learnerMode === 'challenge' && !document.body.classList.contains('skin-explorer') && SESSION.cleanStreak ? ` 🏅${SESSION.cleanStreak}` : '');
       if (typeof window.rememberDictionaryWords === 'function') window.rememberDictionaryWords(item.vocab);
@@ -810,6 +850,7 @@ function quiz(game, item, ctx = {}) {
       if (!thinking) SESSION.cleanStreak = 0; showStreak();
       btn.classList.add('no'); missed = true; record(game.id, false, thinking);
       $('#cheer').textContent = T().again; say(T().again);
+      if (autoRead === 'miss') readChoices(true);
       setTimeout(() => btn.classList.remove('no'), 400);
       if (++wrongs === 2 && !thinking && !ctx.resume && stepDownReady(game)) {
         let small = null; try { small = game.stepDown(item); } catch (e) { small = null; }

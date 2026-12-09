@@ -107,6 +107,7 @@ hamburger 🍔 ham-bur-gur|computer 💻 cum-pew-ter|butterfly 🦋 but-ur-fly|p
     game.play = (...args) => {
       const st = state();
       if (st.seen || window.__qa || DIAG.active || SESSION.review) return play(...args);
+      CUR_EAR = null;
       teach([TWO[0], ONE[0]], () => { st.seen = true; S.demoSeen ||= {}; S.demoSeen.syllable = true; save(); play(...args); });
       soundOffCard(game);
     };

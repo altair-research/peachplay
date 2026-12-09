@@ -254,13 +254,13 @@ registerGame({
     const askMore = lv === 2 ? B('Which has MORE, or are they the SAME?', '어느 쪽이 더 많을까요, 같을까요?') : more ? B('Which group has MORE?', '어느 쪽이 더 많을까요?') : B('Which group has FEWER?', '어느 쪽이 더 적을까요?');
     const opts = [{ html: '<small>A</small>' + emojiRow(a, e, 'sm'), ok: !same && (more ? a > b : a < b) || false }, { html: '<small>B</small>' + emojiRow(b, e, 'sm'), ok: !same && (more ? b > a : b < a) || false }];
     if (lv === 2) opts.push({ html: '<span class="num">=</span>', label: B('Same', '같아요'), ok: same });
-    quiz(this, { ask: askMore, opts, cls: 'groups', itemKey: `compare|grp|${lv}|${more}|${e}|${a},${b}`, after: B(same ? `${a} and ${b} are the same.` : `${a} and ${b}.`, same ? `${a}와 ${b}는 같아요.` : `${a}와 ${b}.`), sd: { e, more: lv === 2 || more } });
+    quiz(this, { ask: askMore, opts, keepOrder: true, cls: 'groups', itemKey: `compare|grp|${lv}|${more}|${e}|${a},${b}`, after: B(same ? `${a} and ${b} are the same.` : `${a} and ${b}.`, same ? `${a}와 ${b}는 같아요.` : `${a}와 ${b}.`), sd: { e, more: lv === 2 || more } });
   },
   // Step-down: smaller groups (1 to 5, at least 2 apart) and only two choices (the "Same" choice is taken away).
   stepDown(item) {
     const d = item.sd; if (!d) return null;
     const a = 1 + rnd(3), b = a + 2 + rnd(4 - a), [x, y] = rnd(2) ? [a, b] : [b, a];
-    return { ask: d.more ? B('Which group has MORE?', '어느 쪽이 더 많을까요?') : B('Which group has FEWER?', '어느 쪽이 더 적을까요?'), cls: 'groups',
+    return { ask: d.more ? B('Which group has MORE?', '어느 쪽이 더 많을까요?') : B('Which group has FEWER?', '어느 쪽이 더 적을까요?'), keepOrder: true, cls: 'groups',
       opts: [{ html: '<small>A</small>' + emojiRow(x, d.e, 'sm'), ok: d.more ? x > y : x < y }, { html: '<small>B</small>' + emojiRow(y, d.e, 'sm'), ok: d.more ? y > x : y < x }] };
   }
 });
@@ -270,10 +270,10 @@ registerGame({
   id: 'addsub', subject: 'math', icon: '➕', title: B('Peach Stories', '복숭아 이야기'), sub: B('Put together, take away', '더하고 빼요'),
   area: AREA_MATH('Add & subtract'),
   play() {
-    const lv = lvl('addsub'), top = lv === 1 ? 5 : 10, e = pick(['🍑', '🍎', '🐥', '🍪']);
+    const lv = lvl('addsub'), top = lv === 1 ? 5 : 10, e = pick(['🍑', '🍎', '🐥', '🍪']), step = t => Math.min(1, scaffoldStep(this, t));   // 12-09: always a picture (objects, then dots)
     const add = rnd(2) === 0;
-    if (add) { const a = 1 + rnd(top - 1), b = 1 + rnd(top - a); quiz(this, { ...addsubItem(true, a, b, e, scaffoldStep(this, 'add')), opts: numOpts(a + b, 0, top) }); }
-    else { const a = 2 + rnd(top - 1), b = 1 + rnd(a - 1); quiz(this, { ...addsubItem(false, a, b, e, scaffoldStep(this, 'take')), opts: numOpts(a - b, 0, top) }); }
+    if (add) { const a = 1 + rnd(top - 1), b = 1 + rnd(top - a); quiz(this, { ...addsubItem(true, a, b, e, step('add')), opts: numOpts(a + b, 0, top) }); }
+    else { const a = 2 + rnd(top - 1), b = 1 + rnd(a - 1); quiz(this, { ...addsubItem(false, a, b, e, step('take')), opts: numOpts(a - b, 0, top) }); }
   },
   // Step-down: a faded picture comes back with the same numbers; a full picture gets smaller numbers;
   // the 2-level "a + b - c" story first asks only the "a + b" part, with pictures.
@@ -295,7 +295,7 @@ function addsubItem(add, a, b, e, fs) {
   return {
     ask: fs < 2 ? B('How many are left without the crossed ones?', '지워진 것을 빼면 몇 개 남을까요?') : B(`${a} take away ${b}: how many are left?`, `${a}개에서 ${b}개를 빼면 몇 개 남을까요?`),
     // One row only: the ones that stay first, then the crossed-out ones together in a dashed box, so nothing wraps to a second line.
-    show: fs < 2 ? `<div class="story takeaway"><span class="keep">${Array.from({ length: a - b }, () => `<span>${c}</span>`).join('')}</span><span class="gonebox">${Array.from({ length: b }, () => `<span class="gone"><i>${c}</i></span>`).join('')}</span></div>` : `<div class="bigword">${a} − ${b} = ?</div>`,
+    show: fs < 2 ? `<div class="story takeaway${a > 6 ? ' many' : ''}"><span class="keep">${Array.from({ length: a - b }, () => `<span>${c}</span>`).join('')}</span><span class="gonebox">${Array.from({ length: b }, () => `<span class="gone"><i>${c}</i></span>`).join('')}</span></div>` : `<div class="bigword">${a} − ${b} = ?</div>`,
     after: B(`${a} minus ${b} is ${ans}.`, `${a} 빼기 ${b}는 ${ans}.`), fade: 'take', sd,
     demoCount: m => [...m.querySelectorAll('.takeaway .keep > span')].map((el, i) => ({ el, n: i + 1 })) };   // 12-08 night: the example counts only the ones not crossed out
 }
@@ -324,10 +324,8 @@ registerGame({
   },
   // Fading: 0 = full ten-frame + objects, 1 = the ten as the number 10 + objects, 2 = numbers only.
   // Step-down: a faded picture comes back; with the full picture, first count only the ones next to the ten.
-  // The 2-level "10 + a + ? = total" asks the within-10 part on a ten-frame.
   stepDown(item) {
     const d = item.sd; if (!d) return null;
-    if (d.l2) return { ask: tenMoreAsk(d.a, d.a + d.b), show: frameHtml(d.a, '🍑', d.a + d.b), opts: numOpts(d.b, 0, d.a + d.b - 1) };
     if (d.fs) return { ask: B('Ten and some more: how many in all?', '10과 조금 더: 모두 몇 개일까요?'), show: teenShow(d.n, d.e), opts: numOpts(d.n, 11, 20) };
     return { ask: B('How many are next to the ten?', '10 옆에는 몇 개 있을까요?'), show: teenShow(d.n, d.e), opts: numOpts(d.n - 10, 1, 9) };
   }
@@ -541,11 +539,11 @@ registerGame({
   return {ask:fewer?B('How many fewer are in B?','B는 몇 개 더 적을까요?'):B('How many more are in A?','A는 몇 개 더 많을까요?'),
    askSay:fewer?B(`How many fewer ${name.en} are in B than in A?`,`B의 ${name.ko} A보다 몇 개 더 적을까요?`):B(`How many more ${name.en} are in A than in B?`,`A의 ${name.ko} B보다 몇 개 더 많을까요?`),
    show:moreSets(a,b,e),quietShow:true,opts:numO(a-b,[a,b,a-b+1],0,10),sd:{more:true}};});
- upgrade('addsub',()=>{const a=2+rnd(4),b=1+rnd(3),c=1+rnd(a),ans=a+b-c;return {ask:B('How many peaches are left?','복숭아가 몇 개 남을까요?'),askSay:B(`${a} peaches. Get ${b} more, then give away ${c}. How many left?`,`${a}개에서 ${b}개를 받고 ${c}개를 주면 몇 개 남을까요?`),show:`<div class="bigword">${a} + ${b} − ${c} = ?</div>`,opts:numO(ans,[a+b,a-c,ans+1],0,10),sd:{l2:true,a,b}};});
- // 2026-11-20 (i-Ready K practice): the same two-step question also comes as a picture (full ten-frame + some + a dashed box),
- // and as 10 + ? = a teen number.
- upgrade('teens',()=>{const a=1+rnd(7),b=1+rnd(9-a),ans=10+a+b,r=rnd(5);
-  if(r<2){const e=pick(['🍑','🍎','⭐','🐟','🌸','🐞','🚗','🎈']);return {ask:B('How many more to reach the total?','모두가 되려면 몇 개 더 필요할까요?'),askSay:B(`Ten and ${a} are here. The total will be ${ans}. How many more?`,`10개와 ${a}개가 있어요. 모두 ${ans}개가 되려면 몇 개 더 필요할까요?`),show:`<div class="story"><div class="frame mini">${Array.from({length:10},()=>`<div class="cell on">${e}</div>`).join('')}</div><span class="op">+</span>${emojiRow(a,e,'sm')}<span class="op">+</span><span class="bigword qbox">?</span><span class="op">=</span><span class="bigword">${ans}</span></div>`,opts:numO(b,[a,a+b,b+1],0,10),sd:{l2:true,a,b}};}
-  if(r===2){const t=11+rnd(9);return {ask:B('What number makes it true?','어떤 수가 들어갈까요?'),askSay:B(`Ten and what make ${t}?`,`10과 몇을 합치면 ${t}${[2, 4, 5, 9].includes(t % 10) ? '가' : '이'} 될까요?`),show:`<div class="bigword eqline">10 + <span class="qbox">?</span> = ${t}</div>`,opts:numO(t-10,[t,t-9,t-11],0,19)};}
-  return {ask:B('How many more to reach the total?','모두가 되려면 몇 개 더 필요할까요?'),askSay:B(`Ten and ${a} are here. The total will be ${ans}. How many more?`,`10개와 ${a}개가 있어요. 모두 ${ans}개가 되려면 몇 개 더 필요할까요?`),show:`<div class="bigword">10 + ${a} + ? = ${ans}</div>`,opts:numO(b,[a,a+b,b+1],0,10),sd:{l2:true,a,b}};});
+ // 12-09 (대표 #3 "숫자보다 복숭아 그림으로"): addsub level 2 is the same picture story within 10 (the a + b - c number line was grade 1 or 2).
+ // 12-09 (대표 #4; P-kband1209): `10 + a + ? = total` is past kindergarten (K.NBT.1 is ten and some ones; an unknown in the
+ // middle of three numbers is grade 1, 1.OA.8). Level 2 now records a picture as 10 + ?, opens a number (16 = 10 + ?), or matches picture and sum.
+ upgrade('teens',()=>{const k=1+rnd(9),n=10+k,e=pick(['🍑','🍎','⭐','🐟','🌸','🐞','🚗','🎈']),r=rnd(3);
+  if(r===0)return {ask:B('Which one matches the picture?','그림과 같은 것은?'),itemKey:'teens|sum|'+n,show:teenShow(n,e),opts:shuffle([1,2,3,4,5,6,7,8,9].filter(x=>x!==k&&Math.abs(x-k)<4)).slice(0,2).concat(k).map(x=>({html:`<span class="num eq">10 + ${x}</span>`,ok:x===k})),cls:'shapes',demoCount:teenCount,after:B(`Ten and ${k} make ${n}.`,`10과 ${k}를 합치면 ${n}.`)};
+  const flip=r===2;return {ask:B('What number makes it true?','어떤 수가 들어갈까요?'),askSay:B(`Ten and what make ${n}?`,`10과 몇을 합치면 ${n}${[2,4,5,9].includes(n%10)?'가':'이'} 될까요?`),itemKey:`teens|open|${flip}|${n}`,
+   show:`<div class="story">${teenShow(n,e)}</div><div class="bigword eqline">${flip?`${n} = 10 + <span class="qbox">?</span>`:`10 + <span class="qbox">?</span> = ${n}`}</div>`,opts:numO(k,[n,k+1,k-1],0,19),after:B(`Ten and ${k} make ${n}.`,`10과 ${k}를 합치면 ${n}.`)};});
 })();

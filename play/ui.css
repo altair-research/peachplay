@@ -786,3 +786,15 @@ body.calm .sound-off .so-on{animation:none}
 .ask-cue .cue-stick{display:inline-block;width:.22em;border-radius:2px;background:#1d3557;margin:0 .06em}
 /* 12-09 (대표 #15): Next (#nx) is fixed at the bottom and covered the explanation line ("b · u · s → bus!"). Keep that line above it. */
 @media (min-height:600px){body #view:has(>#nx)>.fact:not(:empty){margin-bottom:66px}}
+/* 12-09: 🎧 = a question to listen to (bigger 🔊; 🎧 turns sound on and plays); .reading = the choice being read aloud. */
+.prompt .say.ear{background:#ffe08a;color:#3a2a22;margin:0 8px 0 0;box-shadow:0 0 0 3px #f2b233}
+.prompt.listen #sp{width:56px;height:56px;font-size:28px}
+body.muted .prompt .say.ear{opacity:1}
+#view .opt.reading{outline:5px solid #ffb300;outline-offset:2px;background:#fff6d6}
+.story.takeaway.many{flex-direction:column;font-size:clamp(20px,min(7.5vw,5dvh),34px);gap:8px}
+.story.takeaway.many .keep{letter-spacing:0}
+.opp-row{display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vw,20px)}
+.opp-it{display:inline-flex;flex-direction:column;align-items:center}
+.opp-row .emo{font-size:clamp(48px,12dvh,90px)}
+.opp-row .word{font-size:clamp(20px,4dvh,32px)}
+.opp-ar{font-size:clamp(40px,9dvh,70px);font-weight:900;color:#c4561f;line-height:1}

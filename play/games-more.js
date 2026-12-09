@@ -204,7 +204,7 @@ const K_OPPOSITE_SCENES = [["hot","cold","🔥","🧊","wet","💧","The soup bo
   ["young","old","🐣","🐔","wet","💧","The bird had just hatched.","새가 알에서 막 나왔어요.","The bird had lived many years.","새가 여러 해를 살았어요."],
   ["hard","soft","🪨","🧸","smooth","🪞","The clay dried until it would not bend.","찰흙이 말라서 구부러지지 않아요.","I added water so I could squeeze the clay.","찰흙에 물을 넣으니 손으로 눌러져요."],
   ["light","dark","🔆","🌑","dim","🌘","I opened the curtains and sunlight filled the room.","커튼을 열자 방에 햇빛이 가득했어요.","I shut out every bit of light.","빛이 하나도 들어오지 않게 막았어요."],
-  ["long","short","🐍","🪱","tall","🦒","I tied on more yarn so it reached across the room.","실을 더 이으니 방 건너까지 닿았어요.","I cut the yarn to fit in my palm.","실을 손바닥에 들어가게 잘랐어요."],
+  ["long","short","🐍","🪱","wet","💧","I tied on more yarn so it reached across the room.","실을 더 이으니 방 건너까지 닿았어요.","I cut the yarn to fit in my palm.","실을 손바닥에 들어가게 잘랐어요."],
   ["deep","shallow","🌊","💧","flat","⬜","The water went well over my head.","물이 머리보다 한참 높았어요.","The water barely covered my toes.","물이 발가락만 겨우 덮었어요."],
   ["thick","thin","📚","📄","wide","↔️","The book had a thousand pages.","책에 천 쪽이나 있었어요.","The booklet had just one folded page.","작은 책에 접은 종이 한 장만 있었어요."],
   ["wide","narrow","↔️","🚪","long","📏","Four kids could walk side by side.","아이 넷이 나란히 걸을 수 있었어요.","Only one kid could fit through.","아이 한 명만 지나갈 수 있었어요."],
@@ -251,7 +251,9 @@ function kOppositeItem(level, inContext) {
   if (level === 1) return {
     ask: B('Find the opposite.', '반대말을 골라요.'),
     askExtra: { t: other, lang: 'en-US' },
-    show: '<span class="emo">' + otherIcon + '</span><span class="word">' + other + '</span>',
+    // 12-09 (대표 #29): ↔ ? says "the opposite of this" without words.
+    listen: false,
+    show: '<div class="opp-row"><span class="opp-it"><span class="emo">' + otherIcon + '</span><span class="word">' + other + '</span></span><span class="opp-ar" aria-hidden="true">\u2194\uFE0E</span><span class="emo" aria-hidden="true">❓</span></div>',
     // 12-08 (서연 mute review): the example ends with the pair side by side, so "opposite" is shown, not said.
     demoShow: '<span class="emo">' + otherIcon + '</span><span class="word">' + other + '</span> <span class="emo" aria-hidden="true">↔</span> <span class="emo">' + targetIcon + '</span><span class="word">' + target + '</span>',
     opts: options1.map(([word, icon], i) => ({ html: '<span class="emo">' + icon + '</span>', label: word, ok: i === 0 })),
@@ -286,8 +288,9 @@ registerGame({
     const w = pick(END_WORDS.filter(x => x[0][0] !== x[0][x[0].length - 1])), last = w[0][w[0].length - 1], first = w[0][0];
     const ds = [first, pick('bdfgklmnprst'.split('').filter(c => !w[0].includes(c)))];
     quiz(this, {
-      ask: B(`Which letter does "${w[0]}" end with?`, `"${w[0]}" 낱말은 어떤 글자로 끝날까요?`), askSay: B(`Which letter does the word end with?`, `이 단어는 어떤 글자로 끝날까요?`), askExtra: { t: w[0], lang: 'en-US' },
-      show: `<div class="bigword"><span class="emo">${w[1]}</span> ${w[0]}</div>`, opts: [last, ...ds].map(c => ({ html: `<span class="num">${c}</span>`, ok: c === last })), cls: 'shapes',
+      ask: B('Listen. What is the last sound?', '잘 들어요. 끝소리는 어떤 글자일까요?'), askExtra: { t: w[0], lang: 'en-US' },
+      // 12-09 (대표 #25: "끝 letter는 너무 쉬움"): the word is heard, not written, so its last letter cannot be copied.
+      itemKey: 'endsound|' + w[0], quietShow: true, show: `<div class="bigword"><span class="emo" role="img" aria-label="${w[0]}">${w[1]}</span></div>`, opts: [last, ...ds].map(c => ({ html: `<span class="num">${c}</span>`, ok: c === last })), cls: 'shapes',
       after: B(`${w[0]} ends with ${last}.`, `${w[0]}는 ${last}로 끝나요.`), vocab: `${w[0]} ends with ${last}.`
     });
   }

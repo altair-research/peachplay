@@ -167,7 +167,7 @@ registerGame({
       return quiz(this, {
         ask: B('Look at the picture. Which word is it?', '그림을 보고 맞는 낱말을 골라요.'),
         show: `<div class="bigword"><span class="emo">${t[1]}</span></div>`,
-        opts: [t, ...ds].map(w => ({ html: `<span class="num" lang="en">${w[0]}</span>`, ok: w === t })), cls: 'shapes', readGoal: 'opts',
+        opts: [t, ...ds].map(w => ({ html: `<span class="num" lang="en">${w[0]}</span>`, ok: w === t })), cls: 'shapes', listen: false, autoRead: 'miss',   // 12-09 (대표 #12): 🔉 reads the words; by itself only after a miss, so reading still comes first
         after: B(`${t[0]}!`, `${t[0]} — ${t[2].ko}!`), vocab: t[0]
       });
     }
@@ -175,7 +175,7 @@ registerGame({
     quiz(this, {
       ask: B('Read the word: which picture matches?', '단어를 읽고 어느 그림인지 골라요.'),
       show: `<div class="bigword">${t[0]} <button class="say" id="hear" aria-label="${T().listen}">🔊</button></div>`,
-      opts: [o(t), ...ds.map(o)], cls: 'shapes', after: B(`${t[0]}!`, `${t[0]} — ${t[2].ko}!`), vocab: t[0],
+      listen: false, opts: [o(t), ...ds.map(o)], cls: 'shapes', after: B(`${t[0]}!`, `${t[0]} — ${t[2].ko}!`), vocab: t[0],
       onRender() { $('#hear').onclick = () => say(t[0], 'en-US'); }
     });
   }
@@ -193,6 +193,8 @@ const SIGHT1 = ['a', 'no', 'go', 'to', 'am', 'I', 'of', 'an', 'into', 'said', 'a
 const SIGHT2 = ['his', 'that', 'was', 'are', 'her', 'see', 'you', 'as', 'or', 'she', 'your', 'he', 'me', 'with', 'for', 'not', 'this'];
 window.SCHOOL_SIGHT = Object.freeze({ L1: Object.freeze(SIGHT1.slice()), L2: Object.freeze(SIGHT2.slice()) });
 window.SIGHT_PARTS = SIGHT_PARTS;
+// Heart-part letters a child really swaps in (said → sed, the → thu). Words with one heart part and a sound-out part only.
+const SIGHT_HEART = { no: ['u', 'e'], go: ['u', 'e'], to: ['u', 'e'], into: ['u', 'e'], said: ['e', 'a'], so: ['u', 'e'], do: ['u', 'e'], my: ['i', 'e'], the: ['u', 'a'], was: ['u', 'o'], she: ['i', 'a'], he: ['i', 'a'], me: ['i', 'a'] };
 // Look-alike words (O1): same length class, shared letters, reversals (no/on, was/saw). No homophones of the target (see/sea, to/two, for/four).
 const SIGHT_LOOK = {
   a: ['an', 'am', 'as'], no: ['on', 'so', 'go'], go: ['so', 'no', 'do'], to: ['do', 'so', 'go'], am: ['an', 'as', 'me'], I: ['a', 'it', 'is'], of: ['or', 'on', 'if'], an: ['am', 'as', 'and'],
@@ -293,6 +295,22 @@ registerGame({
         onCorrect() { showSightMap(t, $('.show')); }
       });
     }
+    // 12-09 (대표 #13 "파랑·빨강 뜻을 모름, 다른 학습법도"): some rounds practise only the heart part. The word is heard, its sound-out letters are blue, and the
+    // ❤️ letters (the ones to remember) are chosen.
+    const heartAt = sightParts(t).findIndex(p => p.heart);
+    if (SIGHT_HEART[t] && rnd(2)) {
+      const ps = sightParts(t), box = p => `<span style="display:inline-flex;align-items:center;justify-content:center;min-width:1.5em;height:1.5em;border-radius:12px;padding:0 .15em;${p.heart ? 'border:4px dashed #c2334d;background:#fde8ec' : 'color:#24456e;background:#dbe8fb'}">${p.heart ? '❤️' : p.g}</span>`;
+      return quiz(this, {
+        ask: B('Listen. What goes in the ❤️ box?', '듣고 ❤️ 칸에 들어갈 글자를 눌러요.'), askExtra: { t, lang: 'en-US', word: true }, readGoal: 'opts', itemKey: 'sight|heart|' + t,
+        show: `<div class="bigword" lang="en" style="display:flex;gap:.2em;justify-content:center">${ps.map(box).join('')}</div><button class="say" id="hear" aria-label="${T().listen}">🔊</button>`,
+        opts: [ps[heartAt].g, ...SIGHT_HEART[t]].map((g, i) => ({ html: `<span class="num" lang="en">${g}</span>`, ok: i === 0 })), cls: 'shapes', after: B(`${t}!`, `${t}!`),
+        onRender() {
+          $('#hear').onclick = () => sayWord(t);
+          if (S.lang === 'en') { sayWord(t, true); const sp = $('#sp'), old = sp.onclick; sp.onclick = () => { old(); sayWord(t, true); }; }
+        },
+        onCorrect() { showSightMap(t, $('.show')); }
+      });
+    }
     const hear = `<button class="say big-say" id="hear" aria-label="${T().listen}">🔊</button>`;
     // Two look-alike words: only the whole spelling tells them apart.
     const ds = shuffle(SIGHT_LOOK[t].filter(w => w !== t)).slice(0, 2);
@@ -347,8 +365,7 @@ function sylMost(lv) {
     show: '<span class="emo" aria-hidden="true">👏</span>',
     cue: '👏' + cueCmp('tall', most, 3),
     opts: ws.map((w, i) => ({ html: `<span class="emo">${w[1]}</span><span class="word ow-say" lang="en">${w[0]}</span>`, ok: i === 0 })), cls: 'shapes',
-    after: B(ws.map(w => `${w[0]}: ${w[2]} ${w[2] === 1 ? 'clap' : 'claps'}`).join(', '), ws.map(w => `${w[0]} 박수 ${w[2]}번`).join(', ')), vocab: ws[0][0],
-    onRender() { $$('.opt .word').forEach(e => say(e.textContent, 'en-US', true)); }
+    after: B(ws.map(w => `${w[0]}: ${w[2]} ${w[2] === 1 ? 'clap' : 'claps'}`).join(', '), ws.map(w => `${w[0]} 박수 ${w[2]}번`).join(', ')), vocab: ws[0][0], autoRead: true
   };
 }
 registerGame({
