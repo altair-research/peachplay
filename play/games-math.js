@@ -545,7 +545,7 @@ registerGame({
  // 12-09 (대표 #4; P-kband1209): `10 + a + ? = total` is past kindergarten (K.NBT.1 is ten and some ones; an unknown in the
  // middle of three numbers is grade 1, 1.OA.8). Level 2 now records a picture as 10 + ?, opens a number (16 = 10 + ?), or matches picture and sum.
  upgrade('teens',()=>{const k=1+rnd(9),n=10+k,e=pick(['🍑','🍎','⭐','🐟','🌸','🐞','🚗','🎈']),r=rnd(3);
-  if(r===0)return {ask:B('Which one matches the picture?','그림과 같은 것은?'),itemKey:'teens|sum|'+n,show:teenShow(n,e),opts:shuffle([1,2,3,4,5,6,7,8,9].filter(x=>x!==k&&Math.abs(x-k)<4)).slice(0,2).concat(k).map(x=>({html:`<span class="num eq">10 + ${x}</span>`,ok:x===k})),cls:'shapes',demoCount:teenCount,after:B(`Ten and ${k} make ${n}.`,`10과 ${k}를 합치면 ${n}.`)};
+  if(r===0)return {ask:B('Which one matches the picture?','그림과 같은 것은?'),itemKey:'teens|sum|'+n,show:teenShow(n,e),opts:shuffle([1,2,3,4,5,6,7,8,9].filter(x=>x!==k&&Math.abs(x-k)<4)).slice(0,2).concat(k).map(x=>({html:`<span class="num eq" style="white-space:nowrap;font-size:clamp(20px,6vw,34px)">10 + ${x}</span>`,ok:x===k})),cls:'shapes',demoCount:teenCount,after:B(`Ten and ${k} make ${n}.`,`10과 ${k}를 합치면 ${n}.`)};
   const flip=r===2;return {ask:B('What number makes it true?','어떤 수가 들어갈까요?'),askSay:B(`Ten and what make ${n}?`,`10과 몇을 합치면 ${n}${[2,4,5,9].includes(n%10)?'가':'이'} 될까요?`),itemKey:`teens|open|${flip}|${n}`,
    show:`<div class="story">${teenShow(n,e)}</div><div class="bigword eqline">${flip?`${n} = 10 + <span class="qbox">?</span>`:`10 + <span class="qbox">?</span> = ${n}`}</div>`,opts:numO(k,[n,k+1,k-1],0,19),after:B(`Ten and ${k} make ${n}.`,`10과 ${k}를 합치면 ${n}.`)};});
 })();

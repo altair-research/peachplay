@@ -242,7 +242,7 @@ registerGame({
       quiz(this,{ask:B('Which pair has the same ending sound?','끝소리가 같은 낱말 짝은?'),autoRead:true,opts:pairs.map((p,i)=>({html:`<span class="emo" style="font-size:clamp(26px,5dvh,40px)" aria-hidden="true">${p.map(x=>x[0]).join(' + ')}</span><span class="word ow-say" lang="en">${p.map(x=>x[1]).join(', ')}</span>`,ok:i===0})),cls:'words'});return;
     }
     const gi = rnd(RHYMES.length), g = shuffle(RHYMES[gi]), t = g[0], r = g[1];
-    const pool = RHYMES.flatMap((x, i) => i === gi ? [] : x);
+    const pool = RHYMES.flatMap((x, i) => i === gi ? [] : x).filter(x => x[1][0] !== t[1][0]);   // 서연 12-09: no wrong choice starts like the word (ring / rose)
     const ds = shuffle(pool).slice(0, lvl('rhyme') === 2 ? 3 : 2);
     const o = (w, ok) => ({ html: `<span class="emo">${w[0]}</span><span class="word ow-say" lang="en">${w[1]}</span>`, ok });   // 11-20 (서연): spoken, not written — sock/clock matched by spelling
     quiz(this, {

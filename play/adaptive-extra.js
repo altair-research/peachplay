@@ -324,17 +324,17 @@
     // 11-20 (서연, 지안 decision): K spelling with letter tiles (this = 4 of 6 letters) was heavy for December K level 1 —
     // K plays the sentence-blank question at level 1 and spelling at level 2 (grades 1-3 unchanged).
     // 12-09 (P-kband1209): picking the right spelling of words like they / come is grade 1 work, so K now reads words in a sentence at both
-    // levels: level 1 the first 12 words, level 2 the longer list.
+    // levels: level 1 leaves out the last words of the list, level 2 the first five.
     const lv = grade === 'K' ? 2 : lv0;
     const familiar = grade === '2' ? pick(G2_WORD77) : grade === '1' && rnd(3) !== 0 ? pick(kWordPractice) : null;
-    const t = familiar ? familiar.slice(0, 3) : pick(grade === 'K' ? (lv0 === 1 ? words.K.slice(0, 12) : words.K.slice(12)) : words[grade]);
+    const t = familiar ? familiar.slice(0, 3) : pick(grade === 'K' ? (lv0 === 1 ? words.K.slice(0, 40) : words.K.slice(5)) : words[grade]);
     const index = words[grade].indexOf(t), sentence = familiar ? familiar[3] : sentences[grade][index];
     if(lv===1)return {ask:B(['K', '1'].includes(grade) ? 'Spell it.' : 'Listen and choose.','소리를 듣고 맞는 철자를 골라요.'),...(grade==='2'?{askSay:B('Listen and spell: '+t[0], '소리를 듣고 맞는 철자를 골라요.')} : {}),...(grade==='3'?{readGoal:'opts',show:adwCue(t[0]),quietShow:true,onRender(){if(S.lang==='en')say(t[0],'en-US',true);const sp=$('#sp'),old=sp.onclick;sp.onclick=()=>{old();if(S.lang==='en')say(t[0],'en-US',true);};const big=$('#adwListen');if(big)big.onclick=()=>say(t[0],'en-US');}}:{}),askExtra:{t:t[0],lang:'en-US'},opts:choices(t[0],t.slice(1)),cls:'words',after:B(t[0],t[0])};
     const contextWrong={K:['an','is','we','say','is','two','Them','has','comes','many','hear','few'],3:grade3ContextWrong};
     const alternatives=lv===2?[t[1],familiar?.[4]||(contextWrong[grade]||[])[index]|| (grade === 'K' ? kWordPractice[index - 12][4] : null) ||({'1':['was','their','who','who','there','must','am','was','doing','much','twice','four'],'2':['during','person','friendly','empty','never','think','though','answered','hear','always','all','another']}[grade]||['before','until'])[grade==='3'?index-10:index]]:t.slice(1);
     if (grade === 'K' && lv === 2 && K_WRONG2[t[0]]) alternatives.splice(0, 2, K_WRONG[t[0]] || String(alternatives[1]).toLowerCase(), K_WRONG2[t[0]]);
     return { ...(grade==='3'?{readGoal:'opts'}:{}), ask: B(['K', '1'].includes(grade) ? 'Fill this blank.' : grade === '2' ? 'Pick the word that fits, with correct spelling.' : 'Which word fits and is spelled right?', '문장에 맞는 낱말의 올바른 철자를 골라요.'),
-      askExtra: { t: sentence.replace('___', 'blank'), lang: 'en-US' }, ...(grade === 'K' ? { autoRead: true } : {}), show: passage(sentence), opts: choices(t[0], alternatives), cls: 'words', after: B(sentence.replace('___', t[0]), sentence.replace('___', t[0])), vocab: t[0],
+      askExtra: { t: sentence.replace('___', 'blank'), lang: 'en-US' }, ...(grade === 'K' ? (lv0 === 1 ? { autoRead: true } : { readGoal: 'opts', autoRead: 'miss' }) : {}), show: passage(sentence), opts: choices(t[0], alternatives), cls: 'words', after: B(sentence.replace('___', t[0]), sentence.replace('___', t[0])), vocab: t[0],
       onRender() { const button = $('.storytext .rd'); if (button) button.onclick = () => say(sentence.replace('___', 'blank'), 'en-US'); } };
   });
   const contexts = [
@@ -467,7 +467,7 @@
   for (const grade of ['K', '1']) add('adinfo' + grade, grade, B('Read the Steps', '순서 글을 읽어요'), B('Comprehension: Informational Text', '이해: 정보 글'), lv => {
     // 11-20 (i-Ready K practice): K also reads the kTopicProjects step cards (same picture + two-word format, already K in adinfotopicK).
     // Drum is left out: "Stretch balloon" is twice as long as its other cards (O2 length).
-    const [title, , steps] = pick([...projects, ...kTopicProjects.filter(x => grade === '1' || x[0] !== 'Drum')]), text = spoken(steps);
+    const [title, picture, steps] = pick([...projects, ...kTopicProjects.filter(x => grade === '1' || x[0] !== 'Drum')]), text = spoken(steps);
     if (grade === '1' && lv === 2) {
       const pair = (a, b) => ({ html: `<span class="word" aria-label="${a[1]}, then ${b[1]}">${a[0]} → ${b[0]}</span>` });
       return { ask: B('Which pair is step 2 → step 3?', '2번 → 3번의 짝은?'), show: stepCards(steps, ['1)', '2)', '3)']),
@@ -475,17 +475,21 @@
         after: B('Steps 2, then 3.', '2번 다음 3번이에요.'), onRender() { const button = $('.storytext .rd'); if (button) button.onclick = () => say(text, 'en-US'); } };
     }
     if (grade === '1') return stepRound(B('What is the first step?', '첫 번째 할 일을 골라요.'), passage(text), text, steps[0], [steps[1], steps[2]], B(text, text));
-    const show = stepStack(steps);
+    // 서연 12-09: what the steps make is shown on top, so a parent or child is not left asking "why cut eye holes?".
+    const show = `<div class="ad-make">${picture} ${title}</div>` + stepStack(steps);
     if (lv === 1) {
       const target = rnd(3), ordinal = ['first', 'second', 'last'][target];
       const ko = ['첫 번째', '두 번째', '마지막'][target];
       return { ...stepRound(B('Which is the ' + ordinal + ' step?', ko + ' 할 일은?'), show, text, steps[target],
         steps.filter((_, i) => i !== target), B(text, text)), listen: false, cue: [0, 1, 2].map(i => i === target ? '🟠' : '⚪').join('<br>') };
     }
-    const later = rnd(2) === 0, anchor = later ? rnd(2) : 1 + rnd(2), target = anchor + (later ? 1 : -1);
+    // 서연 12-09: K asks only "what comes after" ("before" is a later idea), and the step named in the question is not a choice;
+    // a step from another project takes its place.
+    const later = true, anchor = rnd(2), target = anchor + 1;
+    const used = new Set(steps.flatMap(x => [x[0], x[1]])), foreign = pick([...projects, ...kTopicProjects].filter(x => x[0] !== title && x[0] !== 'Drum').flatMap(x => x[2]).filter(x => !used.has(x[0]) && !used.has(x[1])));
     const clue = steps[anchor][1], direction = later ? 'after' : 'before', ko = later ? '다음' : '바로 전';
     return { ...stepRound(B('What comes ' + direction + ' "' + clue + '"?', '"' + clue + '" ' + ko + '에 할 일은?'),
-      show, text, steps[target], steps.filter((_, i) => i !== target), B(text, text)), listen: false, cue: later ? `${steps[anchor][0]}<br>⬇️<br>❓` : `❓<br>⬇️<br>${steps[anchor][0]}` };
+      show, text, steps[target], [steps[[0, 1, 2].find(i => i !== target && i !== anchor)], foreign], B(text, text)), listen: false, cue: later ? `${steps[anchor][0]}<br>⬇️<br>❓` : `❓<br>⬇️<br>${steps[anchor][0]}` };
   });
   add('adinfotopicK', 'K', B('What Do the Steps Make?', '무엇을 만드는 글일까요?'), B('Comprehension: Informational Text', '이해: 정보 글'), lv => {
     const pool = [...projects, ...kTopicProjects];

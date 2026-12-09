@@ -66,7 +66,7 @@ hamburger 🍔 ham-bur-gur|computer 💻 come-pew-ter|butterfly 🦋 but-ur-fly|
     let wrongs = 0, hard = false;
     const it = {
       ask: B('Clap the word. How many claps?', '낱말을 말하며 박수 쳐요. 몇 번일까요?'), cue: '👏❓', askExtra: { t: w.w, lang: 'en-US' }, quietShow: true, itemKey: 'syllable|' + w.w,
-      show: `<div class="cl-q"><span class="emo cl-pic" role="img" aria-label="${w.w}">${w.e}</span><button class="say" id="hear" aria-label="${L(B('Hear the word', '낱말 듣기'))}">🔊</button></div><button class="pill cl-tap" id="clap" aria-label="${L(B('Clap once for each part', '부분마다 한 번 박수'))}">👏 <span id="cl"></span></button>`,
+      show: `<div class="cl-q"><span class="emo cl-pic" role="img" aria-label="${w.w}">${w.e}</span><button class="say" id="hear" aria-label="${L(B('Hear the word', '낱말 듣기'))}">🔊</button></div><button class="pill cl-tap" id="clap" aria-label="${L(B('Clap once for each part', '부분마다 한 번 박수'))}">👆 <span id="cl"></span></button>`,
       opts: [1, 2, 3].map(n => ({ html: `<span class="num">${n}</span>`, label: '👏'.repeat(n), ok: n === w.n })), cls: 'shapes',
       after: B(`${w.w}: ${w.n} ${w.n === 1 ? 'clap' : 'claps'}!`, `${w.w}: 박수 ${w.n}번!`), vocab: w.w,
       onRender() {

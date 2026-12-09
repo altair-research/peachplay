@@ -194,6 +194,13 @@ const SIGHT2 = ['his', 'that', 'was', 'are', 'her', 'see', 'you', 'as', 'or', 's
 window.SCHOOL_SIGHT = Object.freeze({ L1: Object.freeze(SIGHT1.slice()), L2: Object.freeze(SIGHT2.slice()) });
 window.SIGHT_PARTS = SIGHT_PARTS;
 // Heart-part letters a child really swaps in (said → sed, the → thu). Words with one heart part and a sound-out part only.
+// 서연 12-09 (said / sad / sand is too much for a child who cannot read yet): level 1 = one look-alike and one word that looks different; level 2 = two look-alikes.
+function sightWrong(t, lv, fits) {
+  const look = shuffle(SIGHT_LOOK[t].filter(w => w !== t && fits(w)));
+  if (lv > 1 || !look.length) return look.slice(0, 2);
+  const far = SIGHT1.filter(w => w !== t && fits(w) && !look.includes(w) && w.length > 1 && w[0].toLowerCase() !== t[0].toLowerCase() && Math.abs(w.length - t.length) <= 2 && ![...w].some(c => t.includes(c)));
+  return far.length ? [look[0], pick(far)] : look.slice(0, 2);
+}
 const SIGHT_HEART = { no: ['u', 'e'], go: ['u', 'e'], to: ['u', 'e'], into: ['u', 'e'], said: ['e', 'a'], so: ['u', 'e'], do: ['u', 'e'], my: ['i', 'e'], the: ['u', 'a'], was: ['u', 'o'], she: ['i', 'a'], he: ['i', 'a'], me: ['i', 'a'] };
 // Look-alike words (O1): same length class, shared letters, reversals (no/on, was/saw). No homophones of the target (see/sea, to/two, for/four).
 const SIGHT_LOOK = {
@@ -278,10 +285,10 @@ registerGame({
       });
     }
     // Level 1 (and level 1 words in level 2 review): most questions are a heard picture sentence with the word missing.
-    if (SIGHT_SENT[t] && Math.random() < (lv === 1 ? 0.75 : 0.5)) {
+    if (SIGHT_SENT[t] && Math.random() < 0.5) {
       const [shown, heard] = pick(SIGHT_SENT[t]);
       const inSentence = shown.toLowerCase().split(/[^a-z]+/);
-      const ds2 = shuffle(SIGHT_LOOK[t].filter(w => w !== t && !inSentence.includes(w.toLowerCase()))).slice(0, 2);
+      const ds2 = sightWrong(t, lv, w => !inSentence.includes(w.toLowerCase()));
       const blank = '<span aria-hidden="true" style="display:inline-block;min-width:2em;border-bottom:3px solid currentColor">&nbsp;</span>';
       return quiz(this, {
         ask: B('Listen. Which word fits?', '듣고 빈칸에 들어갈 낱말을 눌러요.'), askExtra: { t: heard, lang: 'en-US' },
@@ -313,7 +320,7 @@ registerGame({
     }
     const hear = `<button class="say big-say" id="hear" aria-label="${T().listen}">🔊</button>`;
     // Two look-alike words: only the whole spelling tells them apart.
-    const ds = shuffle(SIGHT_LOOK[t].filter(w => w !== t)).slice(0, 2);
+    const ds = sightWrong(t, lv, () => true);
     quiz(this, {
       ask: B('Listen; find it!', '듣고 그 낱말을 눌러요.'), askExtra: { t, lang: 'en-US', word: true },
       show: hear,

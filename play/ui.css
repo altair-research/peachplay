@@ -798,3 +798,6 @@ body.muted .prompt .say.ear{opacity:1}
 .opp-row .emo{font-size:clamp(48px,12dvh,90px)}
 .opp-row .word{font-size:clamp(20px,4dvh,32px)}
 .opp-ar{font-size:clamp(40px,9dvh,70px);font-weight:900;color:#c4561f;line-height:1}
+.story:has(+.eqline) .frame.teen.ones{outline:4px dashed var(--peach);outline-offset:3px}
+.ad-make{font-weight:800;font-size:clamp(17px,3dvh,24px);margin-bottom:2px}
+@media (max-height:700px){.ad-make{font-size:15px;line-height:1.1;margin:0}.ad-make+.storytext{font-size:15px!important;padding-block:3px!important}}
