@@ -13,7 +13,7 @@
   const PART2 = parse(`tiger 🐯 tie-gur|rabbit 🐰 rab-bit|monkey 🐵 mun-kee|pencil ✏️ pen-sill|apple 🍎 ap-pull|pumpkin 🎃 pump-kin|zebra 🦓 zee-bruh|turtle 🐢 tur-tull|robot 🤖 row-bot
 lemon 🍋 lem-un|carrot 🥕 care-rut|rocket 🚀 rock-it|panda 🐼 pan-duh|cookie 🍪 cook-ee|pizza 🍕 peet-suh|penguin 🐧 pen-gwin|dolphin 🐬 doll-fin|spider 🕷️ spy-dur|balloon 🎈 buh-loon|lizard 🦎 liz-urd`);
   const PART3 = parse(`banana 🍌 buh-nan-nuh|elephant 🐘 el-uh-fant|dinosaur 🦖 die-nuh-sore|umbrella ☂️ um-brell-uh|tomato 🍅 tuh-may-toe|potato 🥔 puh-tay-toe|octopus 🐙 ock-tuh-puss|kangaroo 🦘 kang-guh-roo
-hamburger 🍔 ham-bur-gur|computer 💻 cum-pew-ter|butterfly 🦋 but-ur-fly|pineapple 🍍 pine-ap-pull|koala 🐨 koh-ah-luh|volcano 🌋 vol-kay-noh|tornado 🌪️ tor-nay-doh|flamingo 🦩 fluh-ming-goh`);
+hamburger 🍔 ham-bur-gur|computer 💻 come-pew-ter|butterfly 🦋 but-ur-fly|pineapple 🍍 pine-ap-pull|koala 🐨 koh-ah-luh|volcano 🌋 vol-kay-noh|tornado 🌪️ tor-nay-doh|flamingo 🦩 fluh-ming-goh`);
   const UP = 4;
   const game = GAMES.find(g => g.id === 'syllable');
   const state = () => { if (!S.clap) S.clap = { st: lvl('syllable') >= 2 ? 3 : 1, run: 0, seen: false }; return S.clap; };

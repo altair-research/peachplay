@@ -56,7 +56,7 @@
   });
   const wordArea = B('High-frequency words', '자주 쓰는 낱말');
   const words = {
-    K: [['the', 'tha', 'teh'], ['was', 'waz', 'wsa'], ['you', 'yoo', 'yu'], ['said', 'sed', 'sadi'], ['are', 'ar', 'aer'], ['one', 'wun', 'oen'], ['they', 'thay', 'tehy'], ['have', 'hav', 'haev'], ['come', 'cum', 'coem'], ['some', 'sum', 'soem']],
+    K: [['the', 'tha', 'teh'], ['was', 'waz', 'wsa'], ['you', 'yoo', 'yu'], ['said', 'sed', 'sadi'], ['are', 'ar', 'aer'], ['one', 'wun', 'oen'], ['they', 'thay', 'tehy'], ['have', 'hav', 'haev'], ['come', 'kome', 'coem'], ['some', 'sum', 'soem']],
     1: [['were', 'wer', 'wre'], ['there', 'ther', 'thre'], ['what', 'wat', 'waht'], ['where', 'wher', 'whe'], ['their', 'thier', 'thir'], ['could', 'coud', 'culd'], ['would', 'woud', 'wuld'], ['should', 'shoud', 'shuld'], ['does', 'doez', 'deos'], ['many', 'meny', 'mnay']],
     2: [['because', 'becase', 'becaus'], ['people', 'peple', 'poeple'], ['friend', 'frend', 'freind'], ['enough', 'enogh', 'enuf'], ['again', 'agian', 'agen'], ['thought', 'thougt', 'thoght'], ['through', 'throu', 'throgh'], ['answer', 'anser', 'anwser'], ['heard', 'haerd', 'heerd'], ['often', 'ofen', 'oftne']],
     3: [['always', 'alwayz', 'alwasy'], ['together', 'togther', 'togeher'], ['another', 'anothr', 'anoter'], ['every', 'evry', 'evrey'], ['about', 'abaut', 'abuot'], ['before', 'befor', 'befoer'], ['around', 'arund', 'aruond'], ['different', 'diffrent', 'diferent'], ['though', 'thogh', 'thoug'], ['something', 'somthing', 'somehing']]
@@ -323,9 +323,11 @@
   for (const grade of ['K', '1', '2', '3']) add('adwords' + grade, grade, B('Familiar Word Spellings', '익숙한 낱말 철자'), wordArea, lv0 => {
     // 11-20 (서연, 지안 decision): K spelling with letter tiles (this = 4 of 6 letters) was heavy for December K level 1 —
     // K plays the sentence-blank question at level 1 and spelling at level 2 (grades 1-3 unchanged).
-    const lv = grade === 'K' ? 3 - lv0 : lv0;
+    // 12-09 (P-kband1209): picking the right spelling of words like they / come is grade 1 work, so K now reads words in a sentence at both
+    // levels: level 1 the first 12 words, level 2 the longer list.
+    const lv = grade === 'K' ? 2 : lv0;
     const familiar = grade === '2' ? pick(G2_WORD77) : grade === '1' && rnd(3) !== 0 ? pick(kWordPractice) : null;
-    const t = familiar ? familiar.slice(0, 3) : pick(words[grade]);
+    const t = familiar ? familiar.slice(0, 3) : pick(grade === 'K' ? (lv0 === 1 ? words.K.slice(0, 12) : words.K.slice(12)) : words[grade]);
     const index = words[grade].indexOf(t), sentence = familiar ? familiar[3] : sentences[grade][index];
     if(lv===1)return {ask:B(['K', '1'].includes(grade) ? 'Spell it.' : 'Listen and choose.','소리를 듣고 맞는 철자를 골라요.'),...(grade==='2'?{askSay:B('Listen and spell: '+t[0], '소리를 듣고 맞는 철자를 골라요.')} : {}),...(grade==='3'?{readGoal:'opts',show:adwCue(t[0]),quietShow:true,onRender(){if(S.lang==='en')say(t[0],'en-US',true);const sp=$('#sp'),old=sp.onclick;sp.onclick=()=>{old();if(S.lang==='en')say(t[0],'en-US',true);};const big=$('#adwListen');if(big)big.onclick=()=>say(t[0],'en-US');}}:{}),askExtra:{t:t[0],lang:'en-US'},opts:choices(t[0],t.slice(1)),cls:'words',after:B(t[0],t[0])};
     const contextWrong={K:['an','is','we','say','is','two','Them','has','comes','many','hear','few'],3:grade3ContextWrong};

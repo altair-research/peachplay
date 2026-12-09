@@ -159,7 +159,7 @@ registerGame({
   area: AREA_READ('Decoding'),
   play() {
     if (rnd(3) === 0) return rmVowel(this, lvl('readmatch'));
-    const lv = lvl('readmatch'), pool = lv === 1 ? [...CVC, ...RM_CVC] : [...CVC, ...RM_CVC, ...BIGGER, ...RM_BIG], t = pick(pool);
+    const lv = lvl('readmatch'), pool = lv === 1 || rnd(2) ? [...CVC, ...RM_CVC] : [...CVC, ...RM_CVC, ...BIGGER, ...RM_BIG], t = pick(pool);
     const fair = pool.filter(w => w[0] !== t[0] && w[1] !== t[1] && !rmClash(w[0], t[0]));
     const ds = lv === 1 ? others(fair, null, 2) : shuffle(fair).sort((a, b) => rmLike(b[0], t[0]) - rmLike(a[0], t[0])).slice(0, 5).sort(() => Math.random() - 0.5).slice(0, 2);
     if (Math.random() < 0.5) {

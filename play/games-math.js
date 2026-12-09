@@ -532,10 +532,12 @@ registerGame({
  // and a third of L2 rounds count a big scattered group (11 to 20).
  const MORE_THINGS=[['🍎',B('apples','사과는')],['⭐',B('stars','별은')],['🐟',B('fish','물고기는')],['🐞',B('ladybugs','무당벌레는')],['🌸',B('flowers','꽃은')],['🚗',B('cars','자동차는')],['🎈',B('balloons','풍선은')]];
  upgrade('count',()=>{
-  if(!rnd(3)){const n=11+rnd(10),e=pick(['🍑','🍎','🐞','⭐','🦆','🐟','🌸','🚗','🎈','🐢']);return {ask:B('Tap each one: how many are there?','하나씩 눌러 세면 모두 몇 개일까요?'),show:`<div class="scatter">${Array.from({length:n},()=>`<button class="obj" style="transform:translate(${rnd(21)-10}px,${rnd(21)-10}px) rotate(${rnd(41)-20}deg)">${e}</button>`).join('')}</div>`,opts:numOpts(n,1,20),after:B(`${n}`,`${n}`),sd:{n,e},onRender:countTaps};}
-  const a=2+rnd(9),b=1+rnd(a-1);
+  // 12-09 (P-kband1209): the difference of two groups is grade 1 (1.OA.1); K keeps a little of it because the i-Ready K practice has it:
+  // 1 question in 4, "how many more" only, at most 4 apart. The rest count a group of 11 to 20 (K.CC.5).
+  if(rnd(4)){const n=11+rnd(10),e=pick(['🍑','🍎','🐞','⭐','🦆','🐟','🌸','🚗','🎈','🐢']);return {ask:B('Tap each one: how many are there?','하나씩 눌러 세면 모두 몇 개일까요?'),show:`<div class="scatter">${Array.from({length:n},()=>`<button class="obj" style="transform:translate(${rnd(21)-10}px,${rnd(21)-10}px) rotate(${rnd(41)-20}deg)">${e}</button>`).join('')}</div>`,opts:numOpts(n,1,20),after:B(`${n}`,`${n}`),sd:{n,e},onRender:countTaps};}
+  const a=2+rnd(9),b=Math.max(1,a-1-rnd(4));
   if(!rnd(3))return {ask:B('How many more peaches are in A?','A의 복숭아는 몇 개 더 많을까요?'),show:moreSets(a,b),quietShow:true,opts:numO(a-b,[a,b,a-b+1],0,10),sd:{more:true}};
-  const [e,name]=pick(MORE_THINGS),fewer=!rnd(3);
+  const [e,name]=pick(MORE_THINGS),fewer=false;
   return {ask:fewer?B('How many fewer are in B?','B는 몇 개 더 적을까요?'):B('How many more are in A?','A는 몇 개 더 많을까요?'),
    askSay:fewer?B(`How many fewer ${name.en} are in B than in A?`,`B의 ${name.ko} A보다 몇 개 더 적을까요?`):B(`How many more ${name.en} are in A than in B?`,`A의 ${name.ko} B보다 몇 개 더 많을까요?`),
    show:moreSets(a,b,e),quietShow:true,opts:numO(a-b,[a,b,a-b+1],0,10),sd:{more:true}};});

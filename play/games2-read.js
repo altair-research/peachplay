@@ -323,7 +323,7 @@ const G2_WORD77 = [
  ['after','aftr','affter','We eat dessert ___ dinner.','under'],['again','agen','agian','Let us play the game one more time, ___.','away'],
  ['away','awey','aawy','The bird flew ___ from the tree.','during'],['been','beenn','beeen','I have ___ here before.','being'],
  ['call','caall','cal','Please ___ my name loudly.','called'],['cold','coald','clod','Ice feels ___.','warm'],
- ['come','cum','coem','Please ___ here beside me.','went'],['draw','drwa','drau','Use a pencil to ___ a picture.','drive'],
+ ['come','kome','coem','Please ___ here beside me.','went'],['draw','drwa','drau','Use a pencil to ___ a picture.','drive'],
  ['drink','dirnk','drinc','I will ___ water when thirsty.','drank'],['fall','faul','fawl','Leaves will ___ from trees.','fell'],
  ['far','farr','faar','It takes hours to walk there. It is ___.','near'],['fast','fasst','fasstt','The runner moves ___, not slowly.','slow'],
  ['full','ful','fooll','There is no room left. The box is ___.','empty'],['hold','hoald','holld','Please ___ my hand.','held'],

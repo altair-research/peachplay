@@ -245,7 +245,7 @@ hand ✋ h.a.n.d h.a.n.d|milk 🥛 m.i.l.k m.i.l.k|sled 🛷 s.l.e.d s.l.e.d|gif
   const SYLRAW = `tiger 🐯 ti-ger tie-gur|rabbit 🐰 rab-bit rab-bit|monkey 🐵 mon-key mun-kee|pencil ✏️ pen-cil pen-sill|apple 🍎 ap-ple ap-pull|pumpkin 🎃 pump-kin pump-kin
 zebra 🦓 ze-bra zee-bruh|turtle 🐢 tur-tle tur-tull|robot 🤖 ro-bot row-bot|lemon 🍋 lem-on lem-un|carrot 🥕 car-rot care-rut|rocket 🚀 rock-et rock-it|panda 🐼 pan-da pan-duh
 banana 🍌 ba-na-na buh-nan-nuh|elephant 🐘 el-e-phant el-uh-fant|dinosaur 🦖 di-no-saur die-nuh-sore|umbrella ☂️ um-brel-la um-brell-uh|tomato 🍅 to-ma-to tuh-may-toe
-potato 🥔 po-ta-to puh-tay-toe|octopus 🐙 oc-to-pus ock-tuh-puss|kangaroo 🦘 kan-ga-roo kang-guh-roo|hamburger 🍔 ham-bur-ger ham-bur-gur|computer 💻 com-pu-ter cum-pew-ter`;
+potato 🥔 po-ta-to puh-tay-toe|octopus 🐙 oc-to-pus ock-tuh-puss|kangaroo 🦘 kan-ga-roo kang-guh-roo|hamburger 🍔 ham-bur-ger ham-bur-gur|computer 💻 com-pu-ter come-pew-ter`;
   const SYL = SYLRAW.split(/\||\n/).map(s => s.trim().split(/\s+/)).map(([w, e, sh, sy]) => ({ w, e, show: sh.split('-'), say: sy.split('-') }));
   const ONE = list(w => ['cat', 'dog', 'sun', 'fish', 'duck', 'bed', 'pig', 'frog', 'moon', 'cake', 'bus', 'hand'].includes(w.w)).map(x => ({ ...x, show: [x.w], say: [x.w] }));
   const RIMES = new Set(['a.t', 'a.n', 'a.p', 'i.g', 'i.n', 'i.sh', 'o.g', 'o.k', 'u.n', 'u.g', 'u.t', 'e.d', 'e.n', 'e.t', 'e.l']);
