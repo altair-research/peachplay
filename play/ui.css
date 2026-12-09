@@ -784,3 +784,5 @@ body.calm .sound-off .so-on{animation:none}
 .ask-cue{display:inline-flex;align-items:center;gap:.2em;margin:0 .3em;padding:.08em .35em;border-radius:10px;background:#fff4d8;border:2px solid #f2c48c;vertical-align:middle;font-size:.95em;line-height:1;white-space:nowrap}
 .ask-cue .cue-svg{height:1.35em;width:auto;display:block}
 .ask-cue .cue-stick{display:inline-block;width:.22em;border-radius:2px;background:#1d3557;margin:0 .06em}
+/* 12-09 (대표 #15): Next (#nx) is fixed at the bottom and covered the explanation line ("b · u · s → bus!"). Keep that line above it. */
+@media (min-height:600px){body #view:has(>#nx)>.fact:not(:empty){margin-bottom:66px}}

@@ -449,6 +449,9 @@
   const stepChoices = (right, wrongs) => [right, ...wrongs].map((s, i) => ({ html: stepHtml(s), ok: i === 0 }));
   const stepCards = (steps, words) => `<div class="storytext" lang="en" style="font-size:clamp(17px,3.1dvh,23px);line-height:1.5">${steps.map((s, i) =>
     `<span style="display:inline-block;margin:.1em .45em;white-space:nowrap">${words ? `<b>${words[i]}</b> ` : ''}<span aria-hidden="true">${s[0]}</span> ${s[1]}</span>`).join('')}</div>`;
+  // 12-09 (대표 #32): K steps stand top to bottom with arrows, in order, instead of "1) 2) 3)" on one running line.
+  const stepStack = steps => `<div class="storytext" lang="en" style="display:flex;flex-direction:column;align-items:center;font-size:clamp(17px,3.1dvh,23px);line-height:1.25">${steps.map((s, i) =>
+    `${i ? '<span aria-hidden="true" style="font-size:.7em;line-height:1">⬇️</span>' : ''}<span style="white-space:nowrap"><span aria-hidden="true">${s[0]}</span> ${s[1]}</span>`).join('')}</div>`;
   const spoken = steps => `First, ${steps[0][2]}. Next, ${steps[1][2]}. Last, ${steps[2][2]}.`;
   const stepRound = (ask, show, sayText, right, wrongs, after) => ({ ask, show, opts: stepChoices(right, wrongs), cls: 'words', after,
     onRender() { const button = $('.storytext .rd'); if (button) button.onclick = () => say(sayText, 'en-US'); } });
@@ -463,7 +466,7 @@
         after: B('Steps 2, then 3.', '2번 다음 3번이에요.'), onRender() { const button = $('.storytext .rd'); if (button) button.onclick = () => say(text, 'en-US'); } };
     }
     if (grade === '1') return stepRound(B('What is the first step?', '첫 번째 할 일을 골라요.'), passage(text), text, steps[0], [steps[1], steps[2]], B(text, text));
-    const show = stepCards(steps, ['1)', '2)', '3)']);
+    const show = stepStack(steps);
     if (lv === 1) {
       const target = rnd(3), ordinal = ['first', 'second', 'last'][target];
       const ko = ['첫 번째', '두 번째', '마지막'][target];

@@ -24,10 +24,11 @@ frog 🐸 f.r.o.g f.r.o.g|crab 🦀 k.r.a.b c.r.a.b|drum 🥁 d.r.u.m d.r.u.m|fl
 hand ✋ h.a.n.d h.a.n.d|milk 🥛 m.i.l.k m.i.l.k|sled 🛷 s.l.e.d s.l.e.d|gift 🎁 g.i.f.t g.i.f.t|clock 🕰️ k.l.o.k c.l.o.ck`;
   const W = RAW.split(/\||\n/).map(s => s.trim()).filter(Boolean).map(s => { const [w, e, ph, gr] = s.split(/\s+/); return { w, e, ph: ph.split('.'), gr: gr === '-' ? null : gr.split('.') }; });
   const VOW = new Set(['a', 'e', 'i', 'o', 'u', 'ee', 'ie', 'oa', 'ai', 'oo', 'ow', 'ar']), SHORT = new Set(['a', 'e', 'i', 'o', 'u']);
-  // Spoken stand-ins for single sounds. Continuous sounds are stretched, stop sounds get a short "uh" (a known limit).
+  // Spoken stand-ins for single sounds: consonants get a short "uh" (a known limit).
   // One table so a listening test can tune it (or swap in recorded clips later).
-  const SAYS = { b: 'buh', d: 'duh', f: 'fff', g: 'guh', h: 'huh', j: 'juh', k: 'kuh', l: 'lll', m: 'mmm', n: 'nnn', p: 'puh', r: 'rrr', s: 'sss', t: 'tuh', v: 'vvv', w: 'wuh', z: 'zzz',
-    sh: 'shhh', ch: 'chuh', ks: 'ks', a: 'aah', e: 'eh', i: 'ih', o: 'aw', u: 'uh', ee: 'ee', ie: 'eye', oa: 'oh', ai: 'ay', oo: 'oo', ow: 'ow', ar: 'ar' };
+  // 12-09 (대표 sound check #17): letter runs such as "lll" / "rrr" have no vowel, so voices spell them ("L L L"). Every consonant is now a short readable syllable.
+  const SAYS = { b: 'buh', d: 'duh', f: 'fuh', g: 'guh', h: 'huh', j: 'juh', k: 'kuh', l: 'luh', m: 'muh', n: 'nuh', p: 'puh', r: 'ruh', s: 'suh', t: 'tuh', v: 'vuh', w: 'wuh', z: 'zuh',
+    sh: 'shuh', ch: 'chuh', ks: 'ks', a: 'aah', e: 'eh', i: 'ih', o: 'aw', u: 'uh', ee: 'ee', ie: 'eye', oa: 'oh', ai: 'ay', oo: 'oo', ow: 'ow', ar: 'ar' };
   const cue = p => SAYS[p] || p;
   const rime = w => w.ph.slice(w.ph.findIndex(p => VOW.has(p))).join('.');
   const list = f => W.filter(f);
@@ -59,6 +60,7 @@ hand ✋ h.a.n.d h.a.n.d|milk 🥛 m.i.l.k m.i.l.k|sled 🛷 s.l.e.d s.l.e.d|gif
   const pic = (x, cls = '') => `<span class="emo ${cls}" role="img" aria-label="${x.w}">${x.e}</span>`;
   const boxes = (n, fill = [], q = -1, cls = '') => `<span class="ph-boxes ${cls}">${Array.from({ length: n }, (_, i) => `<span class="ph-box${i === q ? ' q' : ''}">${i === q ? '?' : (fill[i] || '')}</span>`).join('')}</span>`;
   const tiles = (gr, hi = -1, q = -1) => `<span class="ph-tiles" lang="en">${gr.map((g, i) => `<span class="ph-tile${i === hi ? ' hi' : ''}${i === q ? ' q' : ''}">${i === q ? '?' : g}</span>`).join('')}</span>`;
+  const col = (top, bottom) => `<span class="ph-col">${top}${bottom}</span>`;
   const HEAR = () => `<button class="say ph-hear" id="phHear" aria-label="${L(B('Hear the sounds', '소리 듣기'))}">🔊</button>`;
   const lightIn = sel => i => { $$(sel).forEach((b, k) => b.classList.toggle('lit', k === i)); };
   // 🔊 replays the sounds; the prompt's 🔊 says the question and then the sounds again.
@@ -179,8 +181,10 @@ hand ✋ h.a.n.d h.a.n.d|milk 🥛 m.i.l.k m.i.l.k|sled 🛷 s.l.e.d s.l.e.d|gif
         const other = pick(pairs(2, t).map(p => p.t).filter(x => x !== s)) || pick(pairs(2, s).map(p => p.t).filter(x => x !== t)) || pick(CH.filter(x => x !== s && x !== t));
         return quiz(this, { ...common,
           ask: B('Which picture matches the changed word?', '바뀐 낱말에 맞는 그림은?'),
-          show: `<div class="ph-row">${pic(s, 'ph-pic')}${HEAR()}</div><div class="ph-chain">${tiles(s.gr)}<span class="ph-arrow">➜</span>${tiles(t.gr, pos)}</div>`,
+          // 12-09 (대표 #16): each word has its own picture above it; the new word's is ❓ until the answer is right.
+          show: `<div class="ph-chain">${col(pic(s, 'ph-pic'), tiles(s.gr))}<span class="ph-arrow">➜</span>${col('<span class="emo ph-pic ph-new" aria-hidden="true">❓</span>', tiles(t.gr, pos))}${HEAR()}</div>`,
           opts: picOpts(t, [s, other]), cls: 'shapes',
+          onCorrect() { const e = $('.show .ph-new'); if (e) e.textContent = t.e; common.onCorrect(); },
           onRender() { wire(cues); picNames(); }
         });
       }
@@ -189,7 +193,7 @@ hand ✋ h.a.n.d h.a.n.d|milk 🥛 m.i.l.k m.i.l.k|sled 🛷 s.l.e.d s.l.e.d|gif
         const right = t.gr[pos], wrong = [s.gr[pos], ...(CONF[right] || []), ...'bdfhmnprst'].filter((l, i, a) => l !== right && a.indexOf(l) === i).slice(0, 2);
         return quiz(this, { ...common, readGoal: 'opts',
           ask: B('Which letter makes the new picture?', '새 그림이 되려면 어떤 글자?'),
-          show: `<div class="ph-row">${pic(t, 'ph-pic')}${HEAR()}</div><div class="ph-chain">${tiles(s.gr)}<span class="ph-arrow">➜</span>${tiles(t.gr, -1, pos)}</div>`,
+          show: `<div class="ph-chain">${col(pic(s, 'ph-pic'), tiles(s.gr))}<span class="ph-arrow">➜</span>${col(pic(t, 'ph-pic'), tiles(t.gr, -1, pos))}${HEAR()}</div>`,
           opts: [right, ...wrong].map((l, i) => ({ html: `<span class="num ph-letter" lang="en">${l}</span>`, ok: i === 0 })), cls: 'shapes',
           onRender() { wire(cues); }
         });

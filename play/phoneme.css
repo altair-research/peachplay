@@ -19,6 +19,7 @@
 .ph-tile.hi{background:#ffd166;border-color:#e09f00;box-shadow:0 0 0 3px #ffd16688}
 .ph-tile.q{border-style:dashed;background:#fff;color:var(--read)}
 .ph-chain{display:flex;align-items:center;justify-content:center;gap:clamp(4px,1.6vw,10px);flex-wrap:nowrap;margin-bottom:clamp(2px,1dvh,8px)}
+.ph-col{display:inline-flex;flex-direction:column;align-items:center;gap:clamp(2px,.8dvh,6px)}
 .ph-from{display:inline-flex;align-items:center;gap:4px}
 .ph-arrow{font-size:clamp(20px,4dvh,30px);color:var(--read);font-weight:800}
 .ph-eq{display:flex;align-items:center;justify-content:center;gap:clamp(4px,1.5vw,10px);font-size:clamp(38px,8.5dvh,68px);line-height:1;margin-bottom:clamp(2px,1dvh,8px)}
