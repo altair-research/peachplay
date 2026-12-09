@@ -345,6 +345,7 @@ function sylMost(lv) {
   return {
     ask: most ? B('Which word has the most claps?', '박수를 가장 많이 치는 낱말은?') : B('Which word has the fewest claps?', '박수를 가장 적게 치는 낱말은?'),
     show: '<span class="emo" aria-hidden="true">👏</span>',
+    cue: '👏' + cueCmp('tall', most, 3),
     opts: ws.map((w, i) => ({ html: `<span class="emo">${w[1]}</span><span class="word ow-say" lang="en">${w[0]}</span>`, ok: i === 0 })), cls: 'shapes',
     after: B(ws.map(w => `${w[0]}: ${w[2]} ${w[2] === 1 ? 'clap' : 'claps'}`).join(', '), ws.map(w => `${w[0]} 박수 ${w[2]}번`).join(', ')), vocab: ws[0][0],
     onRender() { $$('.opt .word').forEach(e => say(e.textContent, 'en-US', true)); }
@@ -354,16 +355,7 @@ registerGame({
   id: 'syllable', subject: 'read', icon: '👏', title: B('Clap the Parts', '박수로 음절 세기'), sub: B('How many parts?', '몇 개로 나뉠까?'),
   area: AREA_READ('Syllables'),
   play() {
-    // 11-14 (answer-skew): pick the number of parts first so 1 and 2 come up evenly (was 31 one-part words to 25); level 2 adds 3-part words.
-    if (rnd(3) === 0) return quiz(this, sylMost(1));
-    const parts = lvl('syllable') === 1 ? 1 + rnd(2) : 1 + rnd(3), t = pick(SYL.filter(x => x[2] === parts));
-    quiz(this, {
-      ask: B('Say the word and clap: how many parts?', '말하며 박수 치면 몇 부분일까요?'),
-      show: `<div class="bigword"><span class="emo">${t[1]}</span> ${t[0]} <button class="say" id="hear">🔊</button></div><button class="pill" id="clap">👏 <span id="cl">0</span></button>`,
-      opts: [1, 2, 3].map(n => ({ html: `<span class="num">${n}</span>`, label: '👏'.repeat(n), ok: n === t[2] })), cls: 'shapes',
-      after: B(`${t[0]} has ${t[2]} ${t[2] === 1 ? 'part' : 'parts'}!`, `${t[0]}는 ${t[2]}부분이에요!`), vocab: t[0],
-      onRender() { let c = 0; $('#hear').onclick = () => say(t[0], 'en-US'); $('#clap').onclick = () => { c++; $('#cl').textContent = c; }; }
-    });
+    // the question and the teaching screen are in games-clap.js (12-09)
   }
 });
 
@@ -398,12 +390,8 @@ registerGame({
   }
 });
 
-// 63a: L2 compares spoken word lengths.
-(() => {
- const replace=(id,make)=>{const g=GAMES.find(g=>g.id===id),old=g.play;g.play=function(){if(lvl(id)===1)return old.call(this);quiz(this,make());};};
- // sight L2 sentence fill removed (2026-10-28): L2 is now listen-and-write with letter tiles (see sight above).
- replace('syllable', () => {
-   if (rnd(3) === 0) return sylMost(2);
+// Level 2: compares spoken word lengths (used by games-clap.js, stage 3).
+function sylMore() {
    const a = pick(SYL), b = pick(SYL.filter(word => word !== a));
    const picture = (word, other) => ({ html: `<span class="emo">${word[1]}</span>`, label: word[0], ok: word[2] > other[2] });
    return {
@@ -413,5 +401,4 @@ registerGame({
      opts: [picture(a, b), picture(b, a), { html: '<span class="num">=</span>', label: B('Same', '같아요'), ok: a[2] === b[2] }],
      cls: 'shapes'
    };
- });
-})();
+}

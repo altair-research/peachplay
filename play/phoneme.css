@@ -34,3 +34,27 @@
 @media (max-width:420px){.opt .ph-boxes.sm .ph-box{width:24px;height:24px}.opts.words .opt{min-width:150px}}
 
 .ph-chain{max-width:100%}
+/* Clap the Parts (games-clap.js, 12-09) */
+.cl-teach{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:clamp(6px,1.6dvh,16px);min-height:calc(100dvh - 130px)}
+.cl-steps{display:flex;align-items:center;gap:10px;font-size:clamp(18px,3dvh,26px);color:#b79d8c}
+.cl-steps span{display:inline-flex;align-items:center;justify-content:center;width:1.9em;height:1.9em;border-radius:50%;background:#fff;border:3px solid #ecd9cb;opacity:.5}
+.cl-steps span.on{opacity:1;border-color:#e0703a;background:#fff3ea}
+.cl-teach .cl-pic{font-size:clamp(72px,18dvh,150px);line-height:1.1}
+.cl-dots{display:flex;gap:clamp(14px,5vw,30px)}
+.cl-dots span{width:clamp(38px,7dvh,56px);height:clamp(38px,7dvh,56px);border-radius:50%;border:4px dashed #d9b9a4;background:#fff}
+.cl-dots span.on{border-style:solid;border-color:#c4561f;background:#ff8a5c;transform:scale(1.12)}
+.cl-dots.full span{background:#4caf7a;border-color:#2f8f5c}
+.cl-hand{font-size:clamp(48px,10dvh,84px);width:1.8em;height:1.8em;border-radius:50%;border:4px solid #f2c48c;background:#fff4d8;cursor:pointer}
+.cl-hand:disabled{opacity:.75}
+.cl-hand.beat{animation:clBeat .35s}
+.cl-hand.turn{border-color:#e0703a;animation:clTurn 1s infinite}
+@keyframes clBeat{50%{transform:scale(1.25)}}
+@keyframes clTurn{50%{box-shadow:0 0 0 14px #e0703a33}}
+.cl-acts{display:flex;gap:18px;align-items:center}
+.cl-acts .next{position:static;margin:0}
+.cl-q{display:flex;align-items:center;justify-content:center;gap:14px}
+.cl-q .cl-pic{font-size:clamp(64px,15dvh,120px);line-height:1.1}
+.cl-tap{min-width:150px;font-size:clamp(24px,4.6dvh,34px)}
+.cl-tap #cl{display:inline-block;min-width:3.4em;text-align:left;color:#c4561f;letter-spacing:2px}
+body.calm .cl-hand{animation:none!important}
+@media (prefers-reduced-motion:reduce){.cl-hand{animation:none!important}}
