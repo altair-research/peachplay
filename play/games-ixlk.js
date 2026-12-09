@@ -42,7 +42,7 @@
       const lv = lvl('positions') > 1 ? 2 : 1, s = pick(SETS.filter(x => x.lv === lv)), [e, n] = pick(s.who), keys = Object.keys(s.pos), p = pick(keys), m = rnd(2), reverse = rnd(2) === 1;
       const key = `positions:${lv}:${reverse}:${s.ref.en}${s.two || ''}:${e}:${p}`;
       const after = B(`The ${n.en} is ${PW[p][0]} ${refEn(s, p)}.`, `${iga(n.ko)} ${refKo(s, p)} 있어요.`);
-      if (reverse) return quiz(this, { itemKey: key, ask: B(`Where is the ${n.en}?`, `${iga(n.ko)} 어디에 있나요?`), show: svg(s.pos[p](e, m), 'big'), quietShow: true,
+      if (reverse) return quiz(this, { itemKey: key, ask: B(`Where is the ${n.en}?`, `${iga(n.ko)} 어디에 있나요?`), show: svg(s.pos[p](e, m), 'big'), quietShow: true, cue: `<span>${e}</span>📍❓`,
         opts: keys.map(k => ({ html: `${sign(k, m)}<span class="word">${L(B(PW[k][0], PW[k][1]))}</span>`, ok: k === p })), cls: 'shapes ix-pos', after, vocab: after.en });
       return quiz(this, { itemKey: key, ask: B(`Find the ${n.en} ${PW[p][0]} ${refEn(s, p)}.`, `${refKo(s, p)} 있는 ${eul(n.ko)} 찾아요.`),
         show: `<div class="ix-cue"><span class="emo">${e}</span>${sign(p, m)}</div>`, quietShow: true,

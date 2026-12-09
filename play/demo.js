@@ -46,7 +46,7 @@
           !(['P', 'K'].includes(gradeOf(game)) || gradeOf(game)==='both' && kidGrade()==='K') || S.demoSeen?.[demoId]) return false;
       const key = signature(item);
       view().innerHTML = `<section class="picture-demo" aria-label="${text('Watch first', '먼저 보아요')}">
-        <div class="prompt">👀 ${text('Watch first', '먼저 보아요')}${gradeOf(game) === 'P' ? '' : `<span class="demo-ask">${askOf(item)}</span>`}<button class="say" id="demoSay" aria-label="${T().listen}">🔊</button></div>
+        <div class="prompt">👀 ${text('Watch first', '먼저 보아요')}${gradeOf(game) === 'P' ? '' : `<span class="demo-ask">${askOf(item)}</span>`}${item.cue ? `<span class="ask-cue" aria-hidden="true">${item.cue}</span>` : ''}<button class="say" id="demoSay" aria-label="${T().listen}">🔊</button></div>
         <div class="demo-stage"><div class="demo-material">${item.show || ''}</div>
         <div class="demo-options" style="--demo-cols:${item.opts.length>3?2:item.opts.length}">${item.opts.map(o => `<div class="demo-option">${o.html}${o.label ? `<span class="ol">${labelText(o.label)}</span>` : ''}</div>`).join('')}</div></div>
         <span class="demo-finger" aria-hidden="true">👆</span>
@@ -100,9 +100,12 @@
       const isTok = e => { const tn = e.tagName.toLowerCase(); if (tn === 'svg' || tn === 'img') return !e.parentElement.closest('svg'); if (e.closest('svg') || e.children.length) return false; const t = e.textContent.trim(); return !!t && !/[A-Za-z0-9?]/.test(t) && [...t].length <= 4 && /\p{Extended_Pictographic}/u.test(t); };
       const tokensOf = el => el ? [...el.querySelectorAll('*')].filter(isTok).filter(e => { const r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4; }) : [];
       const badges = [];
-      const badge = (el, n) => { const r = root.getBoundingClientRect(), t = el.getBoundingClientRect(), b = document.createElement('span'); b.className = 'demo-count'; b.textContent = n; b.style.left = `${t.left - r.left + t.width / 2}px`; b.style.top = `${t.top - r.top}px`; root.append(b); badges.push(b); };
+      const badge = (el, n, side) => { const r = root.getBoundingClientRect(), t = el.getBoundingClientRect(), b = document.createElement('span'); b.className = 'demo-count'; b.textContent = n; b.style.left = `${side ? t.left - r.left - 12 : t.left - r.left + t.width / 2}px`; b.style.top = `${side ? t.top - r.top + t.height * .7 : t.top - r.top}px`; root.append(b); badges.push(b); };   // side: beside a tight stack (graph), not on top of the next one
       const countSteps = () => {
         if (board) return [];
+        // A game can say what to count and the number on each (teens: the full ten frame is "10", then 11, 12...;
+        // take-away: only the ones not crossed out; number line: each hop). Returns [{ el, n }].
+        if (item.demoCount) { const list = (item.demoCount(material) || []).filter(x => x && x.el); if (list.length) return list.map(({ el, n, side }) => ({ el, tap: () => badge(el, n, side), quick: true })); }
         const right = item.opts.find(o => o.ok), num = /^\d+$/.test(optText(right)) ? +optText(right) : null;
         const mat = tokensOf(material);
         if (num && num <= 12 && mat.length === num) return mat.map((el, i) => ({ el, tap: () => badge(el, i + 1), quick: true }));

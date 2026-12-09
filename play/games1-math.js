@@ -106,7 +106,7 @@ G1({
     let b = Math.max(10, Math.min(99, a + pick([-30, -20, -11, -9, -5, -2, 2, 5, 9, 11, 20, 30]))); if (b === a) b = a === 99 ? 98 : a + 1;
     if (lv === 1) {
       const more = rnd(2) === 0, big = Math.max(a, b), small = Math.min(a, b), ans = more ? big : small;
-      quiz(this, { ask: more ? B('Which number is GREATER?', '어느 수가 더 클까요?') : B('Which number is LESS?', '어느 수가 더 작을까요?'), askSay: more ? B('Which number is greater?', '어느 수가 더 클까요?') : B('Which number is less?', '어느 수가 더 작을까요?'), show: `<div class="cmpwrap">${b10(a)}<span class="vs">?</span>${b10(b)}</div>`, opts: [a, b].map(v => ({ html: `<span class="num">${v}</span>`, ok: v === ans })), cls: 'groups', after: B(`${big} is greater than ${small}.`, `더 큰 수는 ${big}. (${big} > ${small})`) });
+      quiz(this, { ask: more ? B('Which number is GREATER?', '어느 수가 더 클까요?') : B('Which number is LESS?', '어느 수가 더 작을까요?'), askSay: more ? B('Which number is greater?', '어느 수가 더 클까요?') : B('Which number is less?', '어느 수가 더 작을까요?'), show: `<div class="cmpwrap">${b10(a)}<span class="vs">?</span>${b10(b)}</div>`, opts: [a, b].map(v => ({ html: `<span class="num">${v}</span>`, ok: v === ans })), cls: 'groups', cue: cueCmp('tall', more), after: B(`${big} is greater than ${small}.`, `더 큰 수는 ${big}. (${big} > ${small})`) });
       return;
     }
     const kind = pick(['symbol', 'symbol', 'order', 'less']);
@@ -247,7 +247,7 @@ G1({
       const birds = n; quiz(this, { ask: more ? B(`There were ${birds} birds in the park. 10 more flew in. How many birds now?`, `공원에 새가 ${birds}마리 있었어요. 10마리가 더 날아왔어요. 지금 몇 마리일까요?`) : B(`There were ${birds} birds in the park. 10 flew away. How many birds now?`, `공원에 새가 ${birds}마리 있었어요. 10마리가 날아갔어요. 지금 몇 마리일까요?`), show: '<span class="emo">🐦</span>', opts: numO(ans, bad, 1, 109), after: B(`${birds} ${more ? '+' : '−'} 10 = ${ans}`, `${birds} ${more ? '+' : '−'} 10 = ${ans}`) });
       return;
     }
-    quiz(this, { ask: more ? B(`What is 10 MORE than ${n}?`, `${n}보다 10 더 큰 수는?`) : B(`What is 10 LESS than ${n}?`, `${n}보다 10 더 작은 수는?`), askSay: more ? B(`What is 10 more than ${n}?`, `${n}보다 10 더 큰 수는?`) : B(`What is 10 less than ${n}?`, `${n}보다 10 더 작은 수는?`), show: lv === 1 ? b10(n) : '', opts: numO(ans, bad, 1, 109), after: B(`${more ? 'One more ten' : 'One less ten'}: ${ans}.`, `${more ? '10개씩 묶음 1개 더' : '10개씩 묶음 1개 덜'}: ${ans}.`) });
+    quiz(this, { ask: more ? B(`What is 10 MORE than ${n}?`, `${n}보다 10 더 큰 수는?`) : B(`What is 10 LESS than ${n}?`, `${n}보다 10 더 작은 수는?`), askSay: more ? B(`What is 10 more than ${n}?`, `${n}보다 10 더 큰 수는?`) : B(`What is 10 less than ${n}?`, `${n}보다 10 더 작은 수는?`), show: lv === 1 ? b10(n) : '', opts: numO(ans, bad, 1, 109), cue: more ? '⬆️ +10' : '⬇️ −10', after: B(`${more ? 'One more ten' : 'One less ten'}: ${ans}.`, `${more ? '10개씩 묶음 1개 더' : '10개씩 묶음 1개 덜'}: ${ans}.`) });
   }
 });
 

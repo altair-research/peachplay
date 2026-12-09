@@ -780,3 +780,7 @@ body:not(.muted):not(.voice-off) .show .auto-cap{padding-right:44px!important}
 @keyframes soPulse{50%{box-shadow:0 0 0 16px rgba(76,195,232,0)}}
 body.calm .sound-off .so-on{animation:none}
 @media (prefers-reduced-motion:reduce){.sound-off .so-on{animation:none}}
+/* 12-08 night: a small picture beside the question that says the question word without words (cueCmp, item.cue). */
+.ask-cue{display:inline-flex;align-items:center;gap:.2em;margin:0 .3em;padding:.08em .35em;border-radius:10px;background:#fff4d8;border:2px solid #f2c48c;vertical-align:middle;font-size:.95em;line-height:1;white-space:nowrap}
+.ask-cue .cue-svg{height:1.35em;width:auto;display:block}
+.ask-cue .cue-stick{display:inline-block;width:.22em;border-radius:2px;background:#1d3557;margin:0 .06em}

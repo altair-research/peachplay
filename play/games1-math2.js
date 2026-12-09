@@ -161,7 +161,7 @@ G1({
         const idx = os.map((_, i) => i).sort((a, b) => lens[a] - lens[b]), right = idx.map(i => os[i][2]).join(' '), cand = [right, [...idx].reverse().map(i => os[i][2]).join(' '), [idx[1], idx[0], idx[2]].map(i => os[i][2]).join(' ')];
         quiz(this, { ask: B('Put them in order from SHORTEST to LONGEST.', '가장 짧은 것부터 긴 순서로 놓은 것은?'), show: `<div class="lenlist">${os.map((o, i) => lenSvg(o[0], o[2], lens[i])).join('')}</div>`, opts: [...new Set(cand)].map(v => ({ html: `<span class="word">${v}</span>`, ok: v === right })), cls: 'words', after: B(`${lens.slice().sort((a, b) => a - b).join(' < ')} cubes`, `${lens.slice().sort((a, b) => a - b).join(' < ')}개`) });
       } else {
-        quiz(this, { ask: asc ? B('Which one is the SHORTEST?', '가장 짧은 것은?') : B('Which one is the LONGEST?', '가장 긴 것은?'), askSay: asc ? B('Which one is the shortest?', '가장 짧은 것은?') : B('Which one is the longest?', '가장 긴 것은?'), show: `<div class="lenlist">${os.map((o, i) => lenSvg(o[0], o[2], lens[i])).join('')}</div>`, opts: os.map((o, i) => ({ html: `<span class="emo">${o[2]}</span>`, label: nm(o), ok: lens[i] === target })), cls: 'shapes', after: B(`${target} cubes.`, `${target}개 길이.`) });
+        quiz(this, { ask: asc ? B('Which one is the SHORTEST?', '가장 짧은 것은?') : B('Which one is the LONGEST?', '가장 긴 것은?'), askSay: asc ? B('Which one is the shortest?', '가장 짧은 것은?') : B('Which one is the longest?', '가장 긴 것은?'), show: `<div class="lenlist">${os.map((o, i) => lenSvg(o[0], o[2], lens[i])).join('')}</div>`, opts: os.map((o, i) => ({ html: `<span class="emo">${o[2]}</span>`, label: nm(o), ok: lens[i] === target })), cls: 'shapes', cue: cueCmp('len', !asc, Math.min(os.length, 3)), after: B(`${target} cubes.`, `${target}개 길이.`) });
       }
     } else {
       const a = 3 + rnd(5), d = 1 + rnd(4), o1 = objs[0], o2 = objs[1];
@@ -248,7 +248,7 @@ G1({
     const show = bar ? `<div class="bargraph">${cats.map((c, i) => barRow(c, counts[i])).join('')}</div>` : `<div class="graph">${cats.map((c, i) => col(c, counts[i])).join('')}</div>`;
     const mx = Math.max(...counts), mn = Math.min(...counts);
     if (kind === 'most' || kind === 'least') {
-      const t = kind === 'most' ? mx : mn; quiz(this, { ask: kind === 'most' ? B('Which has the MOST?', '가장 많은 것은?') : B('Which has the FEWEST?', '가장 적은 것은?'), askSay: kind === 'most' ? B('Which has the most?', '가장 많은 것은?') : B('Which has the fewest?', '가장 적은 것은?'), show, opts: cats.map((c, i) => ({ html: `<span class="emo">${c[0]}</span>`, ok: counts[i] === t })), cls: 'shapes', after: B(`${t} ${t === 1 ? 'is' : 'are'} the ${kind === 'most' ? 'most' : 'fewest'}.`, `${t}개로 ${kind === 'most' ? '가장 많아요' : '가장 적어요'}.`) });
+      const t = kind === 'most' ? mx : mn; quiz(this, { ask: kind === 'most' ? B('Which has the MOST?', '가장 많은 것은?') : B('Which has the FEWEST?', '가장 적은 것은?'), askSay: kind === 'most' ? B('Which has the most?', '가장 많은 것은?') : B('Which has the fewest?', '가장 적은 것은?'), show, opts: cats.map((c, i) => ({ html: `<span class="emo">${c[0]}</span>`, ok: counts[i] === t })), cls: 'shapes', cue: cueCmp('tall', kind === 'most', Math.min(cats.length, 3)), after: B(`${t} ${t === 1 ? 'is' : 'are'} the ${kind === 'most' ? 'most' : 'fewest'}.`, `${t}개로 ${kind === 'most' ? '가장 많아요' : '가장 적어요'}.`) });
     } else if (kind === 'howmany') {
       const i = rnd(n); quiz(this, { ask: B(`How many ${cats[i][1]}?`, `${cats[i][2]}는 몇 개일까요?`), show, opts: numO(counts[i], [counts[i] + 1, counts[i] - 1], 0, 10), after: B(`${counts[i]}`, `${counts[i]}`) });
     } else if (kind === 'more') {

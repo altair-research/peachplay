@@ -38,6 +38,9 @@ const nlSvg = (at, arcFrom, who = '🐸') => {
 };
 // Bank 11-20 (i-Ready K practice): L1 starts anywhere 0..9 (sum stays <= 10), and the hopper is a frog or a bunny,
 // so a round of ten rarely shows the same picture twice. L2 keeps back hops and adds "how many hops?" (missing change).
+// 12-08 night: the number line says the hop in pictures (frog ➡️ 3), and the example's finger touches each hop, 1, 2, 3.
+const nlTicks = m => [...m.querySelectorAll('svg.nlsvg text')].slice(0, 11);
+const nlHops = (from, to) => m => { const t = nlTicks(m), step = to > from ? 1 : -1, out = []; for (let v = from + step, k = 1; step > 0 ? v <= to : v >= to; v += step, k++) out.push({ el: t[v], n: k }); return out; };
 const HOPPERS = [['🐸', B('frog', '개구리')], ['🐰', B('bunny', '토끼')]];
 registerGame({
   id: 'numline', subject: 'math', icon: '🐸', title: B('Frog Hops', '개구리 뛰기'), sub: B('Hop on the number line', '수직선에서 뛰어요'),
@@ -55,7 +58,7 @@ registerGame({
       quiz(this, {
         ask: B(`The ${N} hops from ${a} to ${end}. How many hops?`, `${K}가 ${a}에서 ${end}까지 뛰었어요. 몇 칸 뛰었을까요?`),
         askSay: B(`The ${N} starts on ${a} and lands on ${end}. How many hops did it make?`, `${K}는 ${a}에서 출발해 ${end}에 도착했어요. 몇 칸 뛰었을까요?`),
-        show: nlSvg(end, a, who), opts: numOpts(b, 1, 6), after: B(`${a} to ${end} is ${b} hops.`, `${a}에서 ${end}까지 ${b}칸이에요.`)
+        show: nlSvg(end, a, who), opts: numOpts(b, 1, 6), cue: `${a} ➡️ ${end}`, demoCount: nlHops(a, end), after: B(`${a} to ${end} is ${b} hops.`, `${a}에서 ${end}까지 ${b}칸이에요.`)
       });
       return;
     }
@@ -63,7 +66,7 @@ registerGame({
     quiz(this, {
       ask: back ? B(`The ${N} hops ${b} back—where does it land?`, `${K}가 뒤로 ${b}칸 뛰면 어디일까요?`) : B(`The ${N} hops ${b} forward—where does it land?`, `${K}가 앞으로 ${b}칸 뛰면 어디일까요?`),
       askSay: back ? B(`The ${N} is on ${a}. It hops ${b} back. Where does it land?`, `${K}는 ${a}에 있어요. 뒤로 ${b}칸 뛰면 어디에 도착할까요?`) : B(`The ${N} is on ${a}. It hops ${b} forward. Where does it land?`, `${K}는 ${a}에 있어요. 앞으로 ${b}칸 뛰면 어디에 도착할까요?`),
-      show: nlSvg(a, undefined, who), opts: numOpts(ans, 0, 10), after: back ? B(`${a} minus ${b} is ${ans}.`, `${a} 빼기 ${b}는 ${ans}.`) : B(`${a} plus ${b} is ${ans}.`, `${a} 더하기 ${b}는 ${ans}.`),
+      show: nlSvg(a, undefined, who), opts: numOpts(ans, 0, 10), cue: back ? `⬅️ ${b} ${who}` : `${who} ${b} ➡️`, demoCount: nlHops(a, ans), after: back ? B(`${a} minus ${b} is ${ans}.`, `${a} 빼기 ${b}는 ${ans}.`) : B(`${a} plus ${b} is ${ans}.`, `${a} 더하기 ${b}는 ${ans}.`),
       onCorrect() { $('.show').innerHTML = nlSvg(ans, a, who); }
     });
   }

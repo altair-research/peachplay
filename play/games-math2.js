@@ -66,7 +66,7 @@ registerGame({
       const pr = pick(HEAVY_PAIRS), heavy = rnd(2) === 0;
       quiz(this, {
         ask: heavy ? B('Which one is HEAVIER?', '어느 것이 더 무거울까요?') : B('Which one is LIGHTER?', '어느 것이 더 가벼울까요?'),
-        opts: [emoOpt(pr[0], heavy), emoOpt(pr[1], !heavy)], cls: 'groups',
+        opts: [emoOpt(pr[0], heavy), emoOpt(pr[1], !heavy)], cls: 'groups', cue: cueCmp('heavy', heavy),
         after: B(`The ${pr[0][1].en} is heavier.`, `${pr[0][1].ko}${kJosa(pr[0][1].ko, '이', '가')} 더 무거워요.`), vocab: heavy ? 'heavier' : 'lighter'
       });
       return;
@@ -75,7 +75,7 @@ registerGame({
       const tr = pick(HEAVY_THREES), heavy = rnd(2) === 0, right = heavy ? tr[0] : tr[2];
       quiz(this, {
         ask: heavy ? B('Which one is the HEAVIEST?', '어느 것이 가장 무거울까요?') : B('Which one is the LIGHTEST?', '어느 것이 가장 가벼울까요?'),
-        opts: tr.map(x => emoOpt(x, x === right)), cls: 'shapes',
+        opts: tr.map(x => emoOpt(x, x === right)), cls: 'shapes', cue: cueCmp('heavy', heavy),
         after: B(`The ${right[1].en} is the ${heavy ? 'heaviest' : 'lightest'}.`, `${right[1].ko}${kJosa(right[1].ko, '이', '가')} 가장 ${heavy ? '무거워요' : '가벼워요'}.`), vocab: heavy ? 'heaviest' : 'lightest'
       });
       return;
@@ -86,7 +86,7 @@ registerGame({
       quiz(this, {
         ask: heavy ? B('Look at the scale. Which is HEAVIER?', '저울을 봐요. 어느 것이 더 무거울까요?') : B('Look at the scale. Which is LIGHTER?', '저울을 봐요. 어느 것이 더 가벼울까요?'),
         show: scaleSvg(pr[0][0], pr[1][0], leftDown),
-        opts: pr.map(x => emoOpt(x, x === right)), cls: 'groups',
+        opts: pr.map(x => emoOpt(x, x === right)), cls: 'groups', cue: cueCmp('heavy', heavy),
         after: B('The heavier side goes down.', '더 무거운 쪽이 아래로 내려가요.'), vocab: heavy ? 'heavier' : 'lighter'
       });
       return;
@@ -101,7 +101,7 @@ registerGame({
       quiz(this, {
         ask: n === 2 ? (more ? B('Which one is TALLER?', '어느 것이 더 키가 클까요?') : B('Which one is SHORTER?', '어느 것이 더 키가 작을까요?'))
           : (more ? B('Which one is the TALLEST?', '어느 것이 가장 키가 클까요?') : B('Which one is the SHORTEST?', '어느 것이 가장 키가 작을까요?')),
-        opts: ws.map(v => ({ html: tallSvg(theme, v * 0.75), ok: v === target })), cls: 'shapes', itemKey: key(theme),
+        opts: ws.map(v => ({ html: tallSvg(theme, v * 0.75), ok: v === target })), cls: 'shapes', itemKey: key(theme), cue: cueCmp('tall', more, n),
         after: more ? B('That one is the tallest!', '이것이 가장 키가 커요!') : B('That one is the shortest!', '이것이 가장 키가 작아요!'), vocab: more ? 'taller' : 'shorter'
       });
       return;
@@ -110,7 +110,7 @@ registerGame({
     quiz(this, {
       ask: n === 2 ? (more ? B('Which one is LONGER?', '어느 것이 더 길까요?') : B('Which one is SHORTER?', '어느 것이 더 짧을까요?'))
         : (more ? B('Which one is the LONGEST?', '어느 것이 가장 길까요?') : B('Which one is the SHORTEST?', '어느 것이 가장 짧을까요?')),
-      opts: ws.map((v, i) => ({ html: LEN_THEMES[theme](v, cols[i]), ok: v === target })), cls: 'bars', itemKey: key(theme),
+      opts: ws.map((v, i) => ({ html: LEN_THEMES[theme](v, cols[i]), ok: v === target })), cls: 'bars', itemKey: key(theme), cue: cueCmp('len', more, n),
       after: more ? B('That one is the longest!', '이것이 가장 길어요!') : B('That one is the shortest!', '이것이 가장 짧아요!'), vocab: more ? 'longer' : 'shorter'
     });
   }

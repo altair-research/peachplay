@@ -206,15 +206,16 @@
     let run = 0;
     const wait = ms => new Promise(r => setTimeout(r, ms));
     const speech = () => { say(t(`Represent ${n} means draw a picture of ${n}. Not only the number ${n}. Draw ${n} circles.`, `“represent ${n}”은 ${eul(n)} 그림으로 나타내라는 뜻이에요. 숫자 ${n}만 쓰지 말고 동그라미 ${n}개를 그려요.`)); say(`Draw a picture to represent ${n}.`, 'en-US', true); };
+    // 12-08 night (대표: 소리 없이 화면으로): the captions are pictures and numbers, not words — 7 ❓, 7 ✗, then ●●●●●●● = 7 ✓.
     const play = async () => {
       const me = ++run, calm = S.calm || matchMedia('(prefers-reduced-motion: reduce)').matches;
       pad.className = 'rp-demo-pad'; dots.forEach(d => d.classList.remove('on')); cap.textContent = '';
-      if (calm) { pad.classList.add('number', 'nope'); await wait(900); if (me !== run) return; pad.className = 'rp-demo-pad yes'; dots.forEach(d => d.classList.add('on')); cap.textContent = t(`${n} circles ✓`, `동그라미 ${n}개 ✓`); return; }
-      pad.classList.add('number'); cap.textContent = t(`Only the number ${n}?`, `숫자 ${n}만?`); await wait(1100); if (me !== run) return;
-      pad.classList.add('nope'); cap.textContent = t('Not a picture ✗', '그림이 아니에요 ✗'); await wait(1300); if (me !== run) return;
+      if (calm) { pad.classList.add('number', 'nope'); await wait(900); if (me !== run) return; pad.className = 'rp-demo-pad yes'; dots.forEach(d => d.classList.add('on')); cap.textContent = `${'●'.repeat(n)} ✓`; return; }
+      pad.classList.add('number'); cap.textContent = `${n} ❓`; await wait(1100); if (me !== run) return;
+      pad.classList.add('nope'); cap.textContent = `${n} ✗`; await wait(1300); if (me !== run) return;
       pad.className = 'rp-demo-pad';
       for (let i = 0; i < n; i++) { dots[i].classList.add('on'); cap.textContent = String(i + 1); await wait(520); if (me !== run) return; }
-      pad.classList.add('yes'); cap.textContent = t(`${n} circles represent ${n} ✓`, `동그라미 ${n}개가 ${eul(n)} 나타내요 ✓`);
+      pad.classList.add('yes'); cap.textContent = `${'●'.repeat(n)} = ${n} ✓`;
     };
     $('#demoSay').onclick = speech; $('#rpWord').onclick = wordSay;
     $('#demoReplay').onclick = () => { play(); };

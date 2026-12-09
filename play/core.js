@@ -633,6 +633,21 @@ function soundOffCard(game) {
 // Generic multiple-choice round.
 // item: { ask, show?, opts:[{html,label?,ok?}], after?, vocab?, onRender?, onCorrect?, cls?, fade?, sd? }
 // ctx (engine only): { step: originalItem } = the smaller step; { resume: true } = the original question again after it.
+// 12-08 night (대표: "소리 없이 화면으로 다 말하게"): item.cue is a small picture next to the question that says the question word
+// without words (longer, taller, heavier, which way to hop). It never shows the answer itself. cueCmp draws "pick this one":
+// bars (len / tall) or a balance (heavy), the one to pick in orange, the others grey.
+function cueCmp(kind, more, n = 2) {
+  const on = '#e4572e', off = '#c3cddb';
+  if (kind === 'heavy') {
+    const d = 7, pick = more ? 'down' : 'up';   // left pan is the low (heavy) one
+    return `<svg viewBox="0 0 64 34" class="cue-svg"><polygon points="29,33 35,33 32,16" fill="#8d99ae"/><line x1="8" y1="${16 + d}" x2="56" y2="${16 - d}" stroke="#435269" stroke-width="2.4" stroke-linecap="round"/>`
+      + `<circle cx="10" cy="${11 + d}" r="6" fill="${pick === 'down' ? on : off}"/><circle cx="54" cy="${11 - d}" r="6" fill="${pick === 'up' ? on : off}"/></svg>`;
+  }
+  const sizes = n === 3 ? [10, 19, 28] : [12, 28], target = more ? sizes.length - 1 : 0;
+  const order = n === 3 ? [1, 2, 0] : [0, 1];   // mixed order, so "pick the last one" is not the rule
+  if (kind === 'tall') return `<svg viewBox="0 0 ${n * 12 + 4} 32" class="cue-svg">${order.map((k, i) => `<rect x="${4 + i * 12}" y="${31 - sizes[k]}" width="8" height="${sizes[k]}" rx="2" fill="${k === target ? on : off}"/>`).join('')}<line x1="0" y1="31.5" x2="${n * 12 + 4}" y2="31.5" stroke="#7a5230" stroke-width="1.4"/></svg>`;
+  return `<svg viewBox="0 0 34 ${n * 10 + 2}" class="cue-svg">${order.map((k, i) => `<rect x="2" y="${2 + i * 10}" width="${sizes[k]}" height="7" rx="2" fill="${k === target ? on : off}"/>`).join('')}</svg>`;
+}
 function quiz(game, item, ctx = {}) {
   const follow = !!(ctx.step || ctx.resume);         // same question continues: no new dup/log entry, misses kept
   if (!follow && window.MathThinking?.eligible(game)) item = window.MathThinking.build(game);
@@ -659,7 +674,7 @@ function quiz(game, item, ctx = {}) {
   const koOf = v => v && typeof v === 'object' && typeof v.ko === 'string' && v.ko !== v.en ? v.ko : '';
   const koLine = koHelpOn() && S.lang === 'en' ? koOf(item.ask) : '';
   view().innerHTML = `
-    <div class="prompt"${pk ? ` aria-label="${askText.replace(/"/g, '&quot;')}"` : ''}>${pk ? '' : askText}<button class="say" id="sp" aria-label="${T().listen}">🔊</button></div>
+    <div class="prompt"${pk ? ` aria-label="${askText.replace(/"/g, '&quot;')}"` : ''}>${pk ? '' : askText}${item.cue ? `<span class="ask-cue" aria-hidden="true">${item.cue}</span>` : ''}<button class="say" id="sp" aria-label="${T().listen}">🔊</button></div>
     ${koLine ? `<div class="ko-help" lang="ko"><button class="say ko-say" id="spk" aria-label="한국어로 듣기">🔊한</button><span class="ko-t">${koLine}</span></div>` : ''}
     ${pk ? `<div class="pk-adult">${T().prekTogether}${koHelpOn() ? `<br><span lang="ko">${I18N.ko.prekTogether}</span>` : ''}</div>` : ''}
     ${item.show ? `<div class="show">${item.show}</div>` : ''}

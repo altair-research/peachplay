@@ -295,8 +295,9 @@ function addsubItem(add, a, b, e, fs) {
   return {
     ask: fs < 2 ? B('How many are left without the crossed ones?', '지워진 것을 빼면 몇 개 남을까요?') : B(`${a} take away ${b}: how many are left?`, `${a}개에서 ${b}개를 빼면 몇 개 남을까요?`),
     // One row only: the ones that stay first, then the crossed-out ones together in a dashed box, so nothing wraps to a second line.
-    show: fs < 2 ? `<div class="story takeaway"><span class="keep">${c.repeat(a - b)}</span><span class="gonebox">${Array.from({ length: b }, () => `<span class="gone"><i>${c}</i></span>`).join('')}</span></div>` : `<div class="bigword">${a} − ${b} = ?</div>`,
-    after: B(`${a} minus ${b} is ${ans}.`, `${a} 빼기 ${b}는 ${ans}.`), fade: 'take', sd };
+    show: fs < 2 ? `<div class="story takeaway"><span class="keep">${Array.from({ length: a - b }, () => `<span>${c}</span>`).join('')}</span><span class="gonebox">${Array.from({ length: b }, () => `<span class="gone"><i>${c}</i></span>`).join('')}</span></div>` : `<div class="bigword">${a} − ${b} = ?</div>`,
+    after: B(`${a} minus ${b} is ${ans}.`, `${a} 빼기 ${b}는 ${ans}.`), fade: 'take', sd,
+    demoCount: m => [...m.querySelectorAll('.takeaway .keep > span')].map((el, i) => ({ el, n: i + 1 })) };   // 12-08 night: the example counts only the ones not crossed out
 }
 
 // ---------- 7. Teen numbers (ten and some more) ----------
@@ -310,7 +311,7 @@ registerGame({
       quiz(this, {
         ask: B(`${n} is ten and how many more?`, `${n}${[2, 4, 5, 9].includes(n % 10) ? '는' : '은'} 10과 얼마일까요?`),
         show: `<div class="story">${teenTen(e)}<span class="teenadd"><span class="op">+</span>${teenOnes(n - 10, e)}</span><span class="op">=</span><span class="bigword">${n}</span></div>`,   // 서연 11-21: the ones are drawn beside the full ten, so a K child counts "ten and 2" instead of computing 12 − 10
-        opts: numOpts(n - 10, 1, 9), after: B(`${n} is ten and ${n - 10}.`, `${n}${[2, 4, 5, 9].includes(n % 10) ? '는' : '은'} 10과 ${n - 10}.`)
+        opts: numOpts(n - 10, 1, 9), demoCount: m => [...m.querySelectorAll('.teen.ones .cell')].map((el, i) => ({ el, n: i + 1 })), after: B(`${n} is ten and ${n - 10}.`, `${n}${[2, 4, 5, 9].includes(n % 10) ? '는' : '은'} 10과 ${n - 10}.`)
       });
       return;
     }
@@ -318,7 +319,7 @@ registerGame({
     quiz(this, {
       ask: B('Ten and some more: how many in all?', '10과 조금 더: 모두 몇 개일까요?'),
       show: fs === 0 ? teenShow(n, e) : fs === 1 ? `<div class="story"><span class="bigword" style="border:3px solid #f2b28c;border-radius:12px;padding:0 .3em">10</span><span class="op">+</span>${teenOnes(n - 10, e)}</div>` : `<div class="bigword">10 + ${n - 10}</div>`,
-      opts: numOpts(n, 11, 20), after: B(`Ten and ${n - 10} make ${n}.`, `10과 ${n - 10}를 합치면 ${n}.`), fade: 'teen', sd: { n, e, fs }
+      opts: numOpts(n, 11, 20), demoCount: teenCount, after: B(`Ten and ${n - 10} make ${n}.`, `10과 ${n - 10}를 합치면 ${n}.`), fade: 'teen', sd: { n, e, fs }
     });
   },
   // Fading: 0 = full ten-frame + objects, 1 = the ten as the number 10 + objects, 2 = numbers only.
@@ -335,6 +336,8 @@ registerGame({
 // like a second ten-frame without its empty cells), so the ten and the ones look like the same kind of thing.
 const teenTen = (e) => `<div class="frame mini teen">${Array.from({ length: 10 }, () => `<div class="cell on">${e}</div>`).join('')}</div>`;
 const teenOnes = (k, e) => `<div class="frame mini teen ones" style="--k:${Math.min(k, 5)}">${Array.from({ length: k }, () => `<div class="cell on">${e}</div>`).join('')}</div>`;
+// 12-08 night: the example counts a teen number as the full ten first ("10"), then 11, 12... on the loose ones.
+const teenCount = m => { const ten = m.querySelector('.frame.teen:not(.ones)') || m.querySelector('.story > .bigword'); if (!ten) return []; return [{ el: ten, n: 10 }, ...[...m.querySelectorAll('.teen.ones .cell')].map((el, i) => ({ el, n: 11 + i }))]; };
 const teenShow = (n, e) => `<div class="story">${teenTen(e)}<span class="teenadd"><span class="op">+</span>${teenOnes(n - 10, e)}</span></div>`;
 
 // ---------- 8. 2-D shapes (SVG, random rotation) ----------
@@ -365,6 +368,12 @@ const SHAPE_FACTS = {
   octagon: B('Which shape has 8 sides?', '변이 8개인 모양은?')
 };
 const sideSticks = (n) => `<div style="display:flex;gap:6px;justify-content:center;align-items:center;font-size:clamp(16px,3dvh,24px);font-weight:800;line-height:1">${Array.from({ length: n }, () => '<span style="display:inline-block;width:6px;height:clamp(16px,3.2dvh,26px);background:#1d3557;border-radius:3px"></span>').join('')}<span style="margin-left:8px">${n}</span></div>`;
+// 12-08 night: the side rule as a picture beside the question (3 sticks = 3 sides; 2 long + 2 short; a curve = round).
+const sideCue = t => {
+  if (t === 'circle') return '<svg viewBox="0 0 30 30" class="cue-svg"><path d="M4 22 Q15 -2 26 22" fill="none" stroke="#1d3557" stroke-width="3.4" stroke-linecap="round"/></svg>';
+  const hs = t === 'rectangle' ? [1.35, 1.35, .7, .7] : Array(t === 'triangle' ? 3 : t === 'square' ? 4 : t === 'hexagon' ? 6 : 8).fill(1);
+  return hs.map(h => `<span class="cue-stick" style="height:${h}em"></span>`).join('') + `<b>${hs.length}</b>`;
+};
 registerGame({
   id: 'shapes2d', subject: 'math', icon: '🔺', title: B('Shape Finder', '모양 찾기'), sub: B('Circles, squares, triangles...', '동그라미, 네모, 세모...'),
   area: AREA_MATH('Shapes'),
@@ -389,7 +398,7 @@ registerGame({
     quiz(this, {
       ask: byFact ? SHAPE_FACTS[t] : B(`Tap the ${SHAPES[t].n.en.toUpperCase()}.`, `${SHAPES[t].n.ko}을(를) 눌러요.`),
       askSay: byFact ? SHAPE_FACTS[t] : B(`Tap the ${SHAPES[t].n.en}.`, `${SHAPES[t].n.ko}을 눌러요.`),
-      askExtra: S.lang === 'ko' && !byFact ? { t: SHAPES[t].n.en, lang: 'en-US' } : null,
+      askExtra: S.lang === 'ko' && !byFact ? { t: SHAPES[t].n.en, lang: 'en-US' } : null, cue: byFact ? sideCue(t) : '',
       opts: [t, ...ds].map(k => ({ html: shapeSvg(k, rot()), ok: k === t })), cls: 'shapes',
       after: t === 'octagon' ? B('That is an octagon, like a stop sign 🛑.', '팔각형이에요. 정지 표지판 🛑 모양이에요.') : B(`That is a ${SHAPES[t].n.en}.`, `${SHAPES[t].n.ko}이에요.`), vocab: SHAPES[t].n.en
     });
@@ -471,10 +480,10 @@ registerGame({
     const mode = rnd(2) === 0 ? 'most' : 'howmany';
     if (mode === 'most') {
       const top = Math.max(...counts);
-      quiz(this, { ask: B('Which one has the MOST?', '가장 많은 것은 어느 것일까요?'), show, opts: cats.map((c, i) => ({ html: `<span class="emo">${c}</span>`, ok: counts[i] === top })), cls: 'shapes' });
+      quiz(this, { ask: B('Which one has the MOST?', '가장 많은 것은 어느 것일까요?'), show, cue: cueCmp('tall', true, cats.length), demoCount: m => [...m.querySelectorAll('.gcol')].flatMap(c => [...c.querySelectorAll('.gstack span')].map((el, k) => ({ el, n: k + 1, side: true }))), opts: cats.map((c, i) => ({ html: `<span class="emo">${c}</span>`, ok: counts[i] === top })), cls: 'shapes' });
     } else {
       const i = rnd(cats.length);
-      quiz(this, { ask: B('Count the outlined group.', '테두리 안의 그림은 몇 개일까요?'), askSay: B(`How many ${NAME[cats[i]].en} pictures are in the outlined group?`, `테두리 안의 ${NAME[cats[i]].ko} 그림은 몇 개일까요?`), show: `<div class="graph">${cats.map((c, j) => col(c, counts[j], j === i)).join('')}</div>`, opts: numOpts(counts[i], 1, 7), after: B(`${counts[i]}`, `${counts[i]}`) });
+      quiz(this, { ask: B('Count the outlined group.', '테두리 안의 그림은 몇 개일까요?'), askSay: B(`How many ${NAME[cats[i]].en} pictures are in the outlined group?`, `테두리 안의 ${NAME[cats[i]].ko} 그림은 몇 개일까요?`), show: `<div class="graph">${cats.map((c, j) => col(c, counts[j], j === i)).join('')}</div>`, opts: numOpts(counts[i], 1, 7), demoCount: m => [...(m.querySelectorAll('.gcol')[i]?.querySelectorAll('.gstack span') || [])].map((el, k) => ({ el, n: k + 1, side: true })), after: B(`${counts[i]}`, `${counts[i]}`) });
     }
   }
 });
