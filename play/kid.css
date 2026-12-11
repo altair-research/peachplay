@@ -76,3 +76,6 @@ body:is(.skin-explorer,.theme-dark,.theme-system) .gchip.on{background:var(--the
 
 body.grade-prek:not(.grown):not(.skin-explorer):not(.theme-dark):not(.theme-system) #surprise{background:#c94420;color:#fff;border-color:#ff7a52}
 body.grade-prek:not(.grown):not(.skin-explorer):not(.theme-dark):not(.theme-system) #surprise small{color:#fff}
+
+/* 12-11: on a short phone a three-stanza poem was 3-10px taller than the screen. */
+@media(max-height:680px) and (max-width:420px){#view:has(>.g3-read-options)>.cheer{min-height:20px;margin:2px 0}#view:has(>.g3-read-options)>.cheer:empty{height:20px}#view:has(>.g3-read-options)>.show *{line-height:1.25}}

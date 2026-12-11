@@ -38,3 +38,17 @@ body.pk-playing .menu.intro .big { flex: 0 1 145px; min-width: 130px; min-height
 body.pk-playing .menu.intro .big .gi { font-size: 26px; }
 body.pk-playing .menu.intro .big small { font-size: 12px; }
 @media (max-height: 680px) { body.pk-playing .pk-picture { max-height: 12dvh; } body.pk-playing .pk-group .pk-picture { max-height: 6dvh; } }
+
+/* 12-11: stampP / moveP — empty frame to fill, then the sign for telling or moving together */
+.pk-out { align-items: center; gap: 10px; height: clamp(64px, 13dvh, 110px); }
+.pk-slot { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 76px; height: 100%; border: 3px dashed #d9a066; border-radius: 12px; padding: 2px 6px; box-sizing: border-box; }
+.pk-slot.full { border-style: solid; border-color: #588443; }
+.pk-out .pk-slot .pk-picture { height: 100%; width: clamp(54px, 18vw, 84px); max-height: none; }
+.pk-eq { font-size: 26px; }
+.pk-tell { font-size: clamp(22px, 4dvh, 32px); opacity: .45; white-space: nowrap; }
+.pk-tell.on, .pk-out:has(.pk-slot.full):not(:has(.pk-slot:not(.full))) .pk-tell { opacity: 1; animation: pkTell .5s ease-in-out 3 alternate; }
+.pk-sway { display: inline-flex; height: 100%; transform-origin: 50% 90%; animation: pkSway .7s ease-in-out infinite alternate; }
+@keyframes pkSway { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@keyframes pkTell { to { transform: scale(1.2); } }
+@media (prefers-reduced-motion: reduce) { .pk-tell, .pk-sway { animation: none !important; } }
+body.calm .pk-tell, body.calm .pk-sway { animation: none !important; }

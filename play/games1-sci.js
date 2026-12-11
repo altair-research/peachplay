@@ -17,19 +17,19 @@ G1S({
     const lv = lvl('weather1'), kind = pick(lv === 1 ? ['thermo', 'tool', 'tool', 'chart'] : ['thermo', 'feel', 'tool', 'chart', 'chart']);
     if (kind === 'thermo') {
       const t = 10 * (1 + rnd(9));
-      quiz(this, { ask: B('What temperature does the thermometer show?', '온도계는 몇 도를 가리킬까요?'), show: thermoSvg(t), opts: numO(t, [t + 10, t - 10, t + 20], 0, 100).map(o => ({ html: o.html.replace(/>(\d+)</, '>$1°<'), ok: o.ok })), after: B(`${t} degrees Fahrenheit.`, `화씨 ${t}도.`), vocab: `${t} degrees` });
+      quiz(this, { ask: B('What temperature does the thermometer show?', '온도계는 몇 도를 가리킬까요?'), cue: '🌡️ ➜ ❓°', show: thermoSvg(t), opts: numO(t, [t + 10, t - 10, t + 20], 0, 100).map(o => ({ html: o.html.replace(/>(\d+)</, '>$1°<'), ok: o.ok })), after: B(`${t} degrees Fahrenheit.`, `화씨 ${t}도.`), vocab: `${t} degrees` });
     } else if (kind === 'feel') {
       const t = pick([20, 30, 40, 80, 90, 100]), hot = t >= 80;
-      quiz(this, { ask: B(`The thermometer shows ${t}°F. What is the weather like?`, `온도계가 ${t}°F를 가리켜요. 날씨는 어떨까요?`), show: thermoSvg(t), opts: sOpts(hot ? tx('hot', '더워요') : tx('cold', '추워요'), [hot ? tx('cold', '추워요') : tx('hot', '더워요')]), cls: 'words', after: B(hot ? 'High numbers mean hot weather.' : 'Low numbers mean cold weather.', hot ? '숫자가 크면 더운 날씨예요.' : '숫자가 작으면 추운 날씨예요.') });
+      quiz(this, { ask: B(`The thermometer shows ${t}°F. What is the weather like?`, `온도계가 ${t}°F를 가리켜요. 날씨는 어떨까요?`), cue: '🌡️ ➜ 🥵❓🥶', show: thermoSvg(t), opts: sOpts(hot ? tx('hot', '더워요') : tx('cold', '추워요'), [hot ? tx('cold', '추워요') : tx('hot', '더워요')]), cls: 'words', after: B(hot ? 'High numbers mean hot weather.' : 'Low numbers mean cold weather.', hot ? '숫자가 크면 더운 날씨예요.' : '숫자가 작으면 추운 날씨예요.') });
     } else if (kind === 'tool') {
       const tools = [[thermoSvg(70), B('thermometer', '온도계'), B('How warm or cold it is', '얼마나 덥고 추운지')], [vaneSvg(50), B('wind vane', '풍향계'), B('The direction the wind comes from', '바람이 어느 쪽에서 불어오는지')], [gaugeSvg(50), B('rain gauge', '강수량계'), B('How much rain fell', '비가 얼마나 왔는지')]], t = pick(tools);
-      quiz(this, { ask: B(`Which tool measures this? ${L(t[2])}`, `어떤 도구로 재나요? ${t[2].ko}`), askSay: B(`Which tool measures this? ${L(t[2])}`, `어떤 도구로 재나요? ${t[2].ko}`), opts: tools.map(x => ({ html: x[0], label: x[1], ok: x === t })), cls: 'shapes tools', after: B(`A ${t[1].en} measures it.`, `${t[1].ko}로 재요.`), vocab: t[1].en });
+      quiz(this, { ask: B(`Which tool measures this? ${L(t[2])}`, `어떤 도구로 재나요? ${t[2].ko}`), askSay: B(`Which tool measures this? ${L(t[2])}`, `어떤 도구로 재나요? ${t[2].ko}`), cue: ['🥵🥶❓', '💨 ⬅️❓➡️', '🌧️ 💧❓'][tools.indexOf(t)], opts: tools.map(x => ({ html: x[0], label: x[1], ok: x === t })), cls: 'shapes tools', after: B(`A ${t[1].en} measures it.`, `${t[1].ko}로 재요.`), vocab: t[1].en });
     } else {
       const days = shuffle([0, 1, 2, 3, 4]).slice(0, 3), seq = Array.from({ length: 5 }, () => WEATHER[days[rnd(3)]]), cnt = {}; seq.forEach(w => cnt[w[0]] = (cnt[w[0]] || 0) + 1);
       const mx = Math.max(...Object.values(cnt)); if (Object.values(cnt).filter(v => v === mx).length > 1) { this.play(); return; }
       const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], right = Object.keys(cnt).find(k => cnt[k] === mx), uniq = [...new Set(seq.map(w => w[0]))];
       if (uniq.length < 2) { this.play(); return; }
-      quiz(this, { ask: B('Look at the weather chart. Which weather happened the MOST?', '날씨 표를 봐요. 가장 많았던 날씨는?'), show: `<div class="wchart">${seq.map((w, i) => `<div><b>${names[i]}</b><span>${w[0]}</span></div>`).join('')}</div>`, opts: uniq.map(e => ({ html: `<span class="emo">${e}</span>`, ok: e === right })), cls: 'shapes', after: B(`${mx} days.`, `${mx}일.`) });
+      quiz(this, { ask: B('Look at the weather chart. Which weather happened the MOST?', '날씨 표를 봐요. 가장 많았던 날씨는?'), cue: cueCmp('tall', true, 3), show: `<div class="wchart">${seq.map((w, i) => `<div><b>${names[i]}</b><span>${w[0]}</span></div>`).join('')}</div>`, opts: uniq.map(e => ({ html: `<span class="emo">${e}</span>`, ok: e === right })), cls: 'shapes', after: B(`${mx} days.`, `${mx}일.`) });
     }
   }
 });
@@ -44,6 +44,8 @@ const PRECIP_PICS = [
   { id: 'wind', n: B('wind', '바람'), ask: B('Which picture shows wind blowing a windsock?', '바람이 불어 바람자루가 펴진 그림은?'), clue: B('Moving air stretches out a windsock. Which picture matches?', '움직이는 공기가 바람자루를 쭉 펴요. 어떤 그림일까요?'), detail: B('Wind is moving air. It blows the windsock out.', '바람은 움직이는 공기예요. 바람이 바람자루를 펴 줘요.') },
   { id: 'sun', n: B('sunny sky', '맑은 하늘'), ask: B('Which picture shows the sun in a clear sky?', '맑은 하늘에 해가 떠 있는 그림은?'), clue: B('The sun shines. There are no clouds in this sky. Which picture matches?', '해가 빛나요. 하늘에 구름이 없어요. 어떤 그림일까요?'), detail: B('This sky is clear, with no clouds.', '이 하늘에는 구름이 없고 맑아요.') }
 ];
+// 12-11: what people use in that weather, so the question is seen without words and the picture to find is not given away. 'Clouds only' has no such thing.
+const PRECIP_CUE = { rain: '☂️❓', snow: '🧤🛷❓', wind: '🪁❓', sun: '🕶️❓' };
 const precipPicture = (w) => {
   const cloud = '<path d="M22 52 C8 52 8 30 24 28 C25 9 51 7 59 24 C79 13 99 29 93 43 C111 47 102 64 86 64 H27 C18 64 16 57 22 52Z" fill="#fff" stroke="#526d82" stroke-width="3"/>';
   let drawing;
@@ -59,11 +61,11 @@ G1S({
   play() {
     const w = pick(PRECIP_PICS), choices = [w, ...others(PRECIP_PICS, w, 2)];
     if(rnd(3)===0){const a=pick(PRECIP_PICS.filter(x=>x!==w)),pair=(x,y)=>B(`${x.n.en} → ${y.n.en}`,`${x.n.ko} → ${y.n.ko}`),two=lvl(this.id)===2;
-      quiz(this,{ask:two?B('Which pair names the two observations in order?','두 관찰을 차례로 나타내는 짝은?'):B('What weather is shown in picture 2?','2번 그림에 나타난 날씨는?'),show:`<div class="story">1 ${precipPicture(a)} → 2 ${precipPicture(w)}</div>`,opts:sOpts(two?pair(a,w):w.n,two?[pair(w,a),pair(a,choices[1])]:[a.n,choices.find(x=>x!==a&&x!==w).n]),cls:'words'});return;}
+      quiz(this,{ask:two?B('Which pair names the two observations in order?','두 관찰을 차례로 나타내는 짝은?'):B('What weather is shown in picture 2?','2번 그림에 나타난 날씨는?'),cue:two?'1 ➜ 2 ❓':'<span style="color:#b5bfcc">1</span> <b style="color:#e4572e">2 ❓</b>',show:`<div class="story">1 ${precipPicture(a)} → 2 ${precipPicture(w)}</div>`,opts:sOpts(two?pair(a,w):w.n,two?[pair(w,a),pair(a,choices[1])]:[a.n,choices.find(x=>x!==a&&x!==w).n]),cls:'words'});return;}
     if (rnd(2) === 0) {
       quiz(this, { ask: B('What weather does this picture show?', '그림에 나타난 날씨는 무엇일까요?'), show: precipPicture(w), opts: choices.map(x => ({ html: `<span class="word">${L(x.n)}</span>`, ok: x === w })), cls: 'words', after: w.detail, vocab: w.n.en }); return;
     }
-    quiz(this, { ask: lvl('precip') === 1 ? w.ask : w.clue, opts: choices.map(x => ({ html: precipPicture(x), ok: x === w })), cls: 'shapes', after: w.detail, vocab: w.n.en,
+    quiz(this, { ask: lvl('precip') === 1 ? w.ask : w.clue, cue: PRECIP_CUE[w.id], opts: choices.map(x => ({ html: precipPicture(x), ok: x === w })), cls: 'shapes', after: w.detail, vocab: w.n.en,
       // Reserve space for the engine's fixed Next button; this node is round-local.
       onRender() { document.getElementById('fact').style.marginBottom = 'calc(76px + env(safe-area-inset-bottom))'; }
     });
@@ -76,15 +78,15 @@ G1S({
   id: 'seasons1', icon: '🍂', title: B('Seasonal Patterns', '계절의 변화'), sub: B('What changes through the year?', '1년 동안 무엇이 바뀔까?'), u: 'Seasons',
   play() {
     const lv = lvl('seasons1'), kind = pick(lv === 1 ? ['feature', 'after', 'before'] : ['feature', 'after', 'ga', 'month']);
-    if(kind==='before'){const i=rnd(4),ans=SEAS[(i+3)%4];quiz(this,{ask:B(`Which season comes just before ${SEAS[i][0]}?`,`${SEAS[i][1]} 바로 전 계절은?`),opts:[ans,...others(SEAS,ans,2)].map(x=>({html:`<span class="emo">${x[2]}</span>`,label:B(x[0],x[1]),ok:x===ans})),cls:'shapes'});return;}
-    if (kind === 'feature') { const t = pick(SEAS), ds = others(SEAS, t, 2); quiz(this, { ask: B(`Which season is this? ${L(t[3])}`, `어느 계절일까요? ${t[3].ko}`), opts: [t, ...ds].map(s => ({ html: `<span class="emo">${s[2]}</span>`, label: B(s[0], s[1]), ok: s === t })), cls: 'shapes', after: B(`It is ${t[0]}!`, `${t[1]}이에요!`), vocab: t[0] }); }
-    else if (kind === 'after') { const i = rnd(4), ans = SEAS[(i + 1) % 4], pool = SEAS.filter(x => x !== ans && x !== SEAS[i]); quiz(this, { ask: B(`Which season comes after ${SEAS[i][0]}?`, `${SEAS[i][1]} 다음 계절은?`), opts: [ans, ...shuffle(pool).slice(0, 2)].map(x => ({ html: `<span class="emo">${x[2]}</span>`, label: B(x[0], x[1]), ok: x === ans })), cls: 'shapes', after: B(`${ans[0]} comes after ${SEAS[i][0]}.`, `${SEAS[i][1]} 다음은 ${ans[1]}이에요.`) }); }
+    if(kind==='before'){const i=rnd(4),ans=SEAS[(i+3)%4];quiz(this,{ask:B(`Which season comes just before ${SEAS[i][0]}?`,`${SEAS[i][1]} 바로 전 계절은?`),cue:`❓ ➡️ ${SEAS[i][2]}`,opts:[ans,...others(SEAS,ans,2)].map(x=>({html:`<span class="emo">${x[2]}</span>`,label:B(x[0],x[1]),ok:x===ans})),cls:'shapes'});return;}
+    if (kind === 'feature') { const t = pick(SEAS), ds = others(SEAS, t, 2); quiz(this, { ask: B(`Which season is this? ${L(t[3])}`, `어느 계절일까요? ${t[3].ko}`), cue: ['🥶🧤❓', '🌧️🌱❓', '🥵🍦❓', '🌳🍁❓'][SEAS.indexOf(t)], opts: [t, ...ds].map(s => ({ html: `<span class="emo">${s[2]}</span>`, label: B(s[0], s[1]), ok: s === t })), cls: 'shapes', after: B(`It is ${t[0]}!`, `${t[1]}이에요!`), vocab: t[0] }); }
+    else if (kind === 'after') { const i = rnd(4), ans = SEAS[(i + 1) % 4], pool = SEAS.filter(x => x !== ans && x !== SEAS[i]); quiz(this, { ask: B(`Which season comes after ${SEAS[i][0]}?`, `${SEAS[i][1]} 다음 계절은?`), cue: `${SEAS[i][2]} ➡️ ❓`, opts: [ans, ...shuffle(pool).slice(0, 2)].map(x => ({ html: `<span class="emo">${x[2]}</span>`, label: B(x[0], x[1]), ok: x === ans })), cls: 'shapes', after: B(`${ans[0]} comes after ${SEAS[i][0]}.`, `${SEAS[i][1]} 다음은 ${ans[1]}이에요.`) }); }
     else if (kind === 'ga') {
       const facts = [[B('In Georgia, which season is usually the hottest?', '조지아에서 가장 더운 계절은?'), SEAS[2]], [B('In which season do many trees lose their leaves?', '많은 나무가 잎을 떨구는 계절은?'), SEAS[3]], [B('When do peach trees bloom with pink flowers?', '복숭아나무에 분홍 꽃이 피는 계절은?'), SEAS[1]], [B('Which season is the coldest?', '가장 추운 계절은?'), SEAS[0]]], f = pick(facts), ds = others(SEAS, f[1], 2);
-      quiz(this, { ask: f[0], opts: [f[1], ...ds].map(s => ({ html: `<span class="emo">${s[2]}</span>`, label: B(s[0], s[1]), ok: s === f[1] })), cls: 'shapes', after: B(`${f[1][0]}!`, `${f[1][1]}!`) });
+      quiz(this, { ask: f[0], cue: ['🥵🌡️❓', '🌳🍁❓', '🍑🌸❓', '🥶🌡️❓'][facts.indexOf(f)], opts: [f[1], ...ds].map(s => ({ html: `<span class="emo">${s[2]}</span>`, label: B(s[0], s[1]), ok: s === f[1] })), cls: 'shapes', after: B(`${f[1][0]}!`, `${f[1][1]}!`) });
     } else {
       const m = [[B('December, January, February', '12월, 1월, 2월'), SEAS[0]], [B('March, April, May', '3월, 4월, 5월'), SEAS[1]], [B('June, July, August', '6월, 7월, 8월'), SEAS[2]], [B('September, October, November', '9월, 10월, 11월'), SEAS[3]]], t = pick(m), ds = others(SEAS, t[1], 2);
-      quiz(this, { ask: B(`Which season has ${t[0].en}?`, `${t[0].ko}은 어느 계절일까요?`), opts: [t[1], ...ds].map(s => ({ html: `<span class="emo">${s[2]}</span>`, label: B(s[0], s[1]), ok: s === t[1] })), cls: 'shapes', after: B(`${t[1][0]}`, `${t[1][1]}`) });
+      quiz(this, { ask: B(`Which season has ${t[0].en}?`, `${t[0].ko}은 어느 계절일까요?`), cue: '📅 ' + ['12·1·2', '3·4·5', '6·7·8', '9·10·11'][m.indexOf(t)], opts: [t[1], ...ds].map(s => ({ html: `<span class="emo">${s[2]}</span>`, label: B(s[0], s[1]), ok: s === t[1] })), cls: 'shapes', after: B(`${t[1][0]}`, `${t[1][1]}`) });
     }
   }
 });
@@ -92,28 +94,29 @@ G1S({
 // ---------- 4. Magnet power ----------
 const MAG_YES = [['📎', B('steel paper clip', '철제 클립')], ['🔩', B('iron bolt', '쇠 볼트')], ['🥫', B('steel can', '철제 캔')], ['🔧', B('steel wrench', '철제 렌치')], ['🔩',B('iron nail','쇠못')], ['🧷', B('steel safety pin', '철제 옷핀')], ['🪛', B('steel screwdriver', '철제 드라이버')]];
 const MAG_NO = [['🪵', B('wooden log', '나무 통나무')], ['📄', B('paper sheet', '종이 한 장')], ['🧸', B('cloth teddy bear', '천 곰 인형')], ['🥤', B('plastic cup', '플라스틱 컵')], ['🍎', B('red apple', '빨간 사과')], ['🧦', B('cotton sock', '면 양말')], ['🖍️', B('wax crayon', '밀랍 크레용')]];   // material names too, so 'steel/iron' on the answer is not a length cue (O2)
+const magOpts = list => list.map(([e, w], i) => ({ html: `<span class="word">${e} ${L(w)}</span>`, ok: i === 0 }));   // 12-11: a picture before each word
 const barMagnet = (dir, x) => `<g transform="translate(${x} 0)"><rect x="0" y="0" width="38" height="22" fill="${dir ? '#ef476f' : '#118ab2'}"/><rect x="38" y="0" width="38" height="22" fill="${dir ? '#118ab2' : '#ef476f'}"/><rect x="0" y="0" width="76" height="22" fill="none" stroke="#1d3557" stroke-width="2"/></g>`;
 G1S({
   id: 'magnets1', icon: '🧲', title: B('Magnet Power', '자석의 힘'), sub: B('Attract and repel', '끌어당기고 밀어내요'), u: 'Magnets',
   play() {
     const lv = lvl('magnets1'), kind = pick(lv === 1 ? ['pick', 'pick', 'uses'] : ['pick', 'poles', 'poles', 'uses', 'iron']);
     if (rnd(3) === 0) {
-      const material = pick([B('wood', '나무'), B('paper', '종이'), B('plastic', '플라스틱'), B('glass', '유리'), B('rubber', '고무')]);
-      quiz(this, { ask: B(`Which material will a magnet pull on: iron or ${material.en}?`, `철과 ${material.ko} 중 자석이 끌어당기는 재료는 무엇일까요?`), opts: sOpts(B('iron', '철'), [material]), cls: 'words', after: B('A magnet attracts iron.', '자석은 철을 끌어당겨요.') }); return;
+      const mat = pick([[B('wood', '나무'), '🪵'], [B('paper', '종이'), '📄'], [B('plastic', '플라스틱'), '🥤'], [B('glass', '유리'), '🫙'], [B('rubber', '고무'), '🛞']]), material = mat[0];
+      quiz(this, { ask: B(`Which material will a magnet pull on: iron or ${material.en}?`, `철과 ${material.ko} 중 자석이 끌어당기는 재료는 무엇일까요?`), cue: '🧲 ⬅️ ❓', opts: magOpts([['🔩', B('iron', '철')], [mat[1], material]]), cls: 'words', after: B('A magnet attracts iron.', '자석은 철을 끌어당겨요.') }); return;
     }
     if (kind === 'pick') {
-      const y = pick(MAG_YES), ds = shuffle(MAG_NO).slice(0, 2); quiz(this, { ask: B('Which one will a magnet pick up?', '자석이 끌어당기는 것은?'), show: '<span class="emo">🧲</span>', opts: [y, ...ds].map((x, i) => ({ html: `<span class="emo">${x[0]}</span>`, label: x[1], ok: i === 0 })), after: B(`A magnet pulls on ${y[1].en}. It has iron in it.`, `자석은 ${y[1].ko}에 붙어요. 철이 들어 있어요.`), vocab: 'attract' });
+      const y = pick(MAG_YES), ds = shuffle(MAG_NO).slice(0, 2); quiz(this, { ask: B('Which one will a magnet pick up?', '자석이 끌어당기는 것은?'), cue: '🧲 ⬅️ ❓', show: '<span class="emo">🧲</span>', opts: [y, ...ds].map((x, i) => ({ html: `<span class="emo">${x[0]}</span>`, label: x[1], ok: i === 0 })), after: B(`A magnet pulls on ${y[1].en}. It has iron in it.`, `자석은 ${y[1].ko}에 붙어요. 철이 들어 있어요.`), vocab: 'attract' });
     } else if (kind === 'iron') {
-      quiz(this, { ask: B('A magnet pulls on things made of ___.', '자석은 ___(으)로 만든 물건을 끌어당겨요.'), show: '<span class="emo">🧲</span>', opts: sOpts(tx('iron', '철'), [tx('wood', '나무'), tx('paper', '종이')]), cls: 'words', after: B('Magnets pull on things made of iron.', '자석은 철로 만든 물건을 끌어당겨요.'), vocab: 'iron' });
+      quiz(this, { ask: B('A magnet pulls on things made of ___.', '자석은 ___(으)로 만든 물건을 끌어당겨요.'), show: '<span class="emo">🧲</span>', cue: '🧲 ⬅️ ❓', opts: magOpts([['🔩', tx('iron', '철')], ['🪵', tx('wood', '나무')], ['📄', tx('paper', '종이')]]), cls: 'words', after: B('Magnets pull on things made of iron.', '자석은 철로 만든 물건을 끌어당겨요.'), vocab: 'iron' });
     } else if (kind === 'poles') {
       const f1 = rnd(2) === 1, f2 = rnd(2) === 1;                       // flip: false = red(N) on the left half, true = blue(S) on the left half
       const bar = (x, flip) => `<g transform="translate(${x} 0)"><rect width="38" height="22" fill="${flip ? '#118ab2' : '#ef476f'}"/><rect x="38" width="38" height="22" fill="${flip ? '#ef476f' : '#118ab2'}"/><rect width="76" height="22" fill="none" stroke="#1d3557" stroke-width="2"/><text x="19" y="16" font-size="14" font-weight="900" text-anchor="middle" fill="#fff">${flip ? 'S' : 'N'}</text><text x="57" y="16" font-size="14" font-weight="900" text-anchor="middle" fill="#fff">${flip ? 'N' : 'S'}</text></g>`;
       const facing1 = f1 ? 'N' : 'S', facing2 = f2 ? 'S' : 'N', attract = facing1 !== facing2;   // right half of the left bar meets the left half of the right bar
-      quiz(this, { ask: B('Look at the two ends that face each other. Do the magnets pull together or push apart?', '마주 보는 두 끝을 봐요. 자석은 서로 끌어당길까요, 밀어낼까요?'), show: `<svg viewBox="0 0 220 40" class="magsvg"><g transform="translate(0 9)">${bar(4, f1)}${bar(140, f2)}</g></svg>`, opts: [{ html: `<span class="word">${S.lang === 'ko' ? '끌어당겨요' : 'attract (pull together)'}</span>`, ok: attract }, { html: `<span class="word">${S.lang === 'ko' ? '밀어내요' : 'repel (push apart)'}</span>`, ok: !attract }], cls: 'words', after: attract ? B('Different ends (N and S) attract.', '다른 극(N극과 S극)은 서로 끌어당겨요.') : B('The same ends (N and N, or S and S) repel.', '같은 극(N-N 또는 S-S)은 서로 밀어내요.'), vocab: attract ? 'attract' : 'repel' });
+      quiz(this, { ask: B('Look at the two ends that face each other. Do the magnets pull together or push apart?', '마주 보는 두 끝을 봐요. 자석은 서로 끌어당길까요, 밀어낼까요?'), show: `<svg viewBox="0 0 220 40" class="magsvg"><g transform="translate(0 9)">${bar(4, f1)}${bar(140, f2)}</g></svg>`, opts: [{ html: `<span class="word">${S.lang === 'ko' ? '끌어당겨요' : 'attract (pull together)'} ➡️⬅️</span>`, ok: attract }, { html: `<span class="word">${S.lang === 'ko' ? '밀어내요' : 'repel (push apart)'} ⬅️➡️</span>`, ok: !attract }], cls: 'words', after: attract ? B('Different ends (N and S) attract.', '다른 극(N극과 S극)은 서로 끌어당겨요.') : B('The same ends (N and N, or S and S) repel.', '같은 극(N-N 또는 S-S)은 서로 밀어내요.'), vocab: attract ? 'attract' : 'repel' });
     } else {
       const u = [[B('a refrigerator magnet', '냉장고 자석'), '🧲'], [B('a magnetic toy', '자석 장난감'), '🧩'], [B('a magnetic latch on a cabinet', '찬장의 자석 잠금장치'), '🚪'], [B('a magnetic name tag', '자석 이름표'), '🏷️']], t = pick(u);
       const uses=[B('An iron paper clip moves toward a hidden tool before touching it. What could pull it?','쇠 클립이 닿기도 전에 숨긴 도구 쪽으로 움직여요. 어떤 도구일까요?'),B('An iron bolt moves toward a hidden tool before touching it. What could pull it?','쇠 볼트가 닿기도 전에 숨긴 도구 쪽으로 움직여요. 어떤 도구일까요?'),B('A steel can moves toward a hidden tool before touching it. What could pull it?','철제 캔이 닿기도 전에 숨긴 도구 쪽으로 움직여요. 어떤 도구일까요?'),B('A steel wrench moves toward a hidden tool before touching it. What could pull it?','철제 렌치가 닿기도 전에 숨긴 도구 쪽으로 움직여요. 어떤 도구일까요?')];
-      quiz(this,{ask:uses[u.indexOf(t)],opts:sOpts(B('A magnet','자석'),[B('A string','끈'),B('A clip','집게')]),cls:'words'});
+      quiz(this,{ask:uses[u.indexOf(t)],cue:['📎','🔩','🥫','🔧'][u.indexOf(t)]+' ➡️ ❓',opts:magOpts([['🧲',B('A magnet','자석')],['🧵',B('A string','끈')],['🗜️',B('A clip','집게')]]),cls:'words'});
     }
   }
 });

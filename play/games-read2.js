@@ -318,6 +318,8 @@ registerGame({
         onCorrect() { showSightMap(t, $('.show')); }
       });
     }
+    // 서연 12-09: the lone word "a" sounds like the start of of / as, so at level 1 it is only asked inside a sentence.
+    if (lv === 1 && t === 'a') return this.play();
     const hear = `<button class="say big-say" id="hear" aria-label="${T().listen}">🔊</button>`;
     // Two look-alike words: only the whole spelling tells them apart.
     const ds = sightWrong(t, lv, () => true);

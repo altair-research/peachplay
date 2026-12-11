@@ -47,6 +47,11 @@ G1({
   }
 });
 
+// 12-11: "6 tens and 4 ones" without words: a ten rod with how many, a cube with how many, in either order (so the two digits never just spell the answer).
+const tensPic = (t, o) => { const box = (svg, k) => `<span style="display:inline-flex;align-items:center;gap:8px">${svg}<b>× ${k}</b></span>`,
+  rod = `<svg viewBox="0 0 14 112" style="height:clamp(64px,13dvh,104px);width:auto" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<rect x="1" y="${1 + i * 11}" width="12" height="11" fill="#5aa9e6" stroke="#1d3557" stroke-width="1"/>`).join('')}</svg>`,
+  cube = '<svg viewBox="0 0 14 14" style="height:clamp(10px,1.6dvh,14px);width:auto" aria-hidden="true"><rect x="1" y="1" width="12" height="12" fill="#ffc94d" stroke="#1d3557"/></svg>', parts = [box(rod, t), box(cube, o)];
+  return `<div class="bigword" style="display:flex;justify-content:center;align-items:center;gap:18px">${(rnd(2) ? parts : parts.reverse()).join('<span>+</span>')}</div>`; };
 // ---------- 2. Read and write numbers ----------
 // 70a: Korean mode also shows the Sino-Korean reading and plays the English number word (askExtra).
 const koNum = n => { const d = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'], h = Math.floor(n / 100), t = Math.floor(n % 100 / 10), o = n % 10; return (h ? (h > 1 ? d[h] : '') + '백' : '') + (t ? (t > 1 ? d[t] : '') + '십' : '') + d[o]; };
@@ -58,16 +63,16 @@ G1({
     const teenFlip = (m) => (m >= 13 && m <= 19 ? (m % 10) * 10 : m >= 30 && m % 10 === 0 && m < 100 ? m / 10 + 10 : null);
     if (kind === 'w2n') {
       const bad = [n < 100 && n % 10 ? swapDigits(n) : null, teenFlip(n), n + 10, n - 1, n + 1].filter(v => v !== null);
-      quiz(this, { ask: B('Which number is this?', '이 수는 어느 것일까요?'), askExtra: { t: numWord(n), lang: 'en-US' }, show: `<div class="bigword">${numWordKo(n)}</div>`, opts: numO(n, bad, 1, 130), after: B(`${numWord(n)} is ${n}.`, `${numWord(n)} = ${n}`), vocab: numWord(n) });
+      quiz(this, { ask: B('Which number is this?', '이 수는 어느 것일까요?'), cue: '<b>abc</b> ➜ <b>123</b>', askExtra: { t: numWord(n), lang: 'en-US' }, show: `<div class="bigword">${numWordKo(n)}</div>`, opts: numO(n, bad, 1, 130), after: B(`${numWord(n)} is ${n}.`, `${numWord(n)} = ${n}`), vocab: numWord(n) });
     } else if (kind === 'n2w') {
       const cand = [n, n < 100 && n % 10 ? swapDigits(n) : null, teenFlip(n), n + 10, n - 1].filter(v => v !== null && v > 0), ws = [...new Set(cand.map(numWord))];
       const right = numWord(n), opts = [right, ...shuffle(ws.filter(w => w !== right)).slice(0, 2)];
       let g = 0; while (opts.length < 3 && g++ < 20) { const w = numWord(n + pick([-2, 2, 3, -3, 10])); if (!opts.includes(w)) opts.push(w); }
-      quiz(this, { ask: B('Which word matches the number?', '이 숫자에 맞는 낱말은?'), show: `<div class="bigword">${n}</div>`, opts: opts.map(w => ({ html: `<span class="word">${S.lang === 'ko' ? numWordKo(cand.concat(n - 3, n - 2, n + 2, n + 3, n + 10).find(v => numWord(v) === w)) : w}</span>`, ok: w === right })), cls: 'words', after: B(`${n} is ${numWord(n)}.`, `${n} = ${numWord(n)}`), vocab: numWord(n) });
+      quiz(this, { ask: B('Which word matches the number?', '이 숫자에 맞는 낱말은?'), cue: '<b>123</b> ➜ <b>abc</b>', show: `<div class="bigword">${n}</div>`, opts: opts.map(w => ({ html: `<span class="word">${S.lang === 'ko' ? numWordKo(cand.concat(n - 3, n - 2, n + 2, n + 3, n + 10).find(v => numWord(v) === w)) : w}</span>`, ok: w === right })), cls: 'words', after: B(`${n} is ${numWord(n)}.`, `${n} = ${numWord(n)}`), vocab: numWord(n) });
     } else {
       const t = Math.floor(n / 10), o = n % 10;
-      if (n >= 100) { quiz(this, { ask: B('Which number is one hundred ten?', '백십(one hundred ten)은 어느 수일까요?'), show: '', opts: numO(110, [101, 11, 100], 1, 130), after: B('110', '110') }); return; }
-      quiz(this, { ask: B(`Which number has ${t} tens and ${o} ones?`, `10개 묶음 ${t}개, 낱개 ${o}개인 수는?`), show: '', opts: numO(n, [swapDigits(n), n + 10, n - 10].filter(v => v > 0), 1, 99), after: B(`${t} tens and ${o} ones is ${n}.`, `10개씩 묶음 ${t}개와 낱개 ${o}개는 ${n}.`) });
+      if (n >= 100) { quiz(this, { ask: B('Which number is one hundred ten?', '백십(one hundred ten)은 어느 수일까요?'), cue: '<b>abc</b> ➜ <b>123</b>', show: '', opts: numO(110, [101, 11, 100], 1, 130), after: B('110', '110') }); return; }
+      quiz(this, { ask: B(`Which number has ${t} tens and ${o} ones?`, `10개 묶음 ${t}개, 낱개 ${o}개인 수는?`), itemKey: 'numeral120|tens|' + n, show: tensPic(t, o), opts: numO(n, [swapDigits(n), n + 10, n - 10].filter(v => v > 0), 1, 99), after: B(`${t} tens and ${o} ones is ${n}.`, `10개씩 묶음 ${t}개와 낱개 ${o}개는 ${n}.`) });
     }
   }
 });
@@ -215,7 +220,7 @@ G1({
     else { const x = 6 + rnd(top - 5), y = 1 + rnd(Math.min(5, x - 2)), v = x - y, p = 1 + rnd(v - 1), w = truth ? v - p : v - p + 1; eq = `${x} − ${y} = ${p} + ${Math.max(0, w)}`; }
     const parse = (s) => { const [l, r] = s.split(' = '); const ev = (t) => { const m = t.match(/^(\d+)(?: ([+−]) (\d+))?$/); if (!m) return NaN; return m[2] === '+' ? +m[1] + +m[3] : m[2] === '−' ? +m[1] - +m[3] : +m[1]; }; return ev(l) === ev(r); };
     const real = parse(eq), tr = S.lang === 'ko' ? '맞아요 ✅' : 'True ✅', fa = S.lang === 'ko' ? '틀려요 ❌' : 'False ❌';
-    quiz(this, { ask: B('Is this equation true or false?', '이 식은 맞을까요, 틀릴까요?'), show: bigEq(eq), opts: [{ html: `<span class="word">${tr}</span>`, ok: real }, { html: `<span class="word">${fa}</span>`, ok: !real }], cls: 'words', after: real ? B('Both sides are the same amount.', '양쪽의 값이 같아요.') : B('The two sides are not the same.', '양쪽의 값이 달라요.') });
+    quiz(this, { ask: B('Is this equation true or false?', '이 식은 맞을까요, 틀릴까요?'), cue: `${cueBal(true)}✅ ${cueBal(false)}❌`, show: bigEq(eq), opts: [{ html: `<span class="word">${tr}</span>`, ok: real }, { html: `<span class="word">${fa}</span>`, ok: !real }], cls: 'words', after: real ? B('Both sides are the same amount.', '양쪽의 값이 같아요.') : B('The two sides are not the same.', '양쪽의 값이 달라요.') });
   }
 });
 

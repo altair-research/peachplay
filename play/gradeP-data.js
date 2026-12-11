@@ -8,7 +8,7 @@
     const bilingual=typeof label==='object';
     return `<svg class="pk-picture" viewBox="0 0 ${w} ${h}" role="img" aria-label="${escape(bilingual?L(label):label)}"${bilingual?` data-pk-en="${escape(label.en)}" data-pk-ko="${escape(label.ko)}"`:''}>${body}</svg>`;
   }
-  const face = (mood='happy', c='#edbd8e') => `<circle cx="60" cy="48" r="30" fill="${c}"/><circle cx="49" cy="43" r="3"/><circle cx="71" cy="43" r="3"/><path d="${mood==='sad'?'M47 66q13-17 26 0':mood==='angry'?'M47 61h26':'M47 57q13 18 26 0'}" fill="none" stroke="#30343c" stroke-width="3"/>${mood==='angry'?'<path d="M43 32l14 5m20-5l-14 5" stroke="#30343c" stroke-width="3"/>':''}`;
+  const face = (mood='happy', c='#edbd8e') => { const ink = c==='#81543e' ? '#fff' : '#30343c'; return `<circle cx="60" cy="48" r="30" fill="${c}"/><circle cx="49" cy="43" r="3" fill="${ink}"/><circle cx="71" cy="43" r="3" fill="${ink}"/><path d="${mood==='sad'?'M47 66q13-17 26 0':mood==='angry'?'M47 61h26':'M47 57q13 18 26 0'}" fill="none" stroke="${ink}" stroke-width="3"/>${mood==='angry'?`<path d="M43 32l14 5m20-5l-14 5" stroke="${ink}" stroke-width="3"/>`:''}`; };   // 12-11: on the darkest skin the features were dark on dark and could not be seen
   function art(k, c=colors[0]) {
     const drawings = {
       ball:`<circle cx="60" cy="50" r="33" fill="${c}"/><path d="M32 34q28 32 56 0M60 18q-25 32 0 64" stroke="white" stroke-width="3" fill="none"/>`,
@@ -89,13 +89,51 @@
     const dates=Object.keys(S.hist||{}).sort().reverse().slice(0,14);
     return `<ul>${dates.flatMap(date=>Object.keys(S.hist[date].g||{}).filter(id=>gameById(id)?.grade==='P').map(id=>`<li>${date} · ${L(gameById(id).title)}</li>`)).join('')}</ul>`;
   }
+  // 12-11 (대표: "말하지 않아도 이해되는 문제"): the two open activities had no example, so a child without sound saw only two pictures.
+  // Stamp: the finger taps a picture, it goes into the empty frame, then 🧒💬🧑 (tell a grown-up). Move: it taps a pose and a second
+  // person does the same pose. Same screen parts as the other examples (demo.css); nothing is scored.
+  const outPic=(g,html)=>g.id==='moveP'?`${html}<b class="pk-eq">=</b><span class="pk-sway">${html}</span>`:html;
+  const frames=n=>Array.from({length:n},()=>'<span class="pk-slot"></span>').join('');
+  const TELL='<span class="pk-tell" aria-hidden="true">🧒💬🧑</span>', BODY='<span class="pk-tell" aria-hidden="true">🧒=🧑</span>';
+  const tail=g=>g.id==='moveP'?BODY:TELL;
+  const put=(g,root,html)=>{const slot=root.querySelector('.pk-slot:not(.full)');if(!slot)return;slot.classList.add('full');slot.innerHTML=outPic(g,html);};
+  const wantsDemo=g=>!(window.__qa&&!window.__qa.demo)&&!DIAG.active&&!SESSION.review&&!SESSION.mix&&SESSION.n===0&&!S.demoSeen?.[g.id];
+  function openDemo(g,item,count) {
+    const tt=(en,ko)=>L(B(en,ko));
+    view().innerHTML=`<section class="picture-demo pk-demo" aria-label="${tt('Watch first','먼저 보아요')}"><div class="prompt">👀 ${tt('Watch first','먼저 보아요')}<button class="say" id="demoSay" aria-label="${T().listen}">🔊</button></div>
+      <div class="demo-stage"><div class="demo-options" style="--demo-cols:2">${item.opts.map(o=>`<div class="demo-option">${o.html}</div>`).join('')}</div><div class="pk-canvas pk-out">${frames(count)}${tail(g)}</div></div>
+      <span class="demo-finger" aria-hidden="true">👆</span>
+      <div class="demo-actions"><button class="pill" id="demoReplay">🔁 ${tt('Watch again','다시 보기')}</button><button class="next" id="demoGo">▶ ${tt('My turn','내 차례')}</button></div></section>`;
+    const root=$('.pk-demo'),finger=root.querySelector('.demo-finger'),out=root.querySelector('.pk-out'),go=$('#demoGo'),picks=[...root.querySelectorAll('.demo-option')];
+    let run=0;
+    const replay=async()=>{
+      const me=++run;finger.getAnimations().forEach(x=>x.cancel());picks.forEach(p=>p.classList.remove('demo-picked'));out.innerHTML=frames(count)+tail(g);go.classList.remove('demo-myturn');
+      const calm=S.calm||matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const at=el=>{const r=root.getBoundingClientRect(),t=el.getBoundingClientRect();return {left:`${t.left-r.left+t.width/2-18}px`,top:`${t.top-r.top+t.height/2}px`,opacity:1};};
+      const steps=[...picks.slice(0,count).map((el,i)=>({el,tap:()=>{el.classList.add('demo-picked');put(g,out,item.opts[i].html);}})),{el:()=>out.querySelector('.pk-tell'),tap:()=>out.querySelector('.pk-tell').classList.add('on')},{el:go,tap:()=>go.classList.add('demo-myturn'),last:true}];
+      let from={left:'5px',top:'20px',opacity:0};
+      for(const st of steps){
+        const el=typeof st.el==='function'?st.el():st.el,end=at(el);
+        const a=finger.animate(calm?[{...end,opacity:0},end,end]:[from,{...from,opacity:1},end,{...end,transform:'scale(.8)'},st.last?{...end,opacity:0}:end],{duration:calm?800:1300,fill:'forwards'});
+        try{await a.finished;}catch(e){return;}
+        if(me!==run||!root.isConnected)return;
+        st.tap();from=end;await new Promise(r=>setTimeout(r,900));if(me!==run||!root.isConnected)return;
+      }
+    };
+    const start=()=>{run++;finger.getAnimations().forEach(x=>x.cancel());S.demoSeen||={};S.demoSeen[g.id]=true;save();g.play();};
+    $('#demoSay').onclick=()=>say(tt('Watch. ','보아요. ')+L(item.ask)+tt(' Then it is your turn.',' 다음은 내 차례예요.'));
+    $('#demoReplay').onclick=replay;go.onclick=start;root.querySelector('.demo-stage').onclick=start;
+    requestAnimationFrame(replay);go.focus();
+  }
   function open(g,item) {
     const two=lvl(g.id)===2 && g.id==='stampP'; let taps=0, busy=false;
-    view().innerHTML=`<div class="prompt pk-prompt"><button class="say" id="sp" aria-label="${T().listen}">🔊</button></div><div class="pk-adult">${L(I18N[S.lang].prekTogether)}</div><div class="show">${item.show||''}</div><div class="opts pk-options">${item.opts.map((o,i)=>`<button class="opt" data-i="${i}">${o.html}</button>`).join('')}</div><div class="pk-canvas" id="pkCanvas"></div><div class="cheer" id="cheer" role="status"></div><button class="link" id="pkSkip">${L(B('Skip this activity','이 놀이 건너뛰기'))}</button>`;
+    document.body.classList.add('pk-playing');
+    if(wantsDemo(g)) return openDemo(g,item,two?2:1);
+    view().innerHTML=`<div class="prompt pk-prompt"><button class="say" id="sp" aria-label="${T().listen}">🔊</button></div><div class="pk-adult">${L(I18N[S.lang].prekTogether)}</div><div class="show">${item.show||''}</div><div class="opts pk-options">${item.opts.map((o,i)=>`<button class="opt" data-i="${i}">${o.html}</button>`).join('')}</div><div class="pk-canvas pk-out" id="pkCanvas">${frames(two?2:1)}${tail(g)}</div><div class="cheer" id="cheer" role="status"></div><button class="link" id="pkSkip">${L(B('Skip this activity','이 놀이 건너뛰기'))}</button>`;
     $$('[data-pk-en]').forEach(e=>e.setAttribute('aria-label',e.getAttribute('data-pk-'+S.lang)));
     const ask=()=>say(L(item.ask)); $('#sp').onclick=ask; ask();
     const complete=()=>{if(busy)return; busy=true; SESSION.done++; recordPlay(g.id); addPeach(); $('#cheer').textContent=L(B('Thanks for playing together!','함께 놀이했어요!')); $$('.opt').forEach(b=>b.disabled=true); nextButton(()=>g.play(),{auto:false});};
-    $$('.opt').forEach(b=>b.onclick=()=>{ if(busy)return; $('#pkCanvas').insertAdjacentHTML('beforeend',item.opts[+b.dataset.i].html); if(++taps >= (two?2:1))complete(); });
+    $$('.opt').forEach(b=>b.onclick=()=>{ if(busy)return; put(g,$('#pkCanvas'),item.opts[+b.dataset.i].html); if(++taps >= (two?2:1))complete(); });
     $('#pkSkip').onclick=complete;
   }
   window.PK={svg,art,shape,group,scene,position,person,face,names,colors,register,task,recordPlay,playRecordHtml};

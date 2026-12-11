@@ -591,7 +591,7 @@ function scaffoldNote(game, type, ok) { const k = game.id + ':' + type; SCAFFOLD
 // When every choice is a plain number, keep each wrong number's distance from the answer but pick the side at random:
 // as written, mirrored, all above or all below. Never below 0, never a duplicate; decimals keep their places.
 // Only the games answer-skew.js flagged (11-11): other number games may use look-alike numbers (6/9) on purpose.
-const BALANCE_IDS = new Set(['skipcount', 'dotplot4', 'wordprob', 'ruler', 'round3', 'ladder', 'arrays', 'count120', 'tenmoreless', 'equalgroups', 'phonemes1', 'place3', 'addsub3', 'barstory3', 'array3', 'divide3', 'factfamily3', 'splitmultiply3', 'multiplytens3', 'multpattern3', 'multstory3', 'elapsed3', 'graph3', 'sundata3', 'market3', 'round4', 'decimal4', 'daylight4', 'budget4', 'decimalround5']);
+const BALANCE_IDS = new Set(['skipcount', 'savespend', 'soilwater3', 'dotplot4', 'wordprob', 'ruler', 'round3', 'ladder', 'arrays', 'count120', 'tenmoreless', 'equalgroups', 'phonemes1', 'place3', 'addsub3', 'barstory3', 'array3', 'divide3', 'factfamily3', 'splitmultiply3', 'multiplytens3', 'multpattern3', 'multstory3', 'elapsed3', 'graph3', 'sundata3', 'market3', 'round4', 'decimal4', 'daylight4', 'budget4', 'decimalround5']);
 function balanceNumberOptions(item, id) {
   if (!item || item.__bal || !BALANCE_IDS.has(id) || !Array.isArray(item.opts) || item.opts.length < 3 || item.keepNumbers) return;
   item.__bal = true;
@@ -682,6 +682,11 @@ function cueCmp(kind, more, n = 2) {
   if (kind === 'tall') return `<svg viewBox="0 0 ${n * 12 + 4} 32" class="cue-svg">${order.map((k, i) => `<rect x="${4 + i * 12}" y="${31 - sizes[k]}" width="8" height="${sizes[k]}" rx="2" fill="${k === target ? on : off}"/>`).join('')}<line x1="0" y1="31.5" x2="${n * 12 + 4}" y2="31.5" stroke="#7a5230" stroke-width="1.4"/></svg>`;
   return `<svg viewBox="0 0 34 ${n * 10 + 2}" class="cue-svg">${order.map((k, i) => `<rect x="2" y="${2 + i * 10}" width="${sizes[k]}" height="7" rx="2" fill="${k === target ? on : off}"/>`).join('')}</svg>`;
 }
+// 12-11 (grade 1, the same rule): cueBal = a level or tilted balance, cueSame(n) = n equal blocks, cueMark = one side / corner / face in orange.
+const cueBal = level => `<svg viewBox="0 0 40 30" class="cue-svg"><polygon points="16,29 24,29 20,14" fill="#8d99ae"/><line x1="3" y1="${level ? 14 : 20}" x2="37" y2="${level ? 14 : 8}" stroke="#435269" stroke-width="2.4" stroke-linecap="round"/><circle cx="5" cy="${level ? 9 : 15}" r="4.5" fill="#e4572e"/><circle cx="35" cy="${level ? 9 : 3.6}" r="4.5" fill="#e4572e"/></svg>`;
+const cueSame = n => Array.from({ length: n }, () => '<svg viewBox="0 0 14 24" class="cue-svg"><rect x="2" y="4" width="10" height="16" rx="1" fill="#8ec9b4" stroke="#1d3557" stroke-width="2"/></svg>').join('=');
+const cueMark = part => part === 'face' ? '<svg viewBox="0 0 34 30" class="cue-svg"><path d="M4 10L12 3H30L22 10ZM22 10L30 3V20L22 27Z" fill="#dfe5ee" stroke="#8d99ae" stroke-width="1.6"/><rect x="4" y="10" width="18" height="17" fill="#e4572e"/></svg>❓'
+  : `<svg viewBox="0 0 36 30" class="cue-svg"><path d="M6 4V24H32" fill="none" stroke="#c3cddb" stroke-width="3"/>${part === 'side' ? '<path d="M6 24H32" stroke="#e4572e" stroke-width="5" stroke-linecap="round"/>' : '<circle cx="6" cy="24" r="5.5" fill="#e4572e"/>'}</svg>❓`;
 function quiz(game, item, ctx = {}) {
   const follow = !!(ctx.step || ctx.resume);         // same question continues: no new dup/log entry, misses kept
   if (!follow && window.MathThinking?.eligible(game)) item = window.MathThinking.build(game);

@@ -171,5 +171,5 @@ registerGame({
  needs.play=function(){const qi=rnd(needCases.length),q=needCases[qi],lv=lvl(this.id),si=lv===1&&!rnd(3)?needArt[qi][1]:rnd(species.length),art=lv===1&&si===needArt[qi][1]?needArt[qi]:null,[n,e]=species[si],story=B(`The ${n.en} ${q[lv-1].en}.`,`${n.ko}: ${q[lv-1].ko}.`);
   const strip=(lv===1?[qi]:[0,1,2]).map(k=>careSvg(k,k!==qi)).join('');
   const scene=art?`<div>${artPic(art[0],art[2],'clamp(64px,13dvh,104px)')}</div>`:`<div style="display:flex;align-items:flex-end;justify-content:center;gap:8px"><span class="emo" aria-hidden="true" style="font-size:clamp(38px,8dvh,60px)">${e}</span>${strip}</div>`;
-  quiz(this,{ask:B('Which care helps now?','지금 어떤 돌봄이 도움이 될까요?'),show:`${scene}<div class="storytext">${L(story)}</div>`,askExtra:{t:L(story)},opts:q[2].map((x,i)=>({html:`<span class="emo">${careSvg(x[0],true,'clamp(56px,11dvh,90px)')}</span>`,label:x[1],ok:i===0})),cls:'shapes'});};
+  quiz(this,{ask:B('Which care helps now?','지금 어떤 돌봄이 도움이 될까요?'),cue:`${e} + ❓ ➜ 😊`,show:`${scene}<div class="storytext">${L(story)}</div>`,askExtra:{t:L(story)},opts:q[2].map((x,i)=>({html:`<span class="emo">${careSvg(x[0],true,'clamp(56px,11dvh,90px)')}</span>`,label:x[1],ok:i===0})),cls:'shapes'});};
 })();

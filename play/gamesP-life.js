@@ -19,10 +19,15 @@
     }
     return task(`After playing, put the ${names[object].en} card ${inside?'in':'beside'} the box. What comes next?`,`놀고 나서 ${names[object].ko} 카드를 상자 ${inside?'안':'옆'}에 놓아요. 다음은 무엇일까요?`,scene([art(object),svg('<text x="60" y="65" text-anchor="middle" font-size="44">?</text>')]),position(inside?'inside':'outside',object),position(inside?'outside':'inside',object),{pkSound:true});
   }));
+  // 12-11: the words "I feel happy" are also a speech bubble with a sign (hearts / tear drops / a red scribble), never the face itself (that is the answer).
+  const SAY={happy:'<path d="M42 46c-14-12-12-24-4-24 5 0 6 5 6 5s1-5 6-5c8 0 10 12-8 24z" fill="#d64a7d"/><path d="M78 52c-11-9-9-19-3-19 4 0 5 4 5 4s1-4 5-4c6 0 8 10-7 19z" fill="#d64a7d"/>',
+    sad:'<path d="M40 20q-13 18 0 24q13-6 0-24M62 32q-13 18 0 24q13-6 0-24M84 20q-13 18 0 24q13-6 0-24" fill="#4c8fd0"/>',
+    angry:'<path d="M28 48L40 24L50 50L61 22L71 50L82 24L93 48" fill="none" stroke="#c8322b" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>'};
+  const bubble=k=>svg(`<path d="M10 8h100v58H62L44 90V66H10z" fill="#fff" stroke="#436cb5" stroke-width="4" stroke-linejoin="round"/>${SAY[k]}`,B('what they say','하는 말'));
   register('feelingP','life','Listen to a feeling','마음을 들어요','SED2',banks((lv,i)=>{
     const emotions=lv===1?['happy','sad']:['happy','sad','angry'],a=emotions[i%emotions.length],b=emotions[(i+1+Math.floor(i/emotions.length)% (emotions.length-1))%emotions.length],words={happy:'기뻐요',sad:'슬퍼요',angry:'화나요'},tone=Math.floor(i/emotions.length)%3;
     const object=playthings[Math.floor(i/emotions.length)%12];
-    return task(`This pretend person is looking at a ${names[object].en} and says, "I feel ${a}." Find their picture. You may feel differently.`,`그림 속 사람이 ${names[object].ko} 그림을 보고 "${words[a]}"라고 말해요. 그 그림을 찾아요. 내 마음은 달라도 괜찮아요.`,art(object),person(a,tone),person(b,tone),{pkSound:true});
+    return task(`This pretend person is looking at a ${names[object].en} and says, "I feel ${a}." Find their picture. You may feel differently.`,`그림 속 사람이 ${names[object].ko} 그림을 보고 "${words[a]}"라고 말해요. 그 그림을 찾아요. 내 마음은 달라도 괜찮아요.`,scene([art(object),bubble(a)]),person(a,tone),person(b,tone),{pkSound:true});
   }));
   function turnPicture(which,object) { return `<div class="pk-turn"><div>${person('happy',0)}${which===0?art(object):''}</div><div>${person('happy',2)}${which===1?art(object):''}</div></div>`; }
   register('turnP','life','Take turns','차례차례 놀아요','SED5 · APL5',banks((lv,i)=>{
