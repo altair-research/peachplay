@@ -26,7 +26,7 @@ G1({
     if (dup(this, JSON.stringify([shape, n, sh]))) return this.play();
     const center = shape === 'circle' ? { x: sh.cx, y: sh.cy } : { x: sh.x + sh.w / 2, y: sh.y + sh.h / 2 };
     const body = shape === 'circle' ? `<circle cx="${sh.cx}" cy="${sh.cy}" r="${sh.r}" fill="#ffd166" stroke="#1d3557" stroke-width="3"/>` : `<rect x="${sh.x}" y="${sh.y}" width="${sh.w}" height="${sh.h}" rx="3" fill="#ffd166" stroke="#1d3557" stroke-width="3"/>`;
-    view().innerHTML = roundShell(L(ask) + ` <span class="ask-cue" aria-hidden="true"><span class="cue-swipe">👆</span>✂️ ➜ ${cueSame(n)}</span> `, `<svg id="cutsvg" viewBox="0 0 100 100" class="cutsvg">${body}<g id="cuts" stroke="#ef476f" stroke-width="3" stroke-linecap="round"></g></svg>`, `<div><button class="pill" id="clr">↺ ${L(B('Clear', '지우기'))}</button></div>`);
+    view().innerHTML = roundShell(L(ask) + ` <span class="ask-cue" aria-hidden="true"><span class="cue-swipe">👆</span>✂️ ➜ ${shape === 'circle' ? cueSlices(n) : cueSame(n)}</span> `, `<svg id="cutsvg" viewBox="0 0 100 100" class="cutsvg">${body}<g id="cuts" stroke="#ef476f" stroke-width="3" stroke-linecap="round"></g></svg>`, `<div><button class="pill" id="clr">↺ ${L(B('Clear', '지우기'))}</button></div>`);
     const svg = $('#cutsvg'), cuts = $('#cuts'); let lines = [], missed = false, done = false, cur = null, tries = 0;
     const askNow = () => say(L(ask)); $('#sp').onclick = askNow; askNow();
     const draw = () => { cuts.innerHTML = lines.map(l => `<line x1="${l[0].x}" y1="${l[0].y}" x2="${l[1].x}" y2="${l[1].y}"/>`).join('') + (cur ? `<line x1="${cur[0].x}" y1="${cur[0].y}" x2="${cur[1].x}" y2="${cur[1].y}" opacity=".6"/>` : ''); };

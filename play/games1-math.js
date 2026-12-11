@@ -47,11 +47,11 @@ G1({
   }
 });
 
-// 12-11: "6 tens and 4 ones" without words: a ten rod with how many, a cube with how many, in either order (so the two digits never just spell the answer).
-const tensPic = (t, o) => { const box = (svg, k) => `<span style="display:inline-flex;align-items:center;gap:8px">${svg}<b>× ${k}</b></span>`,
-  rod = `<svg viewBox="0 0 14 112" style="height:clamp(64px,13dvh,104px);width:auto" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<rect x="1" y="${1 + i * 11}" width="12" height="11" fill="#5aa9e6" stroke="#1d3557" stroke-width="1"/>`).join('')}</svg>`,
-  cube = '<svg viewBox="0 0 14 14" style="height:clamp(10px,1.6dvh,14px);width:auto" aria-hidden="true"><rect x="1" y="1" width="12" height="12" fill="#ffc94d" stroke="#1d3557"/></svg>', parts = [box(rod, t), box(cube, o)];
-  return `<div class="bigword" style="display:flex;justify-content:center;align-items:center;gap:18px">${(rnd(2) ? parts : parts.reverse()).join('<span>+</span>')}</div>`; };
+// 12-11: "6 tens and 4 ones" without words: that many ten rods and single cubes to count, in either order (so the two digits never just spell the answer).
+const tensPic = (t, o) => { const rod = `<svg viewBox="0 0 14 112" style="height:clamp(64px,13dvh,104px);width:auto" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<rect x="1" y="${1 + i * 11}" width="12" height="11" fill="#5aa9e6" stroke="#1d3557" stroke-width="1"/>`).join('')}</svg>`,
+  cube = '<svg viewBox="0 0 14 14" style="height:clamp(12px,2dvh,18px);width:auto" aria-hidden="true"><rect x="1" y="1" width="12" height="12" fill="#ffc94d" stroke="#1d3557"/></svg>',
+  parts = [`<span style="display:inline-flex;gap:5px">${rod.repeat(t)}</span>`, `<span style="display:inline-grid;grid-template-columns:repeat(3,auto);gap:5px">${cube.repeat(o)}</span>`].filter((_, k) => k ? o : t);
+  return `<div style="display:flex;justify-content:center;align-items:center;gap:26px">${(rnd(2) ? parts : parts.reverse()).join('')}</div>`; };
 // ---------- 2. Read and write numbers ----------
 // 70a: Korean mode also shows the Sino-Korean reading and plays the English number word (askExtra).
 const koNum = n => { const d = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'], h = Math.floor(n / 100), t = Math.floor(n % 100 / 10), o = n % 10; return (h ? (h > 1 ? d[h] : '') + '백' : '') + (t ? (t > 1 ? d[t] : '') + '십' : '') + d[o]; };

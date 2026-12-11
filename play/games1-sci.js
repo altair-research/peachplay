@@ -78,7 +78,7 @@ G1S({
   id: 'seasons1', icon: '🍂', title: B('Seasonal Patterns', '계절의 변화'), sub: B('What changes through the year?', '1년 동안 무엇이 바뀔까?'), u: 'Seasons',
   play() {
     const lv = lvl('seasons1'), kind = pick(lv === 1 ? ['feature', 'after', 'before'] : ['feature', 'after', 'ga', 'month']);
-    if(kind==='before'){const i=rnd(4),ans=SEAS[(i+3)%4];quiz(this,{ask:B(`Which season comes just before ${SEAS[i][0]}?`,`${SEAS[i][1]} 바로 전 계절은?`),cue:`❓ ➡️ ${SEAS[i][2]}`,opts:[ans,...others(SEAS,ans,2)].map(x=>({html:`<span class="emo">${x[2]}</span>`,label:B(x[0],x[1]),ok:x===ans})),cls:'shapes'});return;}
+    if(kind==='before'){const i=rnd(4),ans=SEAS[(i+3)%4];quiz(this,{ask:B(`Which season comes just before ${SEAS[i][0]}?`,`${SEAS[i][1]} 바로 전 계절은?`),cue:`❓ ➡️ ${SEAS[i][2]}`,opts:[ans,...shuffle(SEAS.filter(x=>x!==ans&&x!==SEAS[i])).slice(0,2)].map(x=>({html:`<span class="emo">${x[2]}</span>`,label:B(x[0],x[1]),ok:x===ans})),cls:'shapes'});return;}   // 12-11 panel: the season in the cue was also a choice, so it read as find the same picture
     if (kind === 'feature') { const t = pick(SEAS), ds = others(SEAS, t, 2); quiz(this, { ask: B(`Which season is this? ${L(t[3])}`, `어느 계절일까요? ${t[3].ko}`), cue: ['🥶🧤❓', '🌧️🌱❓', '🥵🍦❓', '🌳🍁❓'][SEAS.indexOf(t)], opts: [t, ...ds].map(s => ({ html: `<span class="emo">${s[2]}</span>`, label: B(s[0], s[1]), ok: s === t })), cls: 'shapes', after: B(`It is ${t[0]}!`, `${t[1]}이에요!`), vocab: t[0] }); }
     else if (kind === 'after') { const i = rnd(4), ans = SEAS[(i + 1) % 4], pool = SEAS.filter(x => x !== ans && x !== SEAS[i]); quiz(this, { ask: B(`Which season comes after ${SEAS[i][0]}?`, `${SEAS[i][1]} 다음 계절은?`), cue: `${SEAS[i][2]} ➡️ ❓`, opts: [ans, ...shuffle(pool).slice(0, 2)].map(x => ({ html: `<span class="emo">${x[2]}</span>`, label: B(x[0], x[1]), ok: x === ans })), cls: 'shapes', after: B(`${ans[0]} comes after ${SEAS[i][0]}.`, `${SEAS[i][1]} 다음은 ${ans[1]}이에요.`) }); }
     else if (kind === 'ga') {
@@ -101,7 +101,7 @@ G1S({
   play() {
     const lv = lvl('magnets1'), kind = pick(lv === 1 ? ['pick', 'pick', 'uses'] : ['pick', 'poles', 'poles', 'uses', 'iron']);
     if (rnd(3) === 0) {
-      const mat = pick([[B('wood', '나무'), '🪵'], [B('paper', '종이'), '📄'], [B('plastic', '플라스틱'), '🥤'], [B('glass', '유리'), '🫙'], [B('rubber', '고무'), '🛞']]), material = mat[0];
+      const mat = pick([[B('wood', '나무'), '🪵'], [B('paper', '종이'), '📄'], [B('plastic', '플라스틱'), '🥤'], [B('glass', '유리'), '🫙'], [B('rubber', '고무'), '🎈']]), material = mat[0];
       quiz(this, { ask: B(`Which material will a magnet pull on: iron or ${material.en}?`, `철과 ${material.ko} 중 자석이 끌어당기는 재료는 무엇일까요?`), cue: '🧲 ⬅️ ❓', opts: magOpts([['🔩', B('iron', '철')], [mat[1], material]]), cls: 'words', after: B('A magnet attracts iron.', '자석은 철을 끌어당겨요.') }); return;
     }
     if (kind === 'pick') {

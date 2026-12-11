@@ -92,9 +92,9 @@
   // 12-11 (대표: "말하지 않아도 이해되는 문제"): the two open activities had no example, so a child without sound saw only two pictures.
   // Stamp: the finger taps a picture, it goes into the empty frame, then 🧒💬🧑 (tell a grown-up). Move: it taps a pose and a second
   // person does the same pose. Same screen parts as the other examples (demo.css); nothing is scored.
-  const outPic=(g,html)=>g.id==='moveP'?`${html}<b class="pk-eq">=</b><span class="pk-sway">${html}</span>`:html;
+  const outPic=(g,html)=>g.id==='moveP'?`${html}<span class="pk-sway">${html}</span>`:html;
   const frames=n=>Array.from({length:n},()=>'<span class="pk-slot"></span>').join('');
-  const TELL='<span class="pk-tell" aria-hidden="true">🧒💬🧑</span>', BODY='<span class="pk-tell" aria-hidden="true">🧒=🧑</span>';
+  const TELL='<span class="pk-tell" aria-hidden="true">🧒💬🧑</span>', BODY='<span class="pk-tell" aria-hidden="true">🧒🧑</span>';
   const tail=g=>g.id==='moveP'?BODY:TELL;
   const put=(g,root,html)=>{const slot=root.querySelector('.pk-slot:not(.full)');if(!slot)return;slot.classList.add('full');slot.innerHTML=outPic(g,html);};
   const wantsDemo=g=>!(window.__qa&&!window.__qa.demo)&&!DIAG.active&&!SESSION.review&&!SESSION.mix&&SESSION.n===0&&!S.demoSeen?.[g.id];
@@ -110,10 +110,11 @@
       const me=++run;finger.getAnimations().forEach(x=>x.cancel());picks.forEach(p=>p.classList.remove('demo-picked'));out.innerHTML=frames(count)+tail(g);go.classList.remove('demo-myturn');
       const calm=S.calm||matchMedia('(prefers-reduced-motion: reduce)').matches;
       const at=el=>{const r=root.getBoundingClientRect(),t=el.getBoundingClientRect();return {left:`${t.left-r.left+t.width/2-18}px`,top:`${t.top-r.top+t.height/2}px`,opacity:1};};
-      const steps=[...picks.slice(0,count).map((el,i)=>({el,tap:()=>{el.classList.add('demo-picked');put(g,out,item.opts[i].html);}})),{el:()=>out.querySelector('.pk-tell'),tap:()=>out.querySelector('.pk-tell').classList.add('on')},{el:go,tap:()=>go.classList.add('demo-myturn'),last:true}];
+      const steps=[...picks.slice(0,count).map((el,i)=>({el,tap:()=>{el.classList.add('demo-picked');put(g,out,item.opts[i].html);}})),{el:()=>out.querySelector('.pk-tell'),quiet:true,tap:()=>out.querySelector('.pk-tell').classList.add('on')},{el:go,tap:()=>go.classList.add('demo-myturn'),last:true}];
       let from={left:'5px',top:'20px',opacity:0};
       for(const st of steps){
         const el=typeof st.el==='function'?st.el():st.el,end=at(el);
+        if(st.quiet){finger.animate([from,{...from,opacity:0}],{duration:300,fill:'forwards'});st.tap();from={...from,opacity:0};await new Promise(r=>setTimeout(r,1800));if(me!==run||!root.isConnected)return;continue;}   // the finger leaves so it never covers the two people talking
         const a=finger.animate(calm?[{...end,opacity:0},end,end]:[from,{...from,opacity:1},end,{...end,transform:'scale(.8)'},st.last?{...end,opacity:0}:end],{duration:calm?800:1300,fill:'forwards'});
         try{await a.finished;}catch(e){return;}
         if(me!==run||!root.isConnected)return;
