@@ -172,7 +172,11 @@ G1({
     else { a = 2 + rnd(top - 4); b = 2 + rnd(top - a - 2); c = a + b; const unknownPart = rnd(2) === 0; ansV = unknownPart ? b : c; ask = unknownPart ? B(`There are ${c} ${it} in all. ${a} are in a box and the rest are on a table. How many are on the table?`, `${ik} 모두 ${c}개가 있어요. ${a}개는 상자에, 나머지는 탁자에 있어요. 탁자에는 몇 개 있을까요?`) : B(`${a} ${it} are in a box and ${b} are on a table. How many ${it} in all?`, `${ik} ${a}개는 상자에, ${b}개는 탁자에 있어요. 모두 몇 개일까요?`); }
     const cut = t => { const i = t.lastIndexOf('. '); return i < 0 ? ['', t] : [t.slice(0, i + 1), t.slice(i + 2)]; }, story = B(cut(ask.en)[0], cut(ask.ko)[0]);
     ask = B(cut(ask.en)[1], cut(ask.ko)[1]);
-    quiz(this, { ask, show: `<span class="emo">${ie}</span><div class="storytext">${L(story)}</div>`, opts: numO(ansV, [ansV + 1, ansV - 1, (a || 0) + (b || 0), Math.abs((a || 0) - (b || 0)), c], 0, top), after: B(`The answer is ${ansV}.`, `답은 ${ansV}.`) });
+    // 12-18 말없이 점검: the picture tells the story's numbers (known groups drawn, the unknown is a ? box), so a child who can't read the sentence still sees what to do.
+    const g = (n, gone = 0) => `<span class="wp-g">${Array.from({ length: n }, (_, i) => `<i${i >= n - gone ? ' class="gone"' : ''}>${ie}</i>`).join('')}</span>`, Q = '<span class="qbox">?</span>', op = t => `<span class="op">${t}</span>`;
+    const pic = { addR: [g(a), op('+'), g(b), op('='), Q], addC: [g(a), op('+'), Q, op('='), g(c)], addS: [Q, op('+'), g(b), op('='), g(c)], subR: [g(a, b), op('='), Q], subC: [g(a), op('−'), Q, op('='), g(c)], subS: [Q, op('−'), g(b), op('='), g(c)],
+      compare: [`<span class="wp-cmp">${g(a)}${g(c)}</span>`, op('?')], together: ansV === c ? [g(a), op('+'), g(b), op('='), Q] : [g(a), op('+'), Q, op('='), g(c)] }[kind];
+    quiz(this, { ask, show: `<div class="story wp-pic">${pic.join('')}</div><div class="storytext">${L(story)}</div>`, opts: numO(ansV, [ansV + 1, ansV - 1, (a || 0) + (b || 0), Math.abs((a || 0) - (b || 0)), c], 0, top), after: B(`The answer is ${ansV}.`, `답은 ${ansV}.`) });
   }
 });
 
