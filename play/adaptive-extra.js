@@ -388,11 +388,22 @@
     round.askSay = lv === 1 ? B(`What does ${name} have?`, '이야기에서 가지고 있는 물건을 골라요.') : B(`What does ${name} find?`, '이야기에서 찾은 물건을 골라요.');
     return round;
   });
+  // 12-21: the story was always "finds, then packs", so the answer never changed. Now two of four actions, and each action can come first or next.
+  // [choice, sentence that names the thing, sentence that says "it", panel picture (never the choice picture)]
+  const kActs = {
+    find: [B('🔍 Finds it', '🔍 찾아요'), 'finds a', 'finds it', o => `🧒👀<span style="font-size:.7em;align-self:flex-end">${o}</span>`],
+    pack: [B('📦 Packs it', '📦 넣어 둬요'), 'packs a', 'packs it away', o => `${o}➡️🎒`],
+    drop: [B('⬇️ Drops it', '⬇️ 떨어뜨려요'), 'drops a', 'drops it', o => `🧒↘️<span style="font-size:.7em;align-self:flex-end">${o}</span>`],
+    wash: [B('🧼 Washes it', '🧼 씻어요'), 'washes a', 'washes it', o => `🚿${o}`]
+  };
+  const kOrders = [['find', 'pack'], ['find', 'wash'], ['drop', 'find'], ['drop', 'wash'], ['pack', 'drop'], ['wash', 'pack'], ['wash', 'drop']];
   add('adstoryorderK', 'K', B('First and Next', '처음과 다음'), B('Comprehension: Literature', '이해: 이야기'), lv => {
-    const name = pick(names), obj = pick(objects);
-    const text = `${name} finds a ${obj[0]}. ${name} packs it away.`;
-    const first = B('🔍 Finds it', '🔍 찾아요'), next = B('📦 Packs it', '📦 넣어 둬요');
-    const round = textRound(text, lv === 1 ? B('What happens first?', '먼저 일어난 일을 골라요.') : B('What happens next?', '그다음 일어난 일을 골라요.'), lv === 1 ? first : next, [lv === 1 ? next : first, B('😴 Sleeps', '😴 자요')], B(text, text));
+    const name = pick(names), order = pick(kOrders), [one, two] = order.map(a => kActs[a]);
+    // Books and kites are not washed; a bag is not packed into a bag.
+    const obj = pick(objects.filter(o => !(order.includes('wash') && ['book', 'kite'].includes(o[0])) && !(order.includes('pack') && o[0] === 'bag')));
+    const text = `${name} ${one[1]} ${obj[0]}. ${name} ${two[2]}.`, first = one[0], next = two[0];
+    const third = lv === 1 ? B('😴 Sleeps', '😴 자요') : kActs[pick(Object.keys(kActs).filter(a => !order.includes(a)))][0];
+    const round = textRound(text, lv === 1 ? B('What happens first?', '먼저 일어난 일을 골라요.') : B('What happens next?', '그다음 일어난 일을 골라요.'), lv === 1 ? first : next, [lv === 1 ? next : first, third], B(text, text));
     // panel 11-17 (서연 43): the panels now use the same action pictures as the choices (🔍 finds, 📦 packs) so a child who
     // cannot read links them; the whole panel is still not copied into a choice, and 😴 stays the third choice.
     // 12-09 (대표 #31 "첫 번째에 찾는 게 있어 너무 쉬움"): no ring and no answer picture in the panels (👀 and 🎒, not 🔍 and 📦); 1 or 2 is asked by the cue.
@@ -400,7 +411,7 @@
     // silent89: numbered story panels (1 the child spots it on the ground, 2 it goes into the bag). The panels use other
     // pictures than the answer icons (🔍 📦), and the asked panel is ringed, so the child reads the picture story, not a match.
     const panel = (n, body, asked) => `<span style="display:inline-flex;align-items:center;gap:2px;border:${asked ? '3px solid #e0703a' : '2px solid #d9c7b0'};border-radius:8px;padding:1px 6px;white-space:nowrap;background:${asked ? '#fff3ea' : '#fff'}"><small style="font-size:.45em">${n}</small>${body}</span>`;
-    round.show = `<div class="emo" aria-hidden="true" style="display:flex;gap:6px;justify-content:center;align-items:center;font-size:clamp(22px,4.4dvh,34px);line-height:1.1;white-space:nowrap">${panel(1, `🧒👀<span style="font-size:.7em;align-self:flex-end">${obj[1]}</span>`, false)}➜${panel(2, `${obj[1]}➡️🎒`, false)}</div>` + round.show;
+    round.show = `<div class="emo" aria-hidden="true" style="display:flex;gap:6px;justify-content:center;align-items:center;font-size:clamp(22px,4.4dvh,34px);line-height:1.1;white-space:nowrap">${panel(1, one[3](obj[1]), false)}➜${panel(2, two[3](obj[1]), false)}</div>` + round.show;
     return round;
   });
   // 70b: picture step cards with two-word labels, so K children can use the pictures and read-aloud
