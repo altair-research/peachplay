@@ -393,7 +393,7 @@
   const kActs = {
     find: [B('🔍 Finds it', '🔍 찾아요'), 'finds a', 'finds it', o => `🧒👀<span style="font-size:.7em;align-self:flex-end">${o}</span>`],
     pack: [B('📦 Packs it', '📦 넣어 둬요'), 'packs a', 'packs it away', o => `${o}➡️🎒`],
-    drop: [B('⬇️ Drops it', '⬇️ 떨어뜨려요'), 'drops a', 'drops it', o => `🧒↘️<span style="font-size:.7em;align-self:flex-end">${o}</span>`],
+    drop: [B('🖐️⬇️ Drops it', '🖐️⬇️ 떨어뜨려요'), 'drops a', 'drops it', o => `🧒↘️<span style="font-size:.7em;align-self:flex-end">${o}</span>`],
     wash: [B('🧼 Washes it', '🧼 씻어요'), 'washes a', 'washes it', o => `🚿${o}`]
   };
   const kOrders = [['find', 'pack'], ['find', 'wash'], ['drop', 'find'], ['drop', 'wash'], ['pack', 'drop'], ['wash', 'pack'], ['wash', 'drop']];

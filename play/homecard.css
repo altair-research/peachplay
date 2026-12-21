@@ -22,3 +22,5 @@
 body:is(.skin-explorer,.theme-dark,.theme-system) :is(.hc-why,.hc-time,.hc-days){color:var(--theme-shell)}
 /* Weekly summary (weekly.js) reuses .hc-card */
 .wk-card p{margin:4px 0}.wk-todo{margin:4px 0 8px;padding-left:22px}.wk-todo li{margin:4px 0}
+
+.wk-card{word-break:keep-all;overflow-wrap:break-word}

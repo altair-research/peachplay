@@ -3,7 +3,7 @@
 // Small steps after the ORDER of Kumon 3A/2A/A (docs/kumon-research.md §2, §5): +1 -> +1 to 20 -> +2 -> mix +1/+2 -> +3 -> mix to +3
 // -> +4 -> +5 -> mix to +5 -> make 10 -> (grade 1) +6 ... +10 -> mix to +10 -> -1 -> -2 -> mix -1/-2. No Kumon items, pictures or wording.
 // The child's rung is kept in S.ladder (per child, on this device), separate from the engine's level 1/2:
-//   rung         = which facts are practised;
+//   rung         = which facts are practiced;
 //   level 2 or a first-try streak (core scaffoldStep) = less picture: dots -> start number + dots -> numbers only. A miss brings the picture back.
 // Up one rung: a round with >= 90% right on the first try (9/10). Down one rung: two rounds in a row at <= 70% (7/10).
 // Time per question is stored for the grown-ups screen only; the child never sees a clock. Speed does not gate the rung (SPEED_GATE).
@@ -206,7 +206,7 @@
     const rung = RUNGS[st.r - 1], d = new Date(); d.setDate(d.getDate() - 7);
     const weekAgo = today(d), old = st.h.filter(e => e[0] <= weekAgo).pop(), ref = old ? old[2] : st.h[0][1], diff = st.r - ref;
     const since = old ? B('last week', '지난주') : B('the start', '처음');
-    const move = diff > 0 ? B(`${diff} up from ${since.en}`, `${since.ko}보다 ${diff}칸 위`) : diff < 0 ? B(`${-diff} down from ${since.en} (practising an easier step)`, `${since.ko}보다 ${-diff}칸 아래(쉬운 칸 다지는 중)`) : B(`same step as ${since.en}`, `${since.ko}와 같은 칸`);
+    const move = diff > 0 ? B(`${diff} up from ${since.en}`, `${since.ko}보다 ${diff}칸 위`) : diff < 0 ? B(`${-diff} down from ${since.en} (practicing an easier step)`, `${since.ko}보다 ${-diff}칸 아래(쉬운 칸 다지는 중)`) : B(`same step as ${since.en}`, `${since.ko}와 같은 칸`);
     const last = st.h[st.h.length - 1], u = usual(st, st.r);
     const time = u === null ? B('', '') : B(` · usually about ${Math.round(u)} s a question on this step`, ` · 이 칸에서 보통 문제당 약 ${Math.round(u)}초`);
     return L(B(`Number Ladder: step ${st.r}/${N}, ${rung.name.en} · ${move.en} · last round ${last[3]}/${last[4]}${time.en}.`,

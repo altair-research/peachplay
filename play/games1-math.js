@@ -175,7 +175,7 @@ G1({
     // 12-18 말없이 점검: the picture tells the story's numbers (known groups drawn, the unknown is a ? box), so a child who can't read the sentence still sees what to do.
     const g = (n, gone = 0) => `<span class="wp-g">${Array.from({ length: n }, (_, i) => `<i${i >= n - gone ? ' class="gone"' : ''}>${ie}</i>`).join('')}</span>`, Q = '<span class="qbox">?</span>', op = t => `<span class="op">${t}</span>`;
     const pic = { addR: [g(a), op('+'), g(b), op('='), Q], addC: [g(a), op('+'), Q, op('='), g(c)], addS: [Q, op('+'), g(b), op('='), g(c)], subR: [g(a, b), op('='), Q], subC: [g(a), op('−'), Q, op('='), g(c)], subS: [Q, op('−'), g(b), op('='), g(c)],
-      compare: [`<span class="wp-cmp">${g(a)}${g(c)}</span>`, op('?')], together: ansV === c ? [g(a), op('+'), g(b), op('='), Q] : [g(a), op('+'), Q, op('='), g(c)] }[kind];
+      compare: [`<span class="wp-cmp">${g(a).replace(/<\/span>$/, '<i class="wp-ask">?</i></span>')}${g(c)}</span>`], together: ansV === c ? [g(a), op('+'), g(b), op('='), Q] : [g(a), op('+'), Q, op('='), g(c)] }[kind];
     quiz(this, { ask, show: `<div class="story wp-pic">${pic.join('')}</div><div class="storytext">${L(story)}</div>`, opts: numO(ansV, [ansV + 1, ansV - 1, (a || 0) + (b || 0), Math.abs((a || 0) - (b || 0)), c], 0, top), after: B(`The answer is ${ansV}.`, `답은 ${ansV}.`) });
   }
 });

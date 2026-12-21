@@ -28,3 +28,7 @@ body.calm .demo-actions #demoGo{animation:none}
 @keyframes demoPulse{50%{transform:scale(1.08);box-shadow:0 0 0 6px rgba(242,167,116,.5)}}
 @media (prefers-reduced-motion:reduce){.picture-demo .demo-count,.picture-demo #demoGo.demo-myturn{animation:none}}
 body.calm .picture-demo .demo-count,body.calm .picture-demo #demoGo.demo-myturn{animation:none}
+
+/* 12-21: the finger stays in front of the My turn button; the count numbers have room above a second row. */
+.picture-demo .demo-finger{z-index:60}
+.picture-demo .scatter{row-gap:20px}

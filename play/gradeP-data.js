@@ -94,9 +94,9 @@
   // person does the same pose. Same screen parts as the other examples (demo.css); nothing is scored.
   const outPic=(g,html)=>g.id==='moveP'?`${html}<span class="pk-sway">${html}</span>`:html;
   const frames=n=>Array.from({length:n},()=>'<span class="pk-slot"></span>').join('');
-  const TELL='<span class="pk-tell" aria-hidden="true">🧒💬🧑</span>', BODY='<span class="pk-tell" aria-hidden="true">🧒🧑</span>';
+  const TELL='<span class="pk-tell" aria-hidden="true">🧒<span class="pk-bub"></span>🧑</span>', BODY='<span class="pk-tell" aria-hidden="true">🧒🧑</span>';
   const tail=g=>g.id==='moveP'?BODY:TELL;
-  const put=(g,root,html)=>{const slot=root.querySelector('.pk-slot:not(.full)');if(!slot)return;slot.classList.add('full');slot.innerHTML=outPic(g,html);};
+  const put=(g,root,html)=>{const slot=root.querySelector('.pk-slot:not(.full)');if(!slot)return;slot.classList.add('full');slot.innerHTML=outPic(g,html);root.querySelector('.pk-bub')?.insertAdjacentHTML('beforeend',html);};
   const wantsDemo=g=>!(window.__qa&&!window.__qa.demo)&&!DIAG.active&&!SESSION.review&&!SESSION.mix&&SESSION.n===0&&!S.demoSeen?.[g.id];
   function openDemo(g,item,count) {
     const tt=(en,ko)=>L(B(en,ko));

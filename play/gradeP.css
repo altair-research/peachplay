@@ -53,3 +53,8 @@ body.pk-playing .menu.intro .big small { font-size: 12px; }
 @keyframes pkTell { to { transform: scale(1.2); } }
 @media (prefers-reduced-motion: reduce) { .pk-tell, .pk-sway { animation: none !important; } }
 body.calm .pk-tell, body.calm .pk-sway { animation: none !important; }
+
+/* 12-21: the speech bubble shows the picked picture (tell a grown-up about it). */
+.pk-tell{display:inline-flex;align-items:center;gap:4px}
+.pk-bub{display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:34px;padding:2px 5px;border:2px solid #7a8fa6;border-radius:14px 14px 14px 3px;background:#fff;box-sizing:border-box}
+.pk-bub .pk-picture{height:28px!important;width:28px!important;max-height:none!important}

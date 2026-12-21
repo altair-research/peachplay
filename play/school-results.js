@@ -222,7 +222,10 @@
     const g = typeof gameById === 'function' && gameById(id); if (g && g.subject === 'write') return L(CK.find(x => x.k === 'sentence').home);
     const H = window.HomeCard; if (!H) return '';
     if (dom && H.ACT[dom.k]) return H.homeText(dom.k);
-    return g && SUBJ_HOME[g.subject] ? H.homeText(SUBJ_HOME[g.subject]) : '';
+    if (id === 'days') return L(B('At breakfast, say what day it is today. Then ask: "What day comes next?"', '아침 먹을 때 오늘이 무슨 요일인지 말해 봐요. 그다음 "내일은 무슨 요일일까?" 하고 물어봐요.'));
+    if (g && g.subject === 'life') return L(B('At dinner, each person shows a face from today. The others guess the feeling and ask why.', '저녁 먹을 때 한 사람씩 오늘 지은 표정을 보여 줘요. 다른 사람은 어떤 기분인지 맞히고 까닭을 물어봐요.'));
+    if (g && SUBJ_HOME[g.subject]) return H.homeText(SUBJ_HOME[g.subject]);
+    return L(B('Ask your child to teach you this game: "How did you find the answer?"', '아이가 선생님이 되어 이 게임을 가르쳐 달라고 해요. "어떻게 답을 찾았어?" 하고 물어봐요.'));
   }
 
   function cardScreen() {

@@ -105,7 +105,7 @@
         if (board) return [];
         // A game can say what to count and the number on each (teens: the full ten frame is "10", then 11, 12...;
         // take-away: only the ones not crossed out; number line: each hop). Returns [{ el, n }].
-        if (item.demoCount) { const list = (item.demoCount(material) || []).filter(x => x && x.el); if (list.length) return list.map(({ el, n, side }) => ({ el, tap: () => badge(el, n, side), quick: true })); }
+        if (item.demoCount) { const list = (item.demoCount(material) || []).filter(x => x && x.el); if (list.length) return list.map(({ el, n, side, act }) => ({ el, tap: () => act ? badges.push(act()) : badge(el, n, side), quick: true })); }
         const right = item.opts.find(o => o.ok), num = /^\d+$/.test(optText(right)) ? +optText(right) : null;
         const mat = tokensOf(material);
         if (num && num <= 12 && mat.length === num) return mat.map((el, i) => ({ el, tap: () => badge(el, i + 1), quick: true }));

@@ -217,7 +217,8 @@ const gap50Rect=(lv)=>{
  const model=svg('<rect width="320" height="105" rx="6" fill="#fff"/>'+rect(20,a,b,'A')+rect(180,c,d,'B'),105)+panel(L(B('Area is in square units.','넓이는 제곱단위로 나타내요.')));
  if(lv===1)return {...q(B('Compare the two rectangles. Which statement is true?','두 직사각형을 비교해요. 무엇이 같고 다를까요?'),model,labels[kind],labels.filter((_,i)=>i!==kind),B(`Areas ${A}, ${C}; perimeters ${P}, ${Q}.`,`넓이는 ${A}, ${C}제곱단위, 둘레는 ${P}, ${Q}단위예요.`)),cls:'words g3-geometry-options'};
  // Level 2: the same three cases as number evidence, area first and perimeter second, so each line has to be worked out.
- const evidence=(x,y)=>`${a} × ${b} ${x} ${c} × ${d}; ${P} ${y} ${Q}`,lines=[evidence('≠','='),evidence('=','≠'),evidence('=','=')];
- return {...q(B('Areas first, then perimeters: which line is true?','넓이 먼저, 둘레 다음이에요. 맞는 줄은?'),model,lines[kind],lines.filter((_,i)=>i!==kind),labels[kind]),cls:'words g3-geometry-options'};
+ // 12-21: "14 ≠ 14" was false without looking. Now the wrong lines are real slips: area and perimeter swapped, or only two sides added.
+ const line=(x,y,z,w)=>B(`Areas ${x}, ${y}; perimeters ${z}, ${w}`,`넓이 ${x}, ${y} · 둘레 ${z}, ${w}`);
+ return {...q(B('Find both areas and both perimeters.','A와 B의 넓이와 둘레를 구해요. 맞는 줄은?'),model,line(A,C,P,Q),[A===P&&C===Q?line(P/2,Q/2,P,Q):line(P,Q,A,C),line(A,C,P/2,Q/2)],labels[kind]),cls:'words g3-geometry-options'};
 };
 })();

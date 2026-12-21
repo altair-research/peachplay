@@ -233,12 +233,12 @@ function say(text, lang, keepQueue) {
 // 12-06 (12-03 math check: "21000 ; 20999", "0.025 ; 0.026" — a neighbour by 1 is not a mistake a child makes): one distractor
 // is a near miss at a sensible place (1 / 10 / 100, or the step), the other a real slip: place shift (x10, /10), the two
 // last digits swapped, or off by the 'big' amount. Sides stay random, so the answer's size order still varies.
-function spreadNums(a, step = 1, big = 10) {
+function spreadNums(a, step = 1, big = 10, place = !Number.isInteger(a) || a < 10) {   // place: ten times / a tenth is a fair slip here (decimals, powers of ten, unit changes); on other whole numbers it gave the answer away (12-21)
   const r = x => Math.round(x * 1e6) / 1e6, ok = x => x >= 0 && x !== a && Number.isFinite(x);
   const s = big ? (a >= 1000 ? pick([10, 100]) : a >= 100 ? pick([1, 10]) : 1) : step;
   const swap = big && a >= 10 && Number.isInteger(a) && a % 10 !== Math.floor(a / 10) % 10 ? Math.floor(a / 100) * 100 + (a % 10) * 10 + Math.floor(a / 10) % 10 : -1;
   const near = shuffle([r(a + s), r(a - s)]).filter(ok);
-  const fs = (big ? [r(a + big), r(a - big), swap, a >= 10 ? r(a * 10) : -1, a % 10 === 0 ? r(a / 10) : -1] : [r(a + 2 * step), r(a - 2 * step), r(a * 10), r(a / 10)]).filter(x => ok(x) && x !== near[0]);
+  const fs = (big ? [r(a + big), r(a - big), swap, ...(a >= 100 ? [r(a + 100), r(a - 100)] : []), ...(a >= 1000 ? [r(a + 1000), r(a - 1000)] : []), ...(a >= 100 && a % 100 === 0 ? [r(a * 10), r(a / 10)] : [])] : [r(a + 2 * step), r(a - 2 * step), ...(place ? [r(a * 10), r(a / 10)] : a >= 100 ? [r(a + 100), r(a - 100)] : [r(a + 10), r(a - 10)])]).filter(x => ok(x) && x !== near[0]);
   const up = fs.filter(x => x > a), down = fs.filter(x => x < a), far = shuffle(up.length && down.length ? pick([up, down]) : fs);
   const two = [near[0], far[0]].filter(x => x !== undefined);
   return two.length === 2 && two[0] !== two[1] ? shuffle(two) : [r(a + step), r(a + (big || 2 * step))];

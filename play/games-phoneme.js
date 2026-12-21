@@ -16,7 +16,7 @@ sun ☀️ s.u.n s.u.n|run 🏃 r.u.n r.u.n|bus 🚌 b.u.s b.u.s|bug 🐛 b.u.g 
 cup 🥤 k.u.p c.u.p|tub 🛁 t.u.b t.u.b|duck 🦆 d.u.k d.u.ck
 bed 🛏️ b.e.d b.e.d|pen 🖊️ p.e.n p.e.n|hen 🐔 h.e.n h.e.n|ten 🔟 t.e.n t.e.n|net 🥅 n.e.t n.e.t|web 🕸️ w.e.b w.e.b|leg 🦵 l.e.g l.e.g
 bell 🔔 b.e.l b.e.ll|shell 🐚 sh.e.l sh.e.ll|egg 🥚 e.g e.gg
-bee 🐝 b.ee b.ee|key 🔑 k.ee k.ey|tree 🌳 t.r.ee t.r.ee|pie 🥧 p.ie p.ie|tie 👔 t.ie t.ie|cow 🐄 k.ow c.ow|shoe 👟 sh.oo sh.oe|ice 🧊 ie.s -
+bee 🐝 b.ee b.ee|key 🔑 k.ee k.ey|tree 🌳 t.r.ee t.r.ee|pie 🥧 p.ie p.ie|cow 🐄 k.ow c.ow|shoe 👟 sh.oo sh.oe|ice 🧊 ie.s -
 moon 🌙 m.oo.n m.oo.n|spoon 🥄 s.p.oo.n s.p.oo.n|boat ⛵ b.oa.t b.oa.t|goat 🐐 g.oa.t g.oa.t|soap 🧼 s.oa.p s.oa.p|nose 👃 n.oa.z -
 kite 🪁 k.ie.t -|bike 🚲 b.ie.k -|cake 🎂 k.ai.k -|snake 🐍 s.n.ai.k -|rain 🌧️ r.ai.n r.ai.n|snail 🐌 s.n.ai.l s.n.ai.l|whale 🐳 w.ai.l -
 mouse 🐭 m.ow.s -|house 🏠 h.ow.s -|car 🚗 k.ar c.ar|star ⭐ s.t.ar s.t.ar
@@ -87,7 +87,7 @@ hand ✋ h.a.n.d h.a.n.d|milk 🥛 m.i.l.k m.i.l.k|sled 🛷 s.l.e.d s.l.e.d|gif
     && (!right.ph || (x.ph[0] !== right.ph[0] && x.ph.at(-1) !== right.ph.at(-1) && rime(x) !== rime(right)))));
   const picOpts = (right, wrong) => {
     const keep = [];
-    wrong.forEach(x => { keep.push(x && !alike(x, right) && !keep.some(k => alike(k, x)) ? x : safeWrong(right, [right, ...keep])); });
+    wrong.forEach(x => { keep.push(x && !alike(x, right) && !keep.some(k => alike(k, x)) ? x : safeWrong(right, [right, ...keep, ...wrong.filter(Boolean)])); });
     return [right, ...keep.filter(Boolean)].map(x => ({ html: pic(x), ok: x === right }));
   };
 

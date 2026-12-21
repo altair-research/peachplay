@@ -83,7 +83,7 @@ G1R({
 // ---------- 5. Long and short vowels ----------
 const VOW = {
   a: { long: [['cake', '🎂'], ['snake', '🐍'], ['rain', '🌧️'], ['train', '🚂'], ['gate', '🚪'], ['plate', '🍽️']], short: [['cat', '🐱'], ['hat', '🎩'], ['bag', '👜'], ['map', '🗺️'], ['van', '🚐'], ['ant', '🐜']] },
-  e: { long: [['tree', '🌳'], ['bee', '🐝'], ['leaf', '🍃'], ['feet', '🦶'], ['sheep', '🐑'], ['queen', '👑']], short: [['bed', '🛏️'], ['pen', '🖊️'], ['hen', '🐔'], ['net', '🥅'], ['web', '🕸️'], ['nest', '🪺']] },
+  e: { long: [['tree', '🌳'], ['bee', '🐝'], ['leaf', '🍃'], ['feet', '🦶🦶'], ['sheep', '🐑'], ['queen', '👑']], short: [['bed', '🛏️'], ['pen', '🖊️'], ['hen', '🐔'], ['net', '🥅'], ['web', '🕸️'], ['nest', '🪺']] },
   i: { long: [['kite', '🪁'], ['bike', '🚲'], ['pie', '🥧'], ['ice', '🧊'], ['smile', '😊'], ['five', '🖐️']], short: [['pig', '🐷'], ['fish', '🐟'], ['six', '6️⃣'], ['lip', '👄'], ['ship', '🚢'], ['brick', '🧱']] },
   o: { long: [['boat', '⛵'], ['goat', '🐐'], ['nose', '👃'], ['rose', '🌹'], ['bone', '🦴'], ['home', '🏠'], ['coat', '🧥']], short: [['dog', '🐶'], ['fox', '🦊'], ['box', '📦'], ['pot', '🍲'], ['sock', '🧦'], ['frog', '🐸']] },
   u: { long: [['unicorn', '🦄'], ['music', '🎵'], ['tulip', '🌷'], ['cube', '🧊']], short: [['bus', '🚌'], ['sun', '☀️'], ['cup', '🥤'], ['bug', '🐛'], ['duck', '🦆'], ['drum', '🥁']] }
@@ -125,7 +125,7 @@ G1R({
       quiz(this, { ask: B(`Which silly word rhymes with "${real}"?`, `"${real}" 낱말과 끝소리가 같은(라임이 맞는) 엉터리 낱말은?`), cue: cueWord(true), show: `<div class="bigword">${real}</div>`, opts: wordOpts(sil, ds), cls: 'words', after: B(`${real} and ${sil} rhyme.`, `${real}, ${sil}: 끝소리가 같아서 라임이 맞아요.`), vocab: sil });
     } else {
       const right = pick(SILLY.ccvc), ds = [pick(SILLY.cvc), pick(SILLY.cvcc)];
-      quiz(this, { ask: B('Which silly word starts with two consonants blended together?', '자음 두 개가 붙어서 시작하는 엉터리 낱말은?'), opts: wordOpts(right, ds), cls: 'words', after: B(`"${right}" starts with ${right.slice(0, 2)}.`, `"${right}" 낱말은 ${right.slice(0, 2)}(으)로 시작해요.`), vocab: right });
+      quiz(this, { ask: B('Which silly word starts with two consonant sounds?', '자음 소리 두 개로 시작하는 엉터리 낱말은?'), cue: cueWord(false), opts: wordOpts(right, ds), cls: 'words', after: B(`"${right}" starts with ${right.slice(0, 2)}.`, `"${right}" 낱말은 ${right.slice(0, 2)}(으)로 시작해요.`), vocab: right });
     }
   }
 });
@@ -314,7 +314,7 @@ function readEvent1(game, level, isReport) {
   const material = B(line(0).en + ' ' + line(1).en, line(0).ko + ' ' + line(1).ko);
   const josa = (k.charCodeAt(k.length - 1) - 0xAC00) % 28 ? '이' : '가', topic = josa === '이' ? '은' : '는';
   const ask = level === 2
-    ? B('Which clue explains what ' + n + ' did?', k + josa + ' 그렇게 한 까닭을 알려 주는 단서는?')
+    ? B('Why did ' + n + ' do that?', k + josa + ' 왜 그렇게 했나요?')
     : B('What did ' + n + ' do?', k + topic + ' 무엇을 했나요?');
   // Short option captions keep the full action in the story and its read-aloud.
   const briefActions = new Map([["turned on a lamp","lit a lamp","등을 켰어요"],["dried it with a towel","used a towel","수건으로 닦았어요"],["put a stone on it","added a stone","돌을 올렸어요"],["gave it water","gave it water","물을 줬어요"],["moved the rock in the way","moved the blocking rock","막은 돌을 치웠어요"],["tied the laces","tied the laces","끈을 묶었어요"],["asked a friend to help","asked a friend","친구에게 부탁했어요"],["poured the water into another cup","used another cup","다른 컵으로 옮겼어요"],["asked a grown-up to reach it","asked a grown-up","어른에게 부탁했어요"],["used a new marker","used a new marker","새 색펜을 썼어요"],["opened an umbrella","opened an umbrella","우산을 폈어요"],["put on a coat","put on a coat","외투를 입었어요"],["reached under the bench","reached under the bench","의자 밑으로 뻗었어요"],["asked for help to open it","asked for opening help","열어달라고 부탁했어요"],["tied on a new string","tied a new string","새 줄을 묶었어요"],["held the pages open","held the pages open","책장을 잡았어요"],["moved the things into a basket","used a basket","바구니로 옮겼어요"],["folded the paper in half","folded it in half","종이를 반으로 접었어요"],["sharpened the pencil","sharpened the pencil","연필을 깎았어요"],["moved to a quiet spot","moved somewhere quiet","조용한 곳으로 옮겼어요"],["sorted them by color","sorted them by color","색깔별로 나눴어요"],["made the letters bigger","made the letters bigger","글자를 크게 썼어요"],["cleared the dirt from its wheel","cleaned the dirty wheel","바퀴의 흙을 털었어요"],["picked up the hat","picked up the hat","모자를 주웠어요"],["unscrewed the top","unscrewed the top","뚜껑을 돌려 열었어요"],["misted the soil","misted the soil","흙에 물을 뿌렸어요"],["built on a flat board","used a flat board","평평한 판에 쌓았어요"],["put them in a bright tray","used a bright tray","밝은 쟁반에 담았어요"],["wiped the dusty surface","wiped off the dust","먼지를 닦았어요"],["taped the tear","taped the tear","찢어진 곳을 붙였어요"],["set it on a flat table","used a flat table","평평한 탁자에 놓았어요"],["found another basket","found another basket","다른 바구니를 찾았어요"],["left it to dry","left it to dry","그대로 말렸어요"],["called a grown-up","called a grown-up","어른을 불렀어요"],["used a ruler","used a ruler","자를 썼어요"],["put a bookend at the side","added a bookend","책 버팀대를 놓았어요"]].map(([key,en,ko])=>[key,B(en,ko)]));
@@ -465,7 +465,7 @@ G1R({
 // Keep both clauses in the material; choices compare order AND joining word.
 // 12-20: the answer was always "② because ①" (level 2) and "so" (level 1). The two sentences now come in either order and either joining word can be right.
 function joinCause1(cause, effect) {
-  const c = cause.slice(0, -1), e = effect.slice(0, -1), because = [e + ' because ' + c + '.', c + ' because ' + e + '.', e + ', but ' + c + '.'], so = [c + ', so ' + e + '.', e + ', so ' + c + '.', c + ' because ' + e + '.'];
+  const c = cause.slice(0, -1), e = effect.slice(0, -1), because = [e + ' because ' + c + '.', c + ' because ' + e + '.', e + ', or ' + c + '.'], so = [c + ', so ' + e + '.', e + ', so ' + c + '.', c + ' because ' + e + '.'];
   return [shuffle([cause, effect]).join(' '), rnd(2) ? because : so];
 }
 function joinRelation1(game, material, ask, answers) {
@@ -473,7 +473,7 @@ function joinRelation1(game, material, ask, answers) {
   const normal = s => s.toLowerCase().replace(/[^a-z0-9 ]/g, '').trim();
   const markers = ['①', '②'];
   const labels = answers.map(text => {
-    const bits = text.split(/\s+(because|but|so)\s+/);
+    const bits = text.split(/\s+(because|but|so|or)\s+/);
     const first = clauses.findIndex(s => normal(s) === normal(bits[0]));
     const last = clauses.findIndex(s => normal(s) === normal(bits[2]));
     return markers[first] + ' ' + bits[1] + ' ' + markers[last];
@@ -492,9 +492,9 @@ function joinRelation1(game, material, ask, answers) {
 // ---------- 14. Join it ----------
 const JOINS = [
   ['I like apples ___ I like grapes.', '나는 사과를 좋아해요 ___ 포도도 좋아해요.', 'and', ['but', 'because']], ['Mia ran ___ jumped.', '미아는 달렸어요 ___ 뛰었어요.', 'and', ['but', 'so']], ['The cat is small ___ it is loud.', '고양이는 작아요 ___ 시끄러워요.', 'but', ['so', 'because']], ['I want to play ___ it is raining.', '놀고 싶어요 ___ 비가 와요.', 'but', ['so', 'or']],
-  ['It is cold, ___ I wear a coat.', '추워요, ___ 코트를 입어요.', 'so', ['but', 'because']], ['I am hungry, ___ I eat a snack.', '배가 고파요, ___ 간식을 먹어요.', 'so', ['but', 'because']], ['I smile ___ I am happy.', '나는 웃어요 ___ 행복해서요.', 'because', ['so', 'but']], ['We stay inside ___ it is raining.', '우리는 안에 있어요 ___ 비가 오기 때문이에요.', 'because', ['so', 'but']],
-  ['Ben is tired, ___ he keeps playing.', '벤은 피곤해요, ___ 계속 놀아요.', 'but', ['so', 'or']], ['I have a dog ___ a cat.', '나는 개 ___ 고양이가 있어요.', 'and', ['but', 'so']], ['The sun came out, ___ we went to the park.', '해가 났어요, ___ 우리는 공원에 갔어요.', 'so', ['but', 'because']], ['I put on my boots ___ the grass was wet.', '장화를 신었어요 ___ 풀이 젖었기 때문이에요.', 'because', ['so', 'but']],
-  ['Lily likes pizza, ___ she does not like onions.', '릴리는 피자를 좋아해요, ___ 양파는 싫어해요.', 'but', ['so', 'because']], ['We can swim ___ we can run.', '우리는 수영할 수 있고 ___ 달릴 수도 있어요.', 'and', ['but', 'because']], ['He is sad ___ he lost his toy.', '그는 슬퍼요 ___ 장난감을 잃어버렸기 때문이에요.', 'because', ['so', 'but']], ['The bag is heavy, ___ I ask Dad to help.', '가방이 무거워요, ___ 아빠에게 도와 달라고 해요.', 'so', ['but', 'because']]
+  ['It is cold, ___ I wear a coat.', '추워요, ___ 코트를 입어요.', 'so', ['or', 'because']], ['I am hungry, ___ I eat a snack.', '배가 고파요, ___ 간식을 먹어요.', 'so', ['or', 'because']], ['I smile ___ I am happy.', '나는 웃어요 ___ 행복해서요.', 'because', ['so', 'or']], ['We stay inside ___ it is raining.', '우리는 안에 있어요 ___ 비가 오기 때문이에요.', 'because', ['so', 'or']],
+  ['Ben is tired, ___ he keeps playing.', '벤은 피곤해요, ___ 계속 놀아요.', 'but', ['so', 'or']], ['I have a dog ___ a cat.', '나는 개 ___ 고양이가 있어요.', 'and', ['but', 'so']], ['The sun came out, ___ we went to the park.', '해가 났어요, ___ 우리는 공원에 갔어요.', 'so', ['or', 'because']], ['I put on my boots ___ the grass was wet.', '장화를 신었어요 ___ 풀이 젖었기 때문이에요.', 'because', ['so', 'or']],
+  ['Lily likes pizza, ___ she does not like onions.', '릴리는 피자를 좋아해요, ___ 양파는 싫어해요.', 'but', ['so', 'because']], ['We can swim ___ we can run.', '우리는 수영할 수 있고 ___ 달릴 수도 있어요.', 'and', ['but', 'because']], ['He is sad ___ he lost his toy.', '그는 슬퍼요 ___ 장난감을 잃어버렸기 때문이에요.', 'because', ['so', 'or']], ['The bag is heavy, ___ I ask Dad to help.', '가방이 무거워요, ___ 아빠에게 도와 달라고 해요.', 'so', ['or', 'because']]
 ];
 G1W({
   id: 'joinit', icon: '🔗', title: B('Join It', '문장 잇기'), sub: B('and, but, so, because', 'and, but, so, because'), u: 'Joining ideas',
@@ -508,7 +508,7 @@ G1W({
         quiz(this, { ask: B('Which word fits the blank?', '빈칸에 맞는 낱말은?'),
           show: '<div class="storytext">' + (back ? result + ' ___ ' + reason : cause.en.slice(0,-1) + ', ___ ' + result) + '.</div>',
           askExtra: {t: back ? result + '. Blank. ' + cause.en : cause.en + ' Blank. ' + result + '.',lang:'en-US'},
-          opts:back ? wordOpts('because',['so','but']) : wordOpts('so',['but','because']),cls:'words', after: back ? B(result + ' because ' + reason + '.', result + ' because ' + reason + '.') : B(cause.en.slice(0,-1) + ', so ' + result + '.', cause.en.slice(0,-1) + ', so ' + result + '.') });
+          opts:back ? wordOpts('because',['so','or']) : wordOpts('so',['or','because']),cls:'words', after: back ? B(result + ' because ' + reason + '.', result + ' because ' + reason + '.') : B(cause.en.slice(0,-1) + ', so ' + result + '.', cause.en.slice(0,-1) + ', so ' + result + '.') });
       } else {
         const [material, answers] = joinCause1(cause.en, result + '.');
         joinRelation1(this, material, B('Which joining order explains Ana’s action?', '아나 행동의 까닭에 맞게 이은 것은?'), answers);

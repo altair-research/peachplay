@@ -1,9 +1,9 @@
 (() => {
   'use strict';
   // Weekly summary for grown-ups (2026-11-01, competitor research: "school result -> 10 minutes at home, in the parent's language").
-  // Built on this device from S.log only: days played, school areas going well / to practise, and three things for next week.
+  // Built on this device from S.log only: days played, school areas going well / to practice, and three things for next week.
   // Thresholds: an area needs 8+ answers this week to be called "going well" (80%+ first try, or +10 points vs last week
-  // with 5+ answers then) and 5+ answers under 70% to be "practise more". School results fill in when there is no practice yet.
+  // with 5+ answers then) and 5+ answers under 70% to be "practice more". School results fill in when there is no practice yet.
   const B = (en, ko) => ({ en, ko });
   const TX = {
     title: B('This week at a glance', '이번 주 한눈에'),
@@ -12,7 +12,7 @@
     ordinaryDays: (d, q) => B(`Played on ${d} of the last 7 days · ${q} ordinary questions`, `최근 7일 중 ${d}일 했어요 · 일반 문제 ${q}개`),
     acc: (p, prev) => B(`Right on the first try: ${p}%${prev === null ? '' : ` (last week ${prev}%)`}`, `한 번에 맞힌 비율: ${p}%${prev === null ? '' : ` (지난주 ${prev}%)`}`),
     good: B('Going well', '잘 되고 있어요'),
-    more: B('Practise more', '더 연습해요'),
+    more: B('Practice more', '더 연습해요'),
     school: B('from school results', '학교 결과 기준'),
     next: B('Next week', '다음 주에 할 것'),
     app: (area, game) => B(`In the app: ${area} — play ${game} (or Today's 10 minutes picks it).`, `앱에서: ${area} — ${game} (오늘 10분이 골라 줘요).`),
@@ -21,7 +21,7 @@
     talk: B('Ask', '물어보기'),
     copy: B('Copy as text', '글로 복사'),
     copied: B('Copied', '복사했어요'),
-    teacher: (en) => B(`To the teacher: "We practised ${en} at home this week."`, `선생님께 영어로 한마디: "We practised ${en} at home this week."`),
+    teacher: (en) => B(`To the teacher: "We practiced ${en} at home this week."`, `선생님께 영어로 한마디: "We practiced ${en} at home this week."`),
     note: B('Made on this device only, from practice records. It is not a school grade.', '이 기기 안에서만 연습 기록으로 만들어요. 학교 성적이 아니에요.'),
   };
   const dayStart = (back) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - back); return Math.floor(d.getTime() / 1000); };
@@ -91,11 +91,13 @@
     const d = data(source, weak), x = lines(d, translate, source === S ? kidGrade() : 'K');
     const kpis = `<div class="grown-kpis"><div class="grown-kpi"><b>${d.days}</b><span>${L(PT.days)}</span></div><div class="grown-kpi"><b>${d.week.length}</b><span>${L(PT.answers)}</span></div><div class="grown-kpi"><b>${d.week.length ? pct(acc(d.week)) + '%' : '–'}</b><span>${L(PT.acc)}</span></div></div>`;
     const steady = a => a.week.length >= 8 && (a.now >= 0.8 || (a.then !== null && a.now - a.then >= 0.1));
-    const areaRows = d.areas.filter(a => a.week.length >= 5).map(a => `<tr><td>${nm(a.dom.n, L)}</td><td><span class="grown-meter" aria-hidden="true"><i style="width:${pct(a.now)}%"></i></span>${pct(a.now)}%</td><td><span class="grown-status ${steady(a) ? '' : 'practice'}">${L(steady(a) ? B('Steady', '안정') : B('Practising', '연습 중'))}</span></td></tr>`).join('');
+    const areaRows = d.areas.filter(a => a.week.length >= 5).map(a => `<tr><td>${nm(a.dom.n, L)}</td><td><span class="grown-meter" aria-hidden="true"><i style="width:${pct(a.now)}%"></i></span>${pct(a.now)}%</td><td><span class="grown-status ${steady(a) ? '' : 'practice'}">${L(steady(a) ? B('Steady', '안정') : B('Practicing', '연습 중'))}</span></td></tr>`).join('');
     const areaTable = areaRows ? `<div class="tablewrap"><table><thead><tr><th>${L(B('School area', '학교 영역'))}</th><th>${L(PT.acc)}</th><th>${L(B('Practice', '연습'))}</th></tr></thead><tbody>${areaRows}</tbody></table></div>` : '';
-    const body = !x ? `<p>${L(TX.none)}</p>` : `${x.head.map(t => `<p>${t}</p>`).join('')}
-      ${x.good.length ? `<p class="wk-good">✅ <b>${L(TX.good)}</b> ${x.good.join(' · ')}</p>` : ''}
-      ${x.more.length ? `<p class="wk-more">🌱 <b>${L(TX.more)}</b> ${x.more.join(' · ')}${d.fromSchool ? ` <span class="note2">(${L(TX.school)})</span>` : ''}</p>` : ''}
+    // 12-21 (서연 116): the lines under the table said the table again. Kept: last week's rate, thinking items, areas that come from school results.
+    const head = x && areaRows ? x.head.filter((_, i) => !d.week.length || i > 1 || (i === 1 && d.prev.length >= 5)) : x ? x.head : [];
+    const body = !x ? `<p>${L(TX.none)}</p>` : `${head.map(t => `<p>${t}</p>`).join('')}
+      ${x.good.length && !areaRows ? `<p class="wk-good">✅ <b>${L(TX.good)}</b> ${x.good.join(' · ')}</p>` : ''}
+      ${x.more.length && (!areaRows || d.fromSchool) ? `<p class="wk-more">🌱 <b>${L(TX.more)}</b> ${x.more.join(' · ')}${d.fromSchool ? ` <span class="note2">(${L(TX.school)})</span>` : ''}</p>` : ''}
       ${x.todo.length ? `<h3>📌 ${L(TX.next)}</h3><ol class="wk-todo">${x.todo.map(t => `<li>${t}</li>`).join('')}</ol>` : ''}
       <p class="hc-row"><button class="pill" id="wkCopy">📋 ${L(TX.copy)}</button> <span id="wkCopied"></span></p>`;
     return `<section class="hc-card wk-card" id="weekly"><h2>📅 ${L(TX.title)}</h2>${kpis}${areaTable}${body}${reminderHtml(source, translate)}<p class="note2">${L(TX.note)}</p></section>`;

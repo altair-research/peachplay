@@ -191,12 +191,12 @@ function ordinalItem(lv) {
   for (const p of shuffle([k - 1, k + 1])) if (p >= 1 && p <= n && bad.size < 2) bad.add(p);
   if (bad.size < 2) bad.add(k + 2 <= n ? k + 2 : k - 2);
   const fs = `display:grid;grid-template-columns:repeat(${n + 1},minmax(0,1fr));justify-items:center;width:100%;max-width:${(n + 1) * 64}px;margin:0 auto;font-size:clamp(14px,min(calc((100vw - 56px) / ${n + 1} * .74),6dvh),46px)`;
-  const flag = `<span style="display:inline-flex;flex-direction:column;align-items:center;line-height:1">🏁<span style="font-size:.5em">${right ? '⬅️' : '➡️'}</span></span>`;
+  const flag = `<span style="display:inline-flex;flex-direction:column;align-items:center;line-height:1"><svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><path d="M5 23V2" stroke="#5a4636" stroke-width="2.4" stroke-linecap="round"/><path d="M6 3h15l-4 5 4 5H6z" fill="#2e9d5b"/></svg><span style="font-size:.5em">${right ? '⬅️' : '➡️'}</span></span>`;
   const cells = row.map(a => `<span>${a}</span>`), line = right ? [...cells].reverse().join('') + flag : flag + cells.join('');
   const ord = { en: ORD_EN[k - 1], ko: ORD_KO[k - 1] }, counts = { en: Array.from({ length: k }, (_, i) => i + 1).join(', '), ko: ORD_COUNT_KO.slice(0, k).join(', ') };
   return {
-    ask: B(`Count from the 🏁. Which animal is ${ord.en}?`, `🏁부터 세어요. ${ord.ko} 동물은?`),
-    askSay: B(`Count from the flag. Which animal is ${ord.en}?`, `깃발부터 세어요. ${ord.ko} 동물은?`),
+    ask: B(`Count from the green flag. Which animal is ${ord.en}?`, `초록 깃발부터 세어요. ${ord.ko} 동물은?`),
+    askSay: B(`Count from the green flag. Which animal is ${ord.en}?`, `초록 깃발부터 세어요. ${ord.ko} 동물은?`),
     show: `<div class="ordrow" style="align-items:end;gap:2px;${fs};line-height:1.1">${line}</div>`,
     opts: [k, ...bad].map(p => ({ html: `<span class="emo">${at(p)}</span>`, ok: p === k })), quietShow: true,
     itemKey: `order|ord|${lv}|${right}|${row.join('')}|${k}`,
@@ -212,7 +212,7 @@ function oneMoreLessItem(lv) {
   const pic = lv === 1 ? frameHtml(n, e, 10) : teenShow(n, e);
   const sign = more ? `<span style="border:3px dashed #f2b28c;border-radius:12px;padding:0 6px">＋ ${e}</span>` : `<span style="border:3px dashed #c1121f;border-radius:12px;padding:0 6px">－ ${e}</span>`;
   return {
-    ask: more ? B('One more than this is how many?', '이것보다 하나 더 많으면 몇 개?') : B('One less than this is how many?', '이것보다 하나 적으면 몇 개?'),
+    ask: more ? B('What is one more?', '이것보다 하나 더 많으면 몇 개?') : B('What is one less?', '이것보다 하나 적으면 몇 개?'),
     show: `${pic}<div style="text-align:center;font-size:clamp(22px,min(7vw,5dvh),36px);margin-top:6px">${sign}</div>`, quietShow: true,
     opts: numOpts(ans, 0, 20), itemKey: `order|oml|${lv}|${more}|${n}|${e}`,
     after: more ? B(`${n} and one more is ${ans}.`, `${n}보다 하나 더 많으면 ${ans}.`) : B(`One less than ${n} is ${ans}.`, `${n}보다 하나 적으면 ${ans}.`)

@@ -197,7 +197,7 @@ registerGame({
 // 11-20 (i-Ready K practice): 17 more rhyme families (rat, rock and 49 new picture words). No word is written inside another
 // word of its family (rain/train, lock/clock), so the answer is never spelled inside the question word (Q1).
 const RHYMES = [
-  [['🐱', 'cat'], ['🎩', 'hat'], ['🦇', 'bat'], ['🐀', 'rat']], [['🐶', 'dog'], ['🐸', 'frog'], ['🌫️', 'fog']],
+  [['🐱', 'cat'], ['🎩', 'hat'], ['🦇', 'bat'], ['🐀', 'rat']], [['🐶', 'dog'], ['🐸', 'frog']],
   [['🐝', 'bee'], ['🌳', 'tree'], ['🔑', 'key']], [['🌙', 'moon'], ['🥄', 'spoon']],
   [['🎂', 'cake'], ['🐍', 'snake']], [['🐭', 'mouse'], ['🏠', 'house']],
   [['⏰', 'clock'], ['🧦', 'sock'], ['🪨', 'rock']], [['🐟', 'fish'], ['🍽️', 'dish']], [['⭐', 'star'], ['🚗', 'car'], ['🎸', 'guitar']],
@@ -224,10 +224,10 @@ function rhymeOdd(game, lv) {
   const odd = pick(RHYMES[pick(fams)]);
   const o = (w, ok) => ({ html: `<span class="emo">${w[0]}</span><span class="word ow-say" lang="en">${w[1]}</span>`, ok });
   return quiz(game, {
-    ask: B('Which one does not rhyme?', '끝소리가 다른 하나는?'),
-    askSay: B('Listen to the three words. Which one does not rhyme?', '세 낱말을 잘 들어요. 끝소리가 다른 하나는?'),
+    ask: B('Which one does not rhyme?', '뒷부분 소리가 다른 하나는?'),
+    askSay: B('Listen to the three words. Which one does not rhyme?', '세 낱말을 잘 들어요. 뒷부분 소리가 다른 하나는?'),
     opts: [o(odd, true), ...pair.map(w => o(w, false))],
-    autoRead: true, after: B(`${pair[0][1]} and ${pair[1][1]} rhyme. ${odd[1]} does not.`, `${pair[0][1]}, ${pair[1][1]}는 끝소리가 같고 ${odd[1]}는 달라요.`), vocab: `${pair[0][1]}, ${pair[1][1]}, ${odd[1]}`,
+    autoRead: true, after: B(`${pair[0][1]} and ${pair[1][1]} rhyme. ${odd[1]} does not.`, `${pair[0][1]}, ${pair[1][1]}는 뒷부분 소리가 같고 ${odd[1]}는 달라요.`), vocab: `${pair[0][1]}, ${pair[1][1]}, ${odd[1]}`,
     onRender() {}
   });
 }
@@ -239,15 +239,15 @@ registerGame({
     if(lvl('rhyme')===2){
       const gi=rnd(RHYMES.length),good=shuffle(RHYMES[gi]).slice(0,2),other=pick(RHYMES.filter((_,i)=>i!==gi)),wrong=pick(RHYMES.filter((_,i)=>i!==gi));
       const pairs=[good,[good[0],other[0]],[good[1],wrong[1]]];
-      quiz(this,{ask:B('Which pair has the same ending sound?','끝소리가 같은 낱말 짝은?'),autoRead:true,opts:pairs.map((p,i)=>({html:`<span class="emo" style="font-size:clamp(26px,5dvh,40px)" aria-hidden="true">${p.map(x=>x[0]).join(' + ')}</span><span class="word ow-say" lang="en">${p.map(x=>x[1]).join(', ')}</span>`,ok:i===0})),cls:'words'});return;
+      quiz(this,{ask:B('Which pair has the same ending sound?','뒷부분 소리가 같은 낱말 짝은?'),autoRead:true,opts:pairs.map((p,i)=>({html:`<span class="emo" style="font-size:clamp(26px,5dvh,40px)" aria-hidden="true">${p.map(x=>x[0]).join(' + ')}</span><span class="word ow-say" lang="en">${p.map(x=>x[1]).join(', ')}</span>`,ok:i===0})),cls:'words'});return;
     }
     const gi = rnd(RHYMES.length), g = shuffle(RHYMES[gi]), t = g[0], r = g[1];
     const pool = RHYMES.flatMap((x, i) => i === gi ? [] : x).filter(x => x[1][0] !== t[1][0]);   // 서연 12-09: no wrong choice starts like the word (ring / rose)
     const ds = shuffle(pool).slice(0, lvl('rhyme') === 2 ? 3 : 2);
     const o = (w, ok) => ({ html: `<span class="emo">${w[0]}</span><span class="word ow-say" lang="en">${w[1]}</span>`, ok });   // 11-20 (서연): spoken, not written — sock/clock matched by spelling
     quiz(this, {
-      ask: B(`Which word rhymes with ${t[1].toUpperCase()}?`, `${t[1]}처럼 끝나는 단어는?`),
-      askSay: B(`Which word rhymes with ${t[1]}?`, `${t[1]}처럼 소리가 끝나는 단어는?`),
+      ask: B(`Which word rhymes with ${t[1].toUpperCase()}?`, `${t[1]}처럼 뒷부분 소리가 같은 낱말은?`),
+      askSay: B(`Which word rhymes with ${t[1]}?`, `${t[1]}처럼 뒷부분 소리가 같은 낱말은?`),
       show: `<div class="bigword"><span class="emo">${t[0]}</span> ${t[1]}</div>`,
       opts: [o(r, true), ...ds.map(d => o(d, false))],
       after: B(`${t[1]} and ${r[1]} rhyme!`, `${t[1]}, ${r[1]} 소리가 비슷해요!`), vocab: `${t[1]} and ${r[1]} rhyme!`

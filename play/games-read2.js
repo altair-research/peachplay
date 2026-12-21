@@ -302,7 +302,7 @@ registerGame({
         onCorrect() { showSightMap(t, $('.show')); }
       });
     }
-    // 12-09 (대표 #13 "파랑·빨강 뜻을 모름, 다른 학습법도"): some rounds practise only the heart part. The word is heard, its sound-out letters are blue, and the
+    // 12-09 (대표 #13 "파랑·빨강 뜻을 모름, 다른 학습법도"): some rounds practice only the heart part. The word is heard, its sound-out letters are blue, and the
     // ❤️ letters (the ones to remember) are chosen.
     const heartAt = sightParts(t).findIndex(p => p.heart);
     if (SIGHT_HEART[t] && rnd(2)) {

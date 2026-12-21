@@ -141,3 +141,6 @@
 
 /* 12-21: keep the first line clear of the corner speaker. */
 .storytext:not(.gap58-card):has(> .say.rd){padding-right:32px}
+
+/* 12-21: compare picture: a dashed circle at the end of the shorter row = how many more? */
+.wp-g i.wp-ask{display:inline-grid;place-items:center;width:1.2em;height:1.2em;box-sizing:border-box;border:2px dashed #e4572e;border-radius:50%;color:#e4572e;font-weight:800;line-height:1}

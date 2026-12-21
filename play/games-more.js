@@ -40,10 +40,18 @@ const nlSvg = (at, arcFrom, who = '🐸') => {
 // so a round of ten rarely shows the same picture twice. L2 keeps back hops and adds "how many hops?" (missing change).
 // 12-08 night: the number line says the hop in pictures (frog ➡️ 3), and the example's finger touches each hop, 1, 2, 3.
 const nlTicks = m => [...m.querySelectorAll('svg.nlsvg text')].slice(0, 11);
-const nlHops = (from, to) => m => { const t = nlTicks(m), step = to > from ? 1 : -1, out = []; for (let v = from + step, k = 1; step > 0 ? v <= to : v >= to; v += step, k++) out.push({ el: t[v], n: k }); return out; };
+const nlHops = (from, to) => m => { const t = nlTicks(m), step = to > from ? 1 : -1, out = []; for (let v = from + step, k = 1; step > 0 ? v <= to : v >= to; v += step, k++) out.push({ el: t[v], n: k, act: () => nlStep(t[v - step], t[v], k) }); return out; };
+// 12-21 (서연 121): the numbers sat on the ticks ("4 is 1?") and the hopper stayed. Now it hops, and the hop number sits on the arc.
+const nlStep = (a, b, n) => {
+  const s = b.ownerSVGElement, who = s.lastElementChild.dataset.hop ? s.querySelector('[data-who]') : s.lastElementChild, x0 = +a.getAttribute('x'), x1 = +b.getAttribute('x'), m = (x0 + x1) / 2;
+  who.dataset.who = '1'; const home = who.dataset.home || (who.dataset.home = who.getAttribute('x')); who.setAttribute('x', x1);
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.dataset.hop = '1';
+  g.innerHTML = `<path d="M${x0} 18 Q${m} 9 ${x1} 18" fill="none" stroke="#06a47c" stroke-width="1.4"/><circle cx="${m}" cy="4" r="3.6" fill="#426daa"/><text x="${m}" y="5.9" font-size="5.4" font-weight="800" text-anchor="middle" fill="#fff">${n}</text>`;
+  s.append(g); return { remove() { g.remove(); who.setAttribute('x', home); } };
+};
 const HOPPERS = [['🐸', B('frog', '개구리')], ['🐰', B('bunny', '토끼')]];
 registerGame({
-  id: 'numline', subject: 'math', icon: '🐸', title: B('Frog Hops', '개구리 뛰기'), sub: B('Hop on the number line', '수직선에서 뛰어요'),
+  id: 'numline', subject: 'math', icon: '🐸', title: B('Number Line Hops', '수직선 뛰기'), sub: B('Hop on the number line', '수직선에서 뛰어요'),
   area: AREA_MATH('Add & subtract'),
   play() {
     const lv = lvl('numline'), [who, name] = pick(HOPPERS), N = name.en, K = name.ko;
@@ -282,7 +290,7 @@ registerGame({
   play() {
     // 12-06 (picture-first audit PF1): L2 choices were words only, so a child who cannot read had to guess. Every word now has a
     // picture (words without a clear emoji dropped: mat, wig, mud, back); the Korean ask no longer glues 와 onto an English word.
-    if(lvl('endsound')===2){const words=[['cat','🐱'],['hat','🎩'],['bat','🦇'],['dog','🐶'],['log','🪵'],['pig','🐷'],['sun','☀️'],['fan','🪭'],['pen','🖊️'],['hen','🐔'],['bus','🚌'],['gas','⛽'],['cup','🥤'],['map','🗺️'],['cap','🧢'],['bed','🛏️'],['red','🟥'],['duck','🦆'],['rock','🪨'],['nut','🥜'],['net','🥅'],['bug','🐛'],['ten','🔟'],['lip','👄'],['sock','🧦'],['bread','🍞']],w=pick(words),last=w[0].slice(-1),good=pick(words.filter(x=>x!==w&&x[0].endsWith(last))),wrong=shuffle(words.filter(x=>!x[0].endsWith(last))).slice(0,2);quiz(this,{ask:B(`Which word ends like ${w[0]}?`,`끝소리가 같은 낱말을 골라요: ${w[0]}`),askExtra:{t:w[0],lang:'en-US'},show:`<div class="bigword"><span class="emo">${w[1]}</span> ${w[0]}</div>`,opts:[good,...wrong].map(x=>({html:`<span class="emo">${x[1]}</span>`,label:x[0],ok:x===good})),after:B(`${w[0]} and ${good[0]} both end with ${last}.`,`${w[0]}, ${good[0]} 둘 다 ${last}로 끝나요.`)});return;}
+    if(lvl('endsound')===2){const words=[['cat','🐱'],['hat','🎩'],['bat','🦇'],['dog','🐶'],['log','🪵'],['pig','🐷'],['sun','☀️'],['fan','🪭'],['pen','🖊️'],['hen','🐔'],['bus','🚌'],['gas','⛽'],['cup','🥤'],['map','🗺️'],['cap','🧢'],['bed','🛏️'],['duck','🦆'],['rock','🪨'],['nut','🥜'],['net','🥅'],['bug','🐛'],['ten','🔟'],['lip','👄'],['sock','🧦'],['bread','🍞']],w=pick(words),last=w[0].slice(-1),good=pick(words.filter(x=>x!==w&&x[0].endsWith(last))),wrong=shuffle(words.filter(x=>!x[0].endsWith(last))).slice(0,2);quiz(this,{ask:B('Listen. Which one ends with the same sound?','잘 들어요. 끝소리가 같은 것은?'),askExtra:{t:w[0],lang:'en-US'},show:`<div class="bigword"><span class="emo" role="img" aria-label="${w[0]}">${w[1]}</span></div>`,quietShow:true,autoRead:true,cls:'hidelab',itemKey:'endsound2|'+w[0]+'|'+good[0],opts:[good,...wrong].map(x=>({html:`<span class="emo">${x[1]}</span>`,label:x[0],ok:x===good})),after:B(`${w[0]} and ${good[0]} both end with ${last}.`,`${w[0]}, ${good[0]} 둘 다 ${last}로 끝나요.`)});return;}
     // L1 bank 11-20 (i-Ready K practice): 72 picture words whose last letter is the last sound (no silent e, sh/ch/ng or y).
     // Wrong letters: the word's FIRST letter (the usual first/last mix-up) and one consonant not in the word.
     const w = pick(END_WORDS.filter(x => x[0][0] !== x[0][x[0].length - 1])), last = w[0][w[0].length - 1], first = w[0][0];
