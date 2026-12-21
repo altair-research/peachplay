@@ -3,3 +3,6 @@
 .g4-read-options .word{font-size:18px;line-height:1.2}.g4-read-options .opt{min-height:44px;padding:6px 10px}
 /* Short phone screens (360x640): two-account passages with long choices ran 44px past the screen (viewpoint4 L2, 2026-10-27). */
 @media (max-height:700px){.g4-reading{font-size:16px;line-height:1.22;padding:4px 8px}.g4-read-listen{display:inline-block;min-height:44px;margin:2px 0 0;float:right}.g4-read-options .word{font-size:16px;line-height:1.15}.g4-read-options .opt{padding:4px 8px}}
+
+/* 12-21: the card grows around its floating Listen button, which used to hang over the choices or the text. */
+.g4-reading{display:flow-root}

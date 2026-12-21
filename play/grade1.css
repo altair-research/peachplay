@@ -138,3 +138,6 @@
 .opts.hidelab:has(.opt.ok) .ol{opacity:1}
 
 .opt .cue-svg{height:.7em;width:auto;vertical-align:middle;margin-left:.25em}
+
+/* 12-21: keep the first line clear of the corner speaker. */
+.storytext:not(.gap58-card):has(> .say.rd){padding-right:32px}

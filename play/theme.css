@@ -79,3 +79,9 @@ body.skin-explorer #view .home-primary .cont small{color:#183247}
 body:is(.skin-explorer,.theme-dark,.theme-system) .quest-content .note2{color:var(--ink)}
 body:is(.skin-explorer,.theme-dark,.theme-system) #cleanStreak{background:#c9e8e5;color:#183247}
 body.skin-explorer:not(.grade-prek):not(.pk-playing){min-height:100dvh}
+
+/* 12-21: on the dark backgrounds (grades 3-5 skin, Night) the Korean help line and the trail row kept their dark brown text and could not be read. */
+body:is(.skin-explorer,.theme-dark,.theme-system) :is(.ko-help,#crumbs){color:var(--theme-shell)}
+body:is(.skin-explorer,.theme-dark,.theme-system) #crumbs button:not(.cr-prev){color:var(--theme-heading)}
+body:is(.skin-explorer,.theme-dark,.theme-system) #crumbs .cr-sep{opacity:.8}
+body:is(.skin-explorer,.theme-dark,.theme-system) #crumbs .cr-grade{color:#5a3a2a}
