@@ -136,3 +136,5 @@
 /* 12-20: the picture's name would show the asked letters, so it stays unseen until the answer (the choices' 🔊 still says it) */
 .opts.hidelab .ol{opacity:0}
 .opts.hidelab:has(.opt.ok) .ol{opacity:1}
+
+.opt .cue-svg{height:.7em;width:auto;vertical-align:middle;margin-left:.25em}

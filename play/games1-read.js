@@ -15,14 +15,14 @@ G1R({
   play() {
     const kind = lvl('sylplay')===2?'swap':pick(['delete', 'delete', 'add', 'swap']), c = pick(COMPOUNDS), [w, a, b, e] = c;
     if (kind === 'delete') {
-      const first = rnd(2) === 0, ans = first ? b : a, drop = first ? a : b, ds = shuffle([...new Set(COMPOUNDS.flatMap(x => [x[1], x[2]]).filter(p => p !== ans && p !== drop && p !== a && p !== b))]).slice(0, 2);
-      quiz(this, { ask: B(`Say "${w}" without "${drop}": what is left?`, `"${w}"에서 "${drop}" 소리를 빼면?`), show: `<div class="bigword">${e} ${w}</div>`, opts: wordOpts(ans, ds), cls: 'words', after: B(`${w} without ${drop} is ${ans}.`, `${w}에서 ${drop} 부분을 빼면 ${ans}.`), vocab: ans });
+      const first = rnd(2) === 0, ans = first ? b : a, drop = first ? a : b, ds = shuffle([...new Set(COMPOUNDS.flatMap(x => [x[1], x[2]]).filter(p => p !== a && p !== b))]).slice(0, 1).concat(drop);   // 12-20: the part to drop is a choice too, or the answer is the only choice printed in the word
+      quiz(this, { ask: B(`Say "${w}" without "${drop}": what is left?`, `"${w}"에서 "${drop}" 소리를 빼면?`), show: `<div class="bigword">${e} ${w}<br><span aria-hidden="true">− ${drop} = ?</span></div>`, opts: wordOpts(ans, ds), cls: 'words', after: B(`${w} without ${drop} is ${ans}.`, `${w}에서 ${drop} 부분을 빼면 ${ans}.`), vocab: ans });
     } else if (kind === 'add') {
       const rev = b + a, ds = [rev, a + a].filter(x => x !== w);
       quiz(this, { ask: B(`Put the word parts together: ${a} + ${b}`, `낱말 조각을 합쳐요: ${a} + ${b}`), show: `<div class="bigword">${a} + ${b} = ?</div>`, opts: wordOpts(w, ds), cls: 'words', after: B(`${a} and ${b} make ${w}!`, `${a} + ${b} = ${w}!`), vocab: w });
     } else {
       const groups = { cake: ['cup', 'pan', 'cheese'], ball: ['foot', 'base', 'basket', 'snow'], fish: ['star', 'gold', 'jelly', 'cat'], house: ['dog', 'tree', 'doll', 'bird'], time: ['bed', 'play', 'lunch', 'day'], book: ['note', 'cook', 'text', 'work'], light: ['sun', 'moon', 'flash', 'spot'], room: ['class', 'bed', 'bath', 'play'] }, key = pick(Object.keys(groups)), [p, q] = shuffle(groups[key]).slice(0, 2), from = p + key, to = q + key;
-      quiz(this, { ask: B(`Change "${p}" in "${from}" to "${q}": what word?`, `"${from}"의 "${p}"를 "${q}"(으)로 바꾸면?`), show: `<div class="bigword">${p}·${key} → ?</div>`, opts: wordOpts(to, [key + q, p + q]), cls: 'words', after: B(`${to}!`, `${to}!`), vocab: to });
+      quiz(this, { ask: B(`Change "${p}" in "${from}" to "${q}": what word?`, `"${from}"의 "${p}"를 "${q}"(으)로 바꾸면?`), show: `<div class="bigword">${p}·${key}<br><span aria-hidden="true">${p} ➜ ${q}</span></div>`, opts: wordOpts(to, [key + q, p + q]), cls: 'words', after: B(`${to}!`, `${to}!`), vocab: to });
     }
   }
 });
@@ -95,10 +95,10 @@ G1R({
     const lv = lvl('longvowels'), v = pick(Object.keys(VOW)), kind = pick(lv === 1 ? ['findLong', 'findShort', 'sort'] : ['findLong', 'findShort', 'sort', 'magic', 'magic']);
     if (kind === 'findLong' || kind === 'findShort') {
       const wantLong = kind === 'findLong', right = pick(VOW[v][wantLong ? 'long' : 'short']), ds = shuffle(VOW[v][wantLong ? 'short' : 'long']).slice(0, 2);
-      quiz(this, { ask: wantLong ? B(`Which word has the LONG ${v} sound, like its name?`, `알파벳 이름처럼 긴 ${v} 소리가 나는 낱말은?`) : B(`Which word has the SHORT ${v} sound?`, `짧은 ${v} 소리가 나는 낱말은?`), askSay: wantLong ? B(`Which word has the long ${v} sound?`, `긴 ${v} 소리가 나는 낱말은?`) : B(`Which word has the short ${v} sound?`, `짧은 ${v} 소리가 나는 낱말은?`), opts: [right, ...ds].map((x, i) => picOpt(x[1], x[0], i === 0)), after: B(`${right[0]} has a ${wantLong ? 'long' : 'short'} ${v}.`, `"${right[0]}": ${wantLong ? '긴' : '짧은'} ${v} 소리예요.`), vocab: right[0] });
+      quiz(this, { ask: wantLong ? B(`Which word has the LONG ${v} sound, like its name?`, `알파벳 이름처럼 긴 ${v} 소리가 나는 낱말은?`) : B(`Which word has the SHORT ${v} sound?`, `짧은 ${v} 소리가 나는 낱말은?`), cue: `${v} ${cueVowel(wantLong)}`, askSay: wantLong ? B(`Which word has the long ${v} sound?`, `긴 ${v} 소리가 나는 낱말은?`) : B(`Which word has the short ${v} sound?`, `짧은 ${v} 소리가 나는 낱말은?`), opts: [right, ...ds].map((x, i) => picOpt(x[1], x[0], i === 0)), after: B(`${right[0]} has a ${wantLong ? 'long' : 'short'} ${v}.`, `"${right[0]}": ${wantLong ? '긴' : '짧은'} ${v} 소리예요.`), vocab: right[0] });
     } else if (kind === 'sort') {
       const long = rnd(2) === 0, w = pick(VOW[v][long ? 'long' : 'short']);
-      quiz(this, { ask: B(`Is the ${v} in "${w[0]}" long or short?`, `"${w[0]}"의 ${v}는 긴 소리일까요, 짧은 소리일까요?`), show: `<div class="story"><span class="emo">${w[1]}</span></div>`, opts: ['long', 'short'].map(k => ({ html: `<span class="word">${k === 'long' ? L(B('long', '긴 소리')) : L(B('short', '짧은 소리'))} ${v}</span>`, ok: (k === 'long') === long })), cls: 'words', after: B(`${w[0]}: ${long ? 'long' : 'short'} ${v}`, `${w[0]}: ${long ? '긴' : '짧은'} ${v}`), vocab: w[0] });
+      quiz(this, { ask: B(`Is the ${v} in "${w[0]}" long or short?`, `"${w[0]}"의 ${v}는 긴 소리일까요, 짧은 소리일까요?`), show: `<div class="story"><span class="emo">${w[1]}</span></div>`, opts: ['long', 'short'].map(k => ({ html: `<span class="word">${k === 'long' ? L(B('long', '긴 소리')) : L(B('short', '짧은 소리'))} ${v} ${cueVowel(k === 'long')}</span>`, ok: (k === 'long') === long })), cls: 'words', after: B(`${w[0]}: ${long ? 'long' : 'short'} ${v}`, `${w[0]}: ${long ? '긴' : '짧은'} ${v}`), vocab: w[0] });
     } else {
       const [a, b] = pick(MAGIC);
       quiz(this, { ask: B(`Add magic e to "${a}": what word?`, `"${a}"에 마법의 e를 붙이면 어떤 낱말?`), show: `<div class="bigword">${a} + e = ?</div>`, opts: wordOpts(b, [a, a + a.slice(-1)]), cls: 'words', after: B(`${a} + e = ${b}. The magic e makes the vowel say its name.`, `${a} + e = ${b}. 마법의 e가 모음을 긴 소리로 만들어요.`), vocab: b });
@@ -116,13 +116,13 @@ G1R({
     const lv = lvl('silly'), kind = pick(lv === 1 ? ['which', 'which', 'rhyme'] : ['which', 'long', 'rhyme', 'blend']);
     if (kind === 'which') {
       const pool = lv === 1 ? SILLY.cvc : [...SILLY.cvc, ...SILLY.ccvc, ...SILLY.cvcc], silly = pick(pool), reals = shuffle(REAL1.filter(w => w.length === silly.length || lv === 2)).slice(0, 2);
-      quiz(this, { ask: B('Sound them out: which one is not a real word?', '소리 내어 읽고 진짜가 아닌 낱말은?'), askSay: B('Which one is a silly word, not a real word?', '진짜 낱말이 아닌 엉터리 낱말은 어느 것일까요?'), opts: wordOpts(silly, reals), cls: 'words', after: B(`"${silly}" is a silly word. You can still sound it out!`, `"${silly}" 낱말은 엉터리 낱말이에요. 그래도 소리 내어 읽을 수 있어요!`), vocab: silly });
+      quiz(this, { ask: B('Sound them out: which one is not a real word?', '소리 내어 읽고 진짜가 아닌 낱말은?'), askSay: B('Which one is a silly word, not a real word?', '진짜 낱말이 아닌 엉터리 낱말은 어느 것일까요?'), cue: '🤪❓', opts: wordOpts(silly, reals), cls: 'words', after: B(`"${silly}" is a silly word. You can still sound it out!`, `"${silly}" 낱말은 엉터리 낱말이에요. 그래도 소리 내어 읽을 수 있어요!`), vocab: silly });
     } else if (kind === 'long') {
       const right = pick(SILLY.cvce), ds = shuffle(SILLY.cvc).slice(0, 2);
       quiz(this, { ask: B('Which silly word has a LONG vowel sound (magic e)?', '긴 모음 소리(마법의 e)가 나는 엉터리 낱말은?'), opts: wordOpts(right, ds), cls: 'words', after: B(`"${right}" ends with a magic e, so the vowel says its name.`, `"${right}" 낱말은 마법의 e가 있어서 모음이 긴 소리로 나요.`), vocab: right });
     } else if (kind === 'rhyme') {
       const [real, sil] = pick(RHYME_SILLY), ds = shuffle(RHYME_SILLY.filter(x => x[0] !== real && x[1].slice(1) !== sil.slice(1))).slice(0, 2).map(x => x[1]);
-      quiz(this, { ask: B(`Which silly word rhymes with "${real}"?`, `"${real}" 낱말과 끝소리가 같은(라임이 맞는) 엉터리 낱말은?`), opts: wordOpts(sil, ds), cls: 'words', after: B(`${real} and ${sil} rhyme.`, `${real}, ${sil}: 끝소리가 같아서 라임이 맞아요.`), vocab: sil });
+      quiz(this, { ask: B(`Which silly word rhymes with "${real}"?`, `"${real}" 낱말과 끝소리가 같은(라임이 맞는) 엉터리 낱말은?`), cue: cueWord(true), show: `<div class="bigword">${real}</div>`, opts: wordOpts(sil, ds), cls: 'words', after: B(`${real} and ${sil} rhyme.`, `${real}, ${sil}: 끝소리가 같아서 라임이 맞아요.`), vocab: sil });
     } else {
       const right = pick(SILLY.ccvc), ds = [pick(SILLY.cvc), pick(SILLY.cvcc)];
       quiz(this, { ask: B('Which silly word starts with two consonants blended together?', '자음 두 개가 붙어서 시작하는 엉터리 낱말은?'), opts: wordOpts(right, ds), cls: 'words', after: B(`"${right}" starts with ${right.slice(0, 2)}.`, `"${right}" 낱말은 ${right.slice(0, 2)}(으)로 시작해요.`), vocab: right });
@@ -139,11 +139,11 @@ G1R({
     const lv = lvl('twosyl'), kind = pick(lv === 1 ? ['split', 'split', 'join'] : ['split', 'join', 'count', 'count']), t = pick(kind === 'count' && lv === 2 ? [...SYL2, ...SYL3] : SYL2), [w, sp, e] = t, parts = sp.split('-');
     if (kind === 'split') {
       const other = (() => { const out = []; for (let i = 1; i < w.length; i++) { const c = w.slice(0, i) + '-' + w.slice(i); if (c !== sp) out.push(c); } return out; })(), ds = shuffle(other).slice(0, 2);
-      quiz(this, { ask: B(`How do you split "${w}" into syllables?`, `"${w}" 낱말을 음절로 나누면 어떻게 될까요?`), show: `<span class="emo">${e}</span>`, opts: wordOpts(sp, ds), cls: 'words', after: B(`${sp}`, `${sp}`), vocab: w });
+      quiz(this, { ask: B(`How do you split "${w}" into syllables?`, `"${w}" 낱말을 음절로 나누면 어떻게 될까요?`), cue: '✂️', show: `<div class="bigword">${e} ${w}</div>`, opts: wordOpts(sp, ds), cls: 'words', after: B(`${sp}`, `${sp}`), vocab: w });
     } else if (kind === 'join') {
-      quiz(this, { ask: B(`Put the syllables together: ${parts.join(' + ')}`, `음절을 합쳐요: ${parts.join(' + ')}`), show: `<span class="emo">${e}</span>`, opts: wordOpts(w, [parts.slice().reverse().join(''), parts[0] + parts[0]].filter(x => x !== w)), cls: 'words', after: B(`${parts.join(' + ')} = ${w}`, `${parts.join(' + ')} = ${w}`), vocab: w });
+      quiz(this, { ask: B(`Put the syllables together: ${parts.join(' + ')}`, `음절을 합쳐요: ${parts.join(' + ')}`), show: `<div class="bigword">${e} ${parts.join(' + ')} = ?</div>`, opts: wordOpts(w, [parts.slice().reverse().join(''), parts[0] + parts[0]].filter(x => x !== w)), cls: 'words', after: B(`${parts.join(' + ')} = ${w}`, `${parts.join(' + ')} = ${w}`), vocab: w });
     } else {
-      quiz(this, { ask: B(`How many syllables are in "${w}"?`, `"${w}" 낱말은 음절이 몇 개일까요?`), show: `<div class="bigword">${e} ${w}</div>`, opts: numO(parts.length, [1, 2, 3, 4], 1, 4), after: B(`${sp} (${parts.length})`, `${sp} (${parts.length})`), vocab: w });
+      quiz(this, { ask: B(`How many syllables are in "${w}"?`, `"${w}" 낱말은 음절이 몇 개일까요?`), cue: '👏❓', show: `<div class="bigword">${e} ${w}</div>`, opts: numO(parts.length, [1, 2, 3, 4], 1, 4), after: B(`${sp} (${parts.length})`, `${sp} (${parts.length})`), vocab: w });
     }
   }
 });
@@ -436,7 +436,7 @@ G1W({
     const [plain, end] = lv === 1 ? [pick(['I see a ', 'I draw a ', 'Look at the ', 'I like the ']) + pet, '.'] : ['Did ' + name + ' see ' + (pet === 'fish' ? pet : pet + 's'), '?'];
     const f = rnd(4) === 0 ? pick(FIXES.filter(row => row[0] === lv))
       : [lv, plain + end, plain[0].toLowerCase() + plain.slice(1) + end, plain + (end === '?' ? '.' : '')];
-    quiz(this, { ask: B('Which sentence is written correctly?', '바르게 쓴 문장은 어느 것일까요?'), opts: wordOpts(f[1], [f[2], f[3]]), cls: 'words sents', after: B(f[1], f[1]), vocab: f[1] });
+    quiz(this, { ask: B('Which sentence is written correctly?', '바르게 쓴 문장은 어느 것일까요?'), cue: '✏️✅', opts: wordOpts(f[1], [f[2], f[3]]), cls: 'words sents', after: B(f[1], f[1]), vocab: f[1] });
   }
 });
 
@@ -463,6 +463,11 @@ G1R({
 });
 
 // Keep both clauses in the material; choices compare order AND joining word.
+// 12-20: the answer was always "② because ①" (level 2) and "so" (level 1). The two sentences now come in either order and either joining word can be right.
+function joinCause1(cause, effect) {
+  const c = cause.slice(0, -1), e = effect.slice(0, -1), because = [e + ' because ' + c + '.', c + ' because ' + e + '.', e + ', but ' + c + '.'], so = [c + ', so ' + e + '.', e + ', so ' + c + '.', c + ' because ' + e + '.'];
+  return [shuffle([cause, effect]).join(' '), rnd(2) ? because : so];
+}
 function joinRelation1(game, material, ask, answers) {
   const clauses = material.match(/[^.!?]+[.!?]/g).map(s => s.trim());
   const normal = s => s.toLowerCase().replace(/[^a-z0-9 ]/g, '').trim();
@@ -497,16 +502,16 @@ G1W({
     const level = lvl(this.id);
     if (rnd(6)) {
       const [cause, action] = pick(READ_EVENTS_1);
-      const reason = cause.en[0].toLowerCase() + cause.en.slice(1,-1);
+      const back = rnd(2) === 0, reason = cause.en[0].toLowerCase() + cause.en.slice(1,-1);
       const result = 'Ana ' + action.en;
       if (level === 1) {
-        quiz(this, { ask: B('Which word joins a cause to its result?', '까닭 뒤에 결과를 잇는 낱말은?'),
-          show: '<div class="storytext">' + cause.en.slice(0,-1) + ', ___ ' + result + '.</div>',
-          askExtra: {t: cause.en + ' Blank. ' + result + '.',lang:'en-US'},
-          opts:wordOpts('so',['but','because']),cls:'words' });
+        quiz(this, { ask: B('Which word fits the blank?', '빈칸에 맞는 낱말은?'),
+          show: '<div class="storytext">' + (back ? result + ' ___ ' + reason : cause.en.slice(0,-1) + ', ___ ' + result) + '.</div>',
+          askExtra: {t: back ? result + '. Blank. ' + cause.en : cause.en + ' Blank. ' + result + '.',lang:'en-US'},
+          opts:back ? wordOpts('because',['so','but']) : wordOpts('so',['but','because']),cls:'words', after: back ? B(result + ' because ' + reason + '.', result + ' because ' + reason + '.') : B(cause.en.slice(0,-1) + ', so ' + result + '.', cause.en.slice(0,-1) + ', so ' + result + '.') });
       } else {
-        const answers = [result + ' because ' + reason + '.', cause.en.slice(0,-1) + ' because ' + result + '.', result + ', but ' + reason + '.'];
-        joinRelation1(this, cause.en + ' ' + result + '.', B('Which joining order explains Ana’s action?', '아나 행동의 까닭에 맞게 이은 것은?'), answers);
+        const [material, answers] = joinCause1(cause.en, result + '.');
+        joinRelation1(this, material, B('Which joining order explains Ana’s action?', '아나 행동의 까닭에 맞게 이은 것은?'), answers);
       }
       return;
     }
@@ -514,7 +519,7 @@ G1W({
       const q=pick([
        ...[
         ['I was cold.','I put on a coat.'],['The bag was heavy.','I asked for help.'],['The cup was empty.','I filled it.'],['The bell rang.','We went inside.'],['My hands were dirty.','I washed them.'],['The room was dark.','I turned on a lamp.'],['The plant needed water.','I watered it.'],['The box was full.','I got another box.'],['The floor was wet.','I walked around it.']
-       ].map(([cause,effect])=>[cause+' '+effect,B('Which sentence gives the reason?','이유를 알려 주는 문장은?'),[effect.slice(0,-1)+' because '+(cause.startsWith('I ')?cause:cause[0].toLowerCase()+cause.slice(1)),cause.slice(0,-1)+' because '+(effect.startsWith('I ')?effect:effect[0].toLowerCase()+effect.slice(1)),effect.slice(0,-1)+', but '+(cause.startsWith('I ')?cause:cause[0].toLowerCase()+cause.slice(1))]]),
+       ].map(([cause,effect])=>{const [m,a]=joinCause1(cause,effect);return [m,B('Which joining order makes sense?','뜻이 맞게 이은 것은?'),a];}),
        ['It rained. We stayed in.',B('Which sentence gives the reason?','이유를 알려 주는 문장은?'),['We stayed in because it rained.','It rained because we stayed in.','We stayed in, but it rained.']],
        ['Ben was tired. He kept playing.',B('Which sentence shows a surprise?','예상과 다른 일을 보여 주는 문장은?'),['Ben was tired, but he kept playing.','Ben was tired, so he kept playing.','Ben was tired because he kept playing.']],
        ['I wanted a snack. I ate an apple.',B('Which sentence gives the reason for eating?','먹은 이유를 알려 주는 문장은?'),['I ate an apple because I wanted a snack.','I wanted a snack because I ate an apple.','I wanted a snack, but I ate an apple.']]
