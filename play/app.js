@@ -221,7 +221,7 @@ function checksTable() {
   return `<table><tr><th>${T().colDate}</th><th>${T().colArea}</th><th>${T().colScore}</th><th></th></tr>${rows}</table>`;
 }
 
-const CH_AREAS = [['areaVerbal', ['analogy', 'logic']], ['areaQuant', ['numseries', 'numanalogy', 'add20', 'skipcount']], ['areaNonverbal', ['matrix', 'classify', 'rotate']], ['areaCreative', ['uses', 'imagine', 'scene', 'storyspark']]];
+const CH_AREAS = [['areaVerbal', ['analogy', 'logic', 'joinorder1']], ['areaQuant', ['numseries', 'numanalogy', 'add20', 'skipcount']], ['areaNonverbal', ['matrix', 'classify', 'rotate']], ['areaCreative', ['uses', 'imagine', 'scene', 'storyspark']]];
 function challengeTable() {
   const rows = CH_AREAS.map(([k, ids]) => { const t = ids.reduce((a, id) => { const s = stat(id); return [a[0] + s.right, a[1] + s.right + s.wrong]; }, [0, 0]); const pct = t[1] ? Math.round(100 * t[0] / t[1]) : 0; return `<tr><td>${T()[k]}</td><td>${t[1]}</td><td>${t[1] ? pct + '%' : '-'}</td><td><span class="bar2"><i style="width:${pct}%"></i></span></td></tr>`; }).join('');
   return `<table><tr><th></th><th>${T().colTried}</th><th>${T().colRight}</th><th></th></tr>${rows}</table><p class="note2">${T().challengeNote}</p>`;

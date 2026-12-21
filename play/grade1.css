@@ -144,3 +144,13 @@
 
 /* 12-21: compare picture: a dashed circle at the end of the shorter row = how many more? */
 .wp-g i.wp-ask{display:inline-grid;place-items:center;width:1.2em;height:1.2em;box-sizing:border-box;border:2px dashed #e4572e;border-radius:50%;color:#e4572e;font-weight:800;line-height:1}
+
+/* 12-21: story pictures: who (face + name) and one half of what happened. */
+.ev-pics{display:flex;justify-content:center;gap:6px;margin:0 auto 6px}
+.ev-card{display:inline-flex;align-items:center;gap:5px;background:#fff;border-radius:14px;padding:4px 7px;box-shadow:0 2px 0 #f0cdb7;white-space:nowrap}
+.ev-who{display:inline-flex;flex-direction:column;align-items:center;font-size:clamp(20px,3.6dvh,30px);line-height:1.1}
+.ev-who small{font-size:12px;font-weight:700;color:#5a4636}
+.ev-pic{font-size:clamp(16px,min(5.4vw,4.6dvh),40px);line-height:1.1;border-left:2px dotted #e6c3ae;padding-left:6px}
+.ev-card>.ev-pic:only-child{border:0;padding:0}
+/* The speaker sits inside the card when a picture is above it, so it needs more room than the corner speaker. */
+#view .show>*+.storytext:has(> .say.rd){padding-right:50px}

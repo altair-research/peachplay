@@ -296,6 +296,10 @@ const READ_EVENTS_1 = [["The room was dark.","방이 어두웠어요.","turned o
   ["The toy was out of reach.","장난감에 손이 닿지 않았어요.","called a grown-up","어른을 불렀어요."],
   ["The line on the page was crooked.","종이 위 선이 삐뚤었어요.","used a ruler","자를 썼어요."],
   ["The books fell sideways.","책이 옆으로 쓰러졌어요.","put a bookend at the side","옆에 책 받침대를 놓았어요."]].map(([en,ko,action,actionKo]) => [B(en,ko),B(action,actionKo)]);
+// 12-21 (지안, 서연 128): a picture for each half of an event [what happened, what the child did]. The passage shows only the half that is NOT asked, so the picture never is the answer. The action half leaves out the object named in the cause (no jar in the picture when the answer is "Snack in closed jar"), except the pencil and the basket.
+const READ_EVENT_PICS_1 = [['🌑','💡'],['💦','🧽✨'],['📄💨','🪨'],['🥀','💧'],['🚪❌','👐🪨'],['👟❗','🎀'],['📦😣','🧒🤝🧒'],['☕💥','🥛'],['📚⬆️','🙋🧑'],['🖍️❌','🆕'],['🌧️','☂️'],['🥶','🧥'],['⚽🪑','🤚'],['🫙😣','🙋'],['🪁❌','🧵'],['📕','🤲'],['👜🕳️','🧺'],['📄📦','👐'],['✏️❌','✏️✨'],['🔊😣','🤫'],['🧩🧩','🔴🔵🟢'],['🪧😕','🔠'],['🚗❌','🧽'],['🎩💨','🤲'],['🍪🫙','🔄'],['🌱😣','💦'],['🧱💥','🟫'],['🧩😕','🍽️✨'],['🩹❌','🧽'],['📄💥','🩹'],['🥤↘️','👇'],['🧺😣','🧺🧺'],['🖼️💦','⏳'],['🧸⬆️','📣🧑'],['〰️😕','📏'],['📚↘️','✋']];
+const READ_FACE_1 = { Ana: '👧', Ben: '👦', Mia: '👩‍🦰', Leo: '🧑‍🦱', 'Red Team': '🟥', 'Blue Team': '🟦' };
+const readEventPics = (events, who, level) => `<div class="ev-pics" aria-hidden="true">${events.map((e, i) => `<span class="ev-card"><span class="ev-who">${READ_FACE_1[who[i][0]]}<small>${who[i][0]}</small></span><span class="ev-pic">${READ_EVENT_PICS_1[READ_EVENTS_1.indexOf(e)][level === 2 ? 1 : 0]}</span></span>`).join('')}</div>`;
 // 12-20: two children (or two teams) act in one passage and the question names one, so finding a choice printed in the passage is not enough - the child must read who did it.
 const readEventWords = (a, b) => { const w = t => new Set((t.en.toLowerCase().match(/[a-z]+/g) || []).map(x => ({ called: 'asked', help: 'asked', opening: 'asked', dried: 'dry', wet: 'dry', misted: 'water', tape: 'taped' }[x] || x)).filter(x => !['a', 'the', 'it', 'to', 'in', 'on', 'of', 'was', 'too', 'used', 'by', 'at', 'its', 'and', 'would', 'not', 'kept', 'up', 'from', 'for', 'had'].includes(x))), A = w(a); return [...w(b)].some(x => A.has(x)); };
 const readEventClash = (x, y) => readEventWords(B(x[0].en + ' ' + x[1].en), B(y[0].en + ' ' + y[1].en));
@@ -320,11 +324,13 @@ function readEvent1(game, level, isReport) {
   const briefActions = new Map([["turned on a lamp","lit a lamp","등을 켰어요"],["dried it with a towel","used a towel","수건으로 닦았어요"],["put a stone on it","added a stone","돌을 올렸어요"],["gave it water","gave it water","물을 줬어요"],["moved the rock in the way","moved the blocking rock","막은 돌을 치웠어요"],["tied the laces","tied the laces","끈을 묶었어요"],["asked a friend to help","asked a friend","친구에게 부탁했어요"],["poured the water into another cup","used another cup","다른 컵으로 옮겼어요"],["asked a grown-up to reach it","asked a grown-up","어른에게 부탁했어요"],["used a new marker","used a new marker","새 색펜을 썼어요"],["opened an umbrella","opened an umbrella","우산을 폈어요"],["put on a coat","put on a coat","외투를 입었어요"],["reached under the bench","reached under the bench","의자 밑으로 뻗었어요"],["asked for help to open it","asked for opening help","열어달라고 부탁했어요"],["tied on a new string","tied a new string","새 줄을 묶었어요"],["held the pages open","held the pages open","책장을 잡았어요"],["moved the things into a basket","used a basket","바구니로 옮겼어요"],["folded the paper in half","folded it in half","종이를 반으로 접었어요"],["sharpened the pencil","sharpened the pencil","연필을 깎았어요"],["moved to a quiet spot","moved somewhere quiet","조용한 곳으로 옮겼어요"],["sorted them by color","sorted them by color","색깔별로 나눴어요"],["made the letters bigger","made the letters bigger","글자를 크게 썼어요"],["cleared the dirt from its wheel","cleaned the dirty wheel","바퀴의 흙을 털었어요"],["picked up the hat","picked up the hat","모자를 주웠어요"],["unscrewed the top","unscrewed the top","뚜껑을 돌려 열었어요"],["misted the soil","misted the soil","흙에 물을 뿌렸어요"],["built on a flat board","used a flat board","평평한 판에 쌓았어요"],["put them in a bright tray","used a bright tray","밝은 쟁반에 담았어요"],["wiped the dusty surface","wiped off the dust","먼지를 닦았어요"],["taped the tear","taped the tear","찢어진 곳을 붙였어요"],["set it on a flat table","used a flat table","평평한 탁자에 놓았어요"],["found another basket","found another basket","다른 바구니를 찾았어요"],["left it to dry","left it to dry","그대로 말렸어요"],["called a grown-up","called a grown-up","어른을 불렀어요"],["used a ruler","used a ruler","자를 썼어요"],["put a bookend at the side","added a bookend","책 버팀대를 놓았어요"]].map(([key,en,ko])=>[key,B(en,ko)]));
   const briefCauses = new Map([["The room was dark.","Dark room","어두운 방"],["The floor was wet.","Wet floor","젖은 바닥"],["The paper kept blowing away.","Paper blew away","날아가는 종이"],["The plant drooped.","Drooping plant","축 처진 식물"],["The gate would not shut.","Gate stuck open","닫히지 않는 문"],["A shoe was loose.","Loose shoe","풀린 신발"],["The box was too heavy.","Heavy box","무거운 상자"],["The mug had a crack.","Cracked mug","금 간 컵"],["The shelf was too high.","Shelf too high","너무 높은 선반"],["The marker had dried out.","Dried-out marker","마른 색펜"],["Rain fell on the path.","Rainy path","비 내리는 길"],["The air was cold.","Cold air","추운 공기"],["The ball rolled under a bench.","Ball under bench","의자 밑 공"],["The lid was stuck.","Stuck lid","끼인 뚜껑"],["The kite string snapped.","Snapped kite string","끊어진 연줄"],["The book kept falling shut.","Book kept closing","자꾸 덮이는 책"],["The bag had a hole.","Hole in bag","구멍 난 가방"],["The paper was too big for the box.","Paper too big","너무 큰 종이"],["The pencil point broke.","Broken pencil point","부러진 연필심"],["The room was noisy.","Noisy room","시끄러운 방"],["The puzzle pieces got mixed up.","Mixed puzzle pieces","섞인 퍼즐 조각"],["The sign was hard to read.","Hard-to-read sign","읽기 어려운 표지판"],["The toy car would not roll.","Car would not roll","구르지 않는 차"],["The wind blew the hat away.","Hat blew away","날아간 모자"],["The snack was in a closed jar.","Snack in closed jar","닫힌 통의 간식"],["The seed tray was dry.","Dry seed tray","마른 씨앗 판"],["The blocks tipped over.","Blocks fell over","쓰러진 블록"],["The small pieces were hard to find.","Hard-to-find pieces","찾기 어려운 조각"],["The tape would not stick.","Tape would not stick","붙지 않는 테이프"],["The page ripped.","Torn page","찢어진 종이"],["The cup kept tipping.","Cup kept tipping","자꾸 넘어지는 컵"],["The basket was full.","Full basket","가득 찬 바구니"],["The painting was still wet.","Wet painting","젖은 그림"],["The toy was out of reach.","Toy out of reach","닿지 않는 장난감"],["The line on the page was crooked.","Crooked line","삐뚤어진 선"],["The books fell sideways.","Books fell sideways","옆으로 쓰러진 책"]].map(([key,en,ko])=>[key,B(en,ko)]));
   const options = level === 2 ? [cause, ...alternatives.map(x=>x[0])].map(x=>briefCauses.get(x.en)||x) : [action, ...alternatives.map(x=>x[1])].map(x=>briefActions.get(x.en)||x);
-  quiz(game, { ask, show: '<div class="storytext">' + L(material) + '</div>',
+  quiz(game, { ask, cue: READ_FACE_1[n] + '❓', show: readEventPics(events, who, level) + '<div class="storytext">' + L(material) + '</div>',
     opts: options.map((text,i)=>({html:'<span class="word">' + L(text) + '</span>',ok:i===0})),cls:'words sents', after: line(at) });
 }
 
 // ---------- 10. Story questions ----------
+// One picture that sets the scene of each story, never the thing a question asks for.
+const READ_SCENES_1 = ['🪁', '🌳', '👧☀️', '👦👧', '🦷', '🌳💧', '🛣️', '🎂', '🌲', '🏫', '🦊', '👧🐱'];
 const READ_STORIES = [
   { t: B("Mia’s kite string breaks, and her kite flies away. Dad says, “We can make a new kite.” Mia smiles.", "미아의 연줄이 끊어져 연이 날아가요. 아빠가 “새 연을 만들자”라고 말해요. 미아가 웃어요."), q: [
     { lv: 1, ask: B('Who is the story about?', '이 이야기의 주인공은 누구일까요?'), right: B('Mia', '미아'), wrong: [B('Dad', '아빠'), B('The wind', '바람')] },
@@ -373,7 +379,7 @@ G1R({
     const lv = lvl('storyq');
     if (rnd(5)) return readEvent1(this, lv, false);
     const s = pick(READ_STORIES), qs = s.q.filter(q => q.lv <= lv), q = pick(qs.length ? qs : s.q);
-    quiz(this, { ask: q.ask, show: `<div class="storytext">${L(s.t)}</div>`, opts: [q.right, ...q.wrong].map((a, i) => ({ html: `<span class="word">${L(a)}</span>`, ok: i === 0 })), cls: 'words sents', after: B('Look back at the story to check.', '이야기를 다시 보고 확인해 봐요.') });
+    quiz(this, { ask: q.ask, show: `<div class="ev-pics" aria-hidden="true"><span class="ev-card"><span class="ev-pic">${READ_SCENES_1[READ_STORIES.indexOf(s)]}</span></span></div><div class="storytext">${L(s.t)}</div>`, opts: [q.right, ...q.wrong].map((a, i) => ({ html: `<span class="word">${L(a)}</span>`, ok: i === 0 })), cls: 'words sents', after: B('Look back at the story to check.', '이야기를 다시 보고 확인해 봐요.') });
   }
 });
 
@@ -494,39 +500,55 @@ const JOINS = [
   ['I like apples ___ I like grapes.', '나는 사과를 좋아해요 ___ 포도도 좋아해요.', 'and', ['but', 'because']], ['Mia ran ___ jumped.', '미아는 달렸어요 ___ 뛰었어요.', 'and', ['but', 'so']], ['The cat is small ___ it is loud.', '고양이는 작아요 ___ 시끄러워요.', 'but', ['so', 'because']], ['I want to play ___ it is raining.', '놀고 싶어요 ___ 비가 와요.', 'but', ['so', 'or']],
   ['It is cold, ___ I wear a coat.', '추워요, ___ 코트를 입어요.', 'so', ['or', 'because']], ['I am hungry, ___ I eat a snack.', '배가 고파요, ___ 간식을 먹어요.', 'so', ['or', 'because']], ['I smile ___ I am happy.', '나는 웃어요 ___ 행복해서요.', 'because', ['so', 'or']], ['We stay inside ___ it is raining.', '우리는 안에 있어요 ___ 비가 오기 때문이에요.', 'because', ['so', 'or']],
   ['Ben is tired, ___ he keeps playing.', '벤은 피곤해요, ___ 계속 놀아요.', 'but', ['so', 'or']], ['I have a dog ___ a cat.', '나는 개 ___ 고양이가 있어요.', 'and', ['but', 'so']], ['The sun came out, ___ we went to the park.', '해가 났어요, ___ 우리는 공원에 갔어요.', 'so', ['or', 'because']], ['I put on my boots ___ the grass was wet.', '장화를 신었어요 ___ 풀이 젖었기 때문이에요.', 'because', ['so', 'or']],
-  ['Lily likes pizza, ___ she does not like onions.', '릴리는 피자를 좋아해요, ___ 양파는 싫어해요.', 'but', ['so', 'because']], ['We can swim ___ we can run.', '우리는 수영할 수 있고 ___ 달릴 수도 있어요.', 'and', ['but', 'because']], ['He is sad ___ he lost his toy.', '그는 슬퍼요 ___ 장난감을 잃어버렸기 때문이에요.', 'because', ['so', 'or']], ['The bag is heavy, ___ I ask Dad to help.', '가방이 무거워요, ___ 아빠에게 도와 달라고 해요.', 'so', ['or', 'because']]
+  ['Lily likes pizza, ___ she does not like onions.', '릴리는 피자를 좋아해요, ___ 양파는 싫어해요.', 'but', ['so', 'because']], ['We can swim ___ we can run.', '우리는 수영할 수 있고 ___ 달릴 수도 있어요.', 'and', ['but', 'because']], ['He is sad ___ he lost his toy.', '그는 슬퍼요 ___ 장난감을 잃어버렸기 때문이에요.', 'because', ['so', 'or']], ['The bag is heavy, ___ I ask Dad to help.', '가방이 무거워요, ___ 아빠에게 도와 달라고 해요.', 'so', ['or', 'because']],
+  // 12-21: more pairs, so level 2 (all four joining words) does not repeat in a round
+  ['Mom cooks ___ Dad sets the table.', '엄마가 요리해요 ___ 아빠는 상을 차려요.', 'and', ['because', 'or']], ['We sang ___ danced.', '우리는 노래했어요 ___ 춤췄어요.', 'and', ['because', 'but']], ['I wash my hands ___ face.', '나는 손 ___ 얼굴을 씻어요.', 'and', ['so', 'because']],
+  ['I looked for my sock, ___ I could not find it.', '양말을 찾았어요, ___ 못 찾았어요.', 'but', ['so', 'because']], ['The box is big, ___ it is light.', '상자는 커요, ___ 가벼워요.', 'but', ['because', 'so']], ['Sam is small, ___ he is strong.', '샘은 작아요, ___ 힘이 세요.', 'but', ['so', 'because']], ['I ran fast, ___ I missed the bus.', '빨리 달렸어요, ___ 버스를 놓쳤어요.', 'but', ['so', 'because']],
+  ['I was thirsty, ___ I drank water.', '목이 말랐어요, ___ 물을 마셨어요.', 'so', ['or', 'because']], ['It got dark, ___ we went home.', '어두워졌어요, ___ 집에 갔어요.', 'so', ['or', 'because']], ['The floor was muddy, ___ Dad mopped it.', '바닥에 진흙이 묻었어요, ___ 아빠가 닦았어요.', 'so', ['or', 'because']],
+  ['Grandma reads ___ I listen.', '할머니는 읽어요 ___ 나는 들어요.', 'and', ['but', 'or']], ['Leo opened the box ___ looked inside.', '리오는 상자를 열었어요 ___ 안을 봤어요.', 'and', ['because', 'but']], ['We need a red block ___ a blue block.', '우리는 빨간 블록 ___ 파란 블록이 필요해요.', 'and', ['because', 'so']], ['The bird has two wings ___ a beak.', '새는 날개 두 개 ___ 부리가 있어요.', 'and', ['because', 'so']],
+  ['The soup looks good, ___ it is too hot.', '수프가 맛있어 보여요, ___ 너무 뜨거워요.', 'but', ['so', 'because']], ['Ana knocked, ___ no one came.', '아나가 문을 두드렸어요, ___ 아무도 안 나왔어요.', 'but', ['so', 'because']], ['I planted a seed, ___ it did not grow.', '씨앗을 심었어요, ___ 자라지 않았어요.', 'but', ['so', 'because']], ['The puppy is tiny, ___ it eats a lot.', '강아지는 아주 작아요, ___ 많이 먹어요.', 'but', ['so', 'because']],
+  ['I can hop, ___ I cannot skip yet.', '나는 깡충 뛸 수 있어요, ___ 번갈아 뛰기는 아직 못해요.', 'but', ['so', 'because']], ['Max fell down, ___ he got back up.', '맥스는 넘어졌어요, ___ 다시 일어났어요.', 'but', ['because', 'or']],
+  ['Mia wore gloves ___ her hands were cold.', '미아는 장갑을 꼈어요 ___ 손이 시렸기 때문이에요.', 'because', ['so', 'or']], ['We clapped ___ the song was good.', '우리는 손뼉을 쳤어요 ___ 노래가 좋았기 때문이에요.', 'because', ['so', 'or']], ['I went to bed ___ I was sleepy.', '나는 자러 갔어요 ___ 졸렸기 때문이에요.', 'because', ['so', 'or']], ['Ben laughed ___ the joke was funny.', '벤은 웃었어요 ___ 농담이 재미있었기 때문이에요.', 'because', ['so', 'or']]
 ];
+// 12-21 (지안, 서연 130): choosing the ORDER (① because ②) asks for signs, order and meaning at once, a step above grade 1. It moved to the
+// Challenge Zone (joinorder1). Here level 1 fills in so / because, level 2 mixes and / but / so / because.
 G1W({
   id: 'joinit', icon: '🔗', title: B('Join It', '문장 잇기'), sub: B('and, but, so, because', 'and, but, so, because'), u: 'Joining ideas',
   play() {
     const level = lvl(this.id);
-    if (rnd(6)) {
+    if (level === 1 ? rnd(6) : !rnd(4)) {   // level 2 keeps a few so / because pairs as review
       const [cause, action] = pick(READ_EVENTS_1);
       const back = rnd(2) === 0, reason = cause.en[0].toLowerCase() + cause.en.slice(1,-1);
       const result = 'Ana ' + action.en;
-      if (level === 1) {
         quiz(this, { ask: B('Which word fits the blank?', '빈칸에 맞는 낱말은?'),
           show: '<div class="storytext">' + (back ? result + ' ___ ' + reason : cause.en.slice(0,-1) + ', ___ ' + result) + '.</div>',
           askExtra: {t: back ? result + '. Blank. ' + cause.en : cause.en + ' Blank. ' + result + '.',lang:'en-US'},
           opts:back ? wordOpts('because',['so','or']) : wordOpts('so',['or','because']),cls:'words', after: back ? B(result + ' because ' + reason + '.', result + ' because ' + reason + '.') : B(cause.en.slice(0,-1) + ', so ' + result + '.', cause.en.slice(0,-1) + ', so ' + result + '.') });
-      } else {
-        const [material, answers] = joinCause1(cause.en, result + '.');
-        joinRelation1(this, material, B('Which joining order explains Ana’s action?', '아나 행동의 까닭에 맞게 이은 것은?'), answers);
-      }
       return;
     }
-    if(lvl('joinit')===2){
-      const q=pick([
+    const j = pick(level === 2 ? JOINS : JOINS.filter(x => x[2] === 'so' || x[2] === 'because')), filled = j[0].replace('___', '<span class="qbox">?</span>');
+    quiz(this, { ask: B('Which word joins the ideas?', '두 생각을 이어 주는 낱말은?'), askSay: B(j[0].replace('___', 'blank'), j[1].replace('___', '')), show: `<div class="bigword sent">${filled}</div>`, opts: wordOpts(j[2], j[3]), cls: 'words', after: B(j[0].replace('___', j[2]), j[1].replace('___', j[2])), vocab: j[0].replace('___', j[2]) });
+  }
+});
+
+registerGame({
+  id: 'joinorder1', grade: '1', subject: 'gifted', icon: '🔀', title: B('Join in Order', '순서 맞게 잇기'), sub: B('Put ① and ② together', '①과 ②를 순서에 맞게 이어요'),
+  area: B('Writing · Joining ideas (challenge)', '쓰기 · 문장 잇기 (도전)'),
+  play() {
+    // Level 1: short everyday pairs. Level 2: longer events with a named child, plus sentences that show a reason or a surprise.
+    if (lvl('joinorder1') === 2 && rnd(4)) {
+      const [cause, action] = pick(READ_EVENTS_1), [material, answers] = joinCause1(cause.en, 'Ana ' + action.en + '.');
+      return joinRelation1(this, material, B('Which joining order explains Ana’s action?', '아나 행동의 까닭에 맞게 이은 것은?'), answers);
+    }
+    const all = [
        ...[
         ['I was cold.','I put on a coat.'],['The bag was heavy.','I asked for help.'],['The cup was empty.','I filled it.'],['The bell rang.','We went inside.'],['My hands were dirty.','I washed them.'],['The room was dark.','I turned on a lamp.'],['The plant needed water.','I watered it.'],['The box was full.','I got another box.'],['The floor was wet.','I walked around it.']
        ].map(([cause,effect])=>{const [m,a]=joinCause1(cause,effect);return [m,B('Which joining order makes sense?','뜻이 맞게 이은 것은?'),a];}),
        ['It rained. We stayed in.',B('Which sentence gives the reason?','이유를 알려 주는 문장은?'),['We stayed in because it rained.','It rained because we stayed in.','We stayed in, but it rained.']],
        ['Ben was tired. He kept playing.',B('Which sentence shows a surprise?','예상과 다른 일을 보여 주는 문장은?'),['Ben was tired, but he kept playing.','Ben was tired, so he kept playing.','Ben was tired because he kept playing.']],
        ['I wanted a snack. I ate an apple.',B('Which sentence gives the reason for eating?','먹은 이유를 알려 주는 문장은?'),['I ate an apple because I wanted a snack.','I wanted a snack because I ate an apple.','I wanted a snack, but I ate an apple.']]
-      ]);joinRelation1(this,q[0],q[1],q[2]);return;
-    }
-    const j = pick(JOINS), filled = j[0].replace('___', '<span class="qbox">?</span>');
-    quiz(this, { ask: B('Which word joins the ideas?', '두 생각을 이어 주는 낱말은?'), askSay: B(j[0].replace('___', 'blank'), j[1].replace('___', '')), show: `<div class="bigword sent">${filled}</div>`, opts: wordOpts(j[2], j[3]), cls: 'words', after: B(j[0].replace('___', j[2]), j[1].replace('___', j[2])), vocab: j[0].replace('___', j[2]) });
+    ], q = pick(lvl('joinorder1') === 2 ? all.slice(-3) : all.slice(0, -3));
+    joinRelation1(this, q[0], q[1], q[2]);
   }
 });
 
