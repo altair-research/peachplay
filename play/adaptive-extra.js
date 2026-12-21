@@ -373,7 +373,9 @@
   for (const grade of ['K', '1']) add('adstory' + grade, grade, B('Tiny Story Details', '짧은 이야기 살펴봐요'), B('Comprehension: Literature', '이해: 이야기'), lv => {
     const name = pick(names), obj = pick(objects), others = shuffle(objects.filter(o => o !== obj)).slice(0, 2);
     // 70b: two short sentences; L2 names a second object, so the child must tell "sees" from "finds".
-    const text = lv === 1 ? `${name} has a ${obj[0]}. ${name} takes it home.` : `${name} sees a ${others[0][0]}. ${name} finds a ${obj[0]}.`;
+    // 12-20: in grade 1 a second child has another thing, so the one thing named in the story is not always the answer (scripts/qa/text-match.js).
+    const friend = pick(names.filter(n => n !== name)), haves = shuffle([`${name} has a ${obj[0]}.`, `${friend} has a ${others[0][0]}.`]);
+    const text = lv === 1 && grade === '1' ? haves.join(' ') : lv === 1 ? `${name} has a ${obj[0]}. ${name} takes it home.` : `${name} sees a ${others[0][0]}. ${name} finds a ${obj[0]}.`;
     const round = textRound(text, B(`What does ${name} ${lv === 1 ? 'have' : 'find'}?`, `이야기에서 ${lv === 1 ? '가지고 있는' : '찾은'} 물건을 골라요.`), obj[0], others.map(o => o[0]), B(`The story tells us: ${obj[0]}.`, `이야기에 나온 물건을 확인해요: ${obj[0]}.`));
     round.opts = [obj, ...others].map((o, i) => ({ html: `<span class="word">${o[1]} ${o[0]}</span>`, ok: i === 0 }));
     if (grade !== 'K') return round;

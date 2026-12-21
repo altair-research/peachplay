@@ -132,3 +132,7 @@
 .wp-g i.gone::after{content:'✖';color:#c1121f;position:absolute;left:0;top:0;font-size:1em}
 .wp-cmp{display:inline-flex;flex-direction:column;align-items:flex-start;gap:4px}
 .wp-cmp .wp-g{grid-template-columns:repeat(10,auto)}
+
+/* 12-20: the picture's name would show the asked letters, so it stays unseen until the answer (the choices' 🔊 still says it) */
+.opts.hidelab .ol{opacity:0}
+.opts.hidelab:has(.opt.ok) .ol{opacity:1}

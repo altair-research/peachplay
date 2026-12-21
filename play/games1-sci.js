@@ -210,12 +210,12 @@ G1S({
 // 63a: care choices address the observed condition, not toys versus essentials.
 (() => {
  const bank=[
-  [B('The soil feels dry.','흙이 말랐어요.'),B('The soil is dry; the plant already gets light.','빛을 받는 식물의 흙이 말랐어요.'),[B('Water the soil','흙에 물을 줘요'),B('Move it to light','더 밝은 곳으로 옮겨요'),B('Add more soil','흙을 더 넣어요')]],
+  [B('The soil feels dry.','흙이 말랐어요.'),B('The soil is dry; the plant already gets light.','빛을 받는 식물의 흙이 말랐어요.'),[B('Water the soil','흙에 물을 줘요'),B('Give the plant light','식물에 빛을 줘요'),B('Add more soil','흙을 더 넣어요')]],
   [B('The plant is in a dark cupboard.','식물이 어두운 찬장 안에 있어요.'),B('The soil is damp; the plant is in a dark cupboard.','흙이 촉촉한 식물이 어두운 찬장 안에 있어요.'),[B('Move it into daylight','밝은 곳으로 옮겨요'),B('Water the soil again','흙에 물을 더해요'),B('Add more soil','흙을 더 넣어요')]]
  ];
  const animals=[
-  [B('The drinking bowl is empty.','마실 그릇이 비었어요.'),B('The rabbit has hay to eat but an empty drinking bowl.','먹을 건초가 있는 토끼의 마실 그릇이 비었어요.'),[B('Fill its drinking bowl','마실 그릇을 채워요'),B('Add more hay','건초를 더 줘요'),B('Add bedding','깔짚을 더 넣어요')]],
-  [B('The food bowl is empty.','먹이 그릇이 비었어요.'),B('The dog has a bed and water but an empty food bowl.','집과 물이 있는 강아지의 먹이 그릇이 비었어요.'),[B('Fill its food bowl','먹이 그릇을 채워요'),B('Fill its drinking bowl','마실 그릇을 채워요'),B('Make its bed softer','잠자리를 푹신하게 해요')]]
+  [B('The food bowl is full. The water bowl is empty.','먹이 그릇은 찼어요. 물그릇은 비었어요.'),B('The rabbit has hay to eat but an empty water bowl.','먹을 건초가 있는 토끼의 물그릇이 비었어요.'),[B('Fill its water bowl','물그릇을 채워요'),B('Fill its food bowl','먹이 그릇을 채워요'),B('Give hay to eat','건초를 줘요')]],
+  [B('The water bowl is full. The food bowl is empty.','물그릇은 찼어요. 먹이 그릇은 비었어요.'),B('The dog has a bed and water but an empty food bowl.','집과 물이 있는 강아지의 먹이 그릇이 비었어요.'),[B('Fill its food bowl','먹이 그릇을 채워요'),B('Fill its water bowl','물그릇을 채워요'),B('Make its bed softer','잠자리를 푹신하게 해요')]]
  ];
  for(const [id,qs]of [['plants1',bank],['animals1',animals]]){
   const g=GAMES.find(g=>g.id===id);
@@ -240,8 +240,8 @@ G1S({
  // Independent conditions: identifying the missing provision is different from a toy foil.
  const care=[
  [B('A seedling has light and damp soil, but its roots have outgrown a tiny pot.','빛과 촉촉한 흙이 있지만 새싹 뿌리가 작은 화분을 꽉 채웠어요.'),B('Give roots more room','뿌리 자리를 넓혀 줘요'),[B('Add more water','물을 더 줘요'),B('Move it into shade','그늘로 옮겨요')]],
- [B('A plant has damp soil and room, but a cover blocks the daylight.','흙이 촉촉하고 자리도 있지만 덮개가 빛을 막아요.'),B('Remove the cover','덮개를 치워요'),[B('Add more water','물을 더 줘요'),B('Use a larger pot','큰 화분으로 옮겨요')]],
- [B('A plant has daylight and room, but no water has reached its dry roots.','빛과 자리는 있지만 마른 뿌리에 물이 닿지 않았어요.'),B('Water the roots','뿌리에 물을 줘요'),[B('Use a larger pot','큰 화분으로 옮겨요'),B('Add a cover','덮개를 씌워요')]],
+ [B('A plant has damp soil and room, but a cover blocks the daylight.','흙이 촉촉하고 자리도 있지만 덮개가 빛을 막아요.'),B('Remove the cover','덮개를 치워요'),[B('Add damp soil','촉촉한 흙을 더해요'),B('Use a larger pot','큰 화분으로 옮겨요')]],
+ [B('A plant has daylight and room, but no water has reached its dry roots.','빛과 자리는 있지만 마른 뿌리에 물이 닿지 않았어요.'),B('Water the roots','뿌리에 물을 줘요'),[B('Give the plant room','식물 자리를 넓혀 줘요'),B('Add a cover','덮개를 씌워요')]],
 
  ];
  const oldCare=plant.careNeed;plant.careNeed=function(){if(rnd(2))return oldCare.call(this);const q=pick(lvl(this.id)===1?care.slice(0,2):care);round(this,B('Which change meets the missing need?','부족한 것을 채우는 방법은?'),q[0],q[1],q[2]);};
