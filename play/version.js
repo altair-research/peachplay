@@ -1,3 +1,3 @@
 // Single place for the app version. Bump it with every publish so it is easy to see whether a device has the newest build.
-const APP_VERSION = '5.59', APP_BUILD = '2026-12-24';
+const APP_VERSION = '5.60', APP_BUILD = '2026-12-25';
 const verText = () => `PeachPlay v${APP_VERSION} · ${APP_BUILD}`;

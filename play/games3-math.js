@@ -73,7 +73,9 @@ reg('splitmultiply3','Split to Multiply','쪼개서 곱하기','3.PAR.3.3',lv=>{
 reg('multiplytens3','Multiply Tens','몇십 곱하기','3.PAR.3.5',lv=>{
  if(lv===2){const packs=2+rnd(7),each=10*(1+rnd(8)),used=1+rnd(9);return q(B(`${packs} packs hold ${each} sheets each, and you use ${used} sheets. How many remain?`,`${packs}묶음에 종이가 ${each}장씩 있어요. ${used}장을 쓰면 몇 장이 남나요?`),'',packs*each-used,[packs*each,packs*each+used]);}
  const a=2+rnd(8),b=10*(1+rnd(5)),flip=rnd(2);   // 11-18: 2-9 × 10-50, either order (was 18 distinct)
- return q(B('How many altogether?','모두 얼마일까요?'),eq(flip?`${b} × ${a}`:`${a} × ${b}`),a*b,[[a*b/10,(a+1)*b],[a+b,(a-1)*b],[(a+1)*b,a+b]][rnd(3)],B(`${a} × ${b/10} tens = ${a*b}`,`${a} × (10이 ${b/10}개) = 10이 ${a*(b/10)}개 = ${a*b}`));
+ // 12-25 (서연: 4×10에 66): the shared number balancer moved these wrong answers to meaningless numbers. Keep them; each is a real slip
+ // (dropped zero, added instead, one group more/less, one or two tens too many), and the four sets put the answer at every size.
+ return {...q(B('How many altogether?','모두 얼마일까요?'),eq(flip?`${b} × ${a}`:`${a} × ${b}`),a*b,[[a*b/10,(a+1)*b],[a+b,(a-1)*b],[(a-1)*b,(a+1)*b],[a*(b+10),a*(b+20)]][rnd(4)],B(`${a} × ${b/10} tens = ${a*b}`,`${a} × (10이 ${b/10}개) = 10이 ${a*(b/10)}개 = ${a*b}`)),keepNumbers:true};
 });
 reg('multpattern3','Multiplication Patterns','곱셈 규칙','3.PAR.3.1',lv=>{
  if(lv===2){const k=2+rnd(8),x=2+rnd(7),extra=1+rnd(5);return q(B(`Multiply an input by ${k}, then add ${extra}. What is the output for ${x}?`,`넣은 수에 ${k}을(를) 곱한 뒤 ${extra}을(를) 더해요. ${x}을(를) 넣으면 얼마가 나오나요?`),eq(`${x} → ×${k} → +${extra} → ?`),x*k+extra,[x*k,(x+extra)*k]);}
