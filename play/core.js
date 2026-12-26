@@ -600,8 +600,8 @@ function slipChoices(ans, cands) {
   const a = +ans, key = x => String(x), seen = new Set([key(ans)]), c = [];
   for (const x of cands) { const n = +x; if (!isFinite(n) || n <= 0 || n === a || seen.has(key(x)) || c.some(y => +y === n)) continue; seen.add(key(x)); c.push(x); }
   const lo = shuffle(c.filter(x => +x < a)), hi = shuffle(c.filter(x => +x > a));
-  const ways = [() => hi.length >= 2 && hi.slice(0, 2), () => lo.length && hi.length && [lo[0], hi[0]], () => lo.length >= 2 && lo.slice(0, 2)], k = rnd(3);
-  for (let t = 0; t < 3; t++) { const w = ways[(k + t) % 3](); if (w) return w; }
+  const ways = [() => hi.length >= 2 && hi.slice(0, 2), () => lo.length && hi.length && [lo[0], hi[0]], () => lo.length >= 2 && lo.slice(0, 2)];
+  const can = ways.map(f => f()).filter(Boolean); if (can.length) return can[rnd(can.length)];   // an even pick among the places these numbers allow
   return c.slice(0, 2);
 }
 const keepSlips = item => ({ ...item, keepNumbers: true });

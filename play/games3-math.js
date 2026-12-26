@@ -56,14 +56,14 @@ reg('array3','Multiplication Arrays','곱셈 배열','3.PAR.3.2',lv=>{
 });
 reg('divide3','Share and Group','똑같이 나누기','3.PAR.3.2 · 3.PAR.3.6',lv=>{
  const g=2+rnd(7),e=2+rnd(7),t=g*e,share=lv===1||!!rnd(2);
- return q(share?B(`Share ${t} counters equally among ${g} children. How many for each?`,`토큰 ${t}개를 어린이 ${g}명에게 똑같이 나누어 줘요. 한 명이 몇 개씩 가질까요?`):B(`Put ${t} counters in groups of ${e}. How many groups?`,`토큰 ${t}개를 ${e}개씩 묶어요. 몇 묶음일까요?`),eq(`${t} ÷ ${share?g:e} = ?`),share?e:g,[t,(share?g:e)===(share?e:g)?(share?e:g)+1:(share?g:e)]);   // 11-11 sweep: was [t,t+1] (answer always smallest); now the total or the divisor, two real mix-ups
+ return keepSlips(q(share?B(`Share ${t} counters equally among ${g} children. How many for each?`,`토큰 ${t}개를 어린이 ${g}명에게 똑같이 나누어 줘요. 한 명이 몇 개씩 가질까요?`):B(`Put ${t} counters in groups of ${e}. How many groups?`,`토큰 ${t}개를 ${e}개씩 묶어요. 몇 묶음일까요?`),eq(`${t} ÷ ${share?g:e} = ?`),share?e:g,slipChoices(share?e:g,[t,share?g:e,t-(share?g:e),(share?e:g)+1,(share?e:g)-1])));   // 11-11: the total or the divisor, real mix-ups. 12-26: plus subtracting and one more/less, kept as made; the answer was the largest choice only 3-6% of the time
 });
 reg('factfamily3','Related Facts','곱셈과 나눗셈의 관계','3.PAR.3.2',lv=>{
- const a=1+rnd(9),b=1+rnd(9),p=a*b,d=lv>1&&rnd(2);
+ const a=2+rnd(8),b=2+rnd(8),p=a*b,d=lv>1&&rnd(2);   // 12-26: no 1× facts (n = 1 left room only for filler wrong numbers)
  // 11-14 (answer-skew): the answer was nearly always the smallest choice (wrong ones were the product and a+b). Now one wrong
  // choice is the other number in the fact (a copying mistake), so the answer is the smaller one only about half the time.
  const ans=d?a:b,shown=d?b:a;
- return keepSlips(q(B('Use the related fact to find n.','곱셈식과 나눗셈식의 관계를 이용해 n을 구해요.'),eq(d?`${p} ÷ n = ${b}`:`${a} × n = ${p}`),ans,slipChoices(ans,[p,shown,ans+1,ans-1])));
+ return keepSlips(q(B('Use the related fact to find n.','곱셈식과 나눗셈식의 관계를 이용해 n을 구해요.'),eq(d?`${p} ÷ n = ${b}`:`${a} × n = ${p}`),ans,slipChoices(ans,[p,shown,p-shown,ans+1,ans-1])));
 });
 reg('splitmultiply3','Split to Multiply','쪼개서 곱하기','3.PAR.3.3',lv=>{
  if(lv===2){const a=2+rnd(4),b=1+rnd(4),c=2+rnd(8),ans=b*c;return keepSlips(q(B(`There are ${a+b} rows of ${c}, and the top ${a} rows are packed away. How many dots remain?`,`한 줄에 ${c}개씩 ${a+b}줄이에요. 위 ${a}줄을 치우면 몇 개가 남나요?`),dots(a+b,c,a),ans,slipChoices(ans,[(a+b)*c,a*c,ans+c,ans-c,b*(c-1)]),B(`${a+b} × ${c} − ${a} × ${c} = ${ans}` ,`${a+b} × ${c} − ${a} × ${c} = ${ans}`)));}
