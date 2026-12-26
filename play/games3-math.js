@@ -47,12 +47,12 @@ reg('barstory3','Bar Stories','막대 그림 문제','3.PAR.2.2',lv=>{
  return q(asks[m],panel(`<div class="g3-bar"><span style="flex:${a}">${v[0]}</span><span style="flex:${b}">${v[1]}</span></div><div>${v[2]}</div>`),ans,[ans+10,ans+100],B(`${a} + ${b} = ${t}`,`${a} + ${b} = ${t}`));
 });
 reg('array3','Multiplication Arrays','곱셈 배열','3.PAR.3.2',lv=>{
- if(lv===2){const r=2+rnd(7),c=2+rnd(7),removed=1+rnd(c-1);return q(B(`Remove ${removed} dot${removed>1?'s':''} from this array. How many remain?`,`이 배열에서 점 ${removed}개를 빼면 몇 개가 남나요?`),dots(r,c),r*c-removed,[r*c,r*c+removed]);}
+ if(lv===2){const r=2+rnd(7),c=2+rnd(7),removed=1+rnd(c-1);return keepSlips(q(B(`Remove ${removed} dot${removed>1?'s':''} from this array. How many remain?`,`이 배열에서 점 ${removed}개를 빼면 몇 개가 남나요?`),dots(r,c),r*c-removed,slipChoices(r*c-removed,[r*c,r*c+removed,(r-1)*c,r*c-removed-1])));}
  // 11-18 bank widening: rows 2-6 × 2-9 dots, and half the time "which multiplication matches this array?"
  const r=2+rnd(5),c=2+rnd(8);
  if(rnd(2)){const right=`${r} × ${c}`,wrong=shuffle([r+c!==r*c?`${r} + ${c}`:`${r} + ${c+1}`,`${r+1} × ${c}`,`${r} × ${c-1}`]).slice(0,2);
   return {ask:B('Which multiplication matches this array? (rows × dots in each row)','이 배열에 맞는 곱셈식은? (줄 수 × 한 줄의 점 수)'),show:dots(r,c),opts:[right,...wrong].map((s,i)=>({html:`<span class="word">${s}</span>`,ok:i===0})),cls:'words g3-math-options',after:B(`${r} rows of ${c}: ${r} × ${c} = ${r*c}`,`${c}개씩 ${r}줄: ${r} × ${c} = ${r*c}`)};}
- return q(B(`${r} rows, ${c} dots in each row. How many dots?`,`점이 한 줄에 ${c}개씩 ${r}줄 있어요. 점은 모두 몇 개일까요?`),dots(r,c),r*c,[r+c,r*c+c],B(`${r} × ${c} = ${r*c}`,`${r} × ${c} = ${r*c}`));
+ return keepSlips(q(B(`${r} rows, ${c} dots in each row. How many dots?`,`점이 한 줄에 ${c}개씩 ${r}줄 있어요. 점은 모두 몇 개일까요?`),dots(r,c),r*c,slipChoices(r*c,[r+c,r*c+c,r*c-c,r*c+r,r*c-r]),B(`${r} × ${c} = ${r*c}`,`${r} × ${c} = ${r*c}`)));
 });
 reg('divide3','Share and Group','똑같이 나누기','3.PAR.3.2 · 3.PAR.3.6',lv=>{
  const g=2+rnd(7),e=2+rnd(7),t=g*e,share=lv===1||!!rnd(2);
@@ -63,25 +63,25 @@ reg('factfamily3','Related Facts','곱셈과 나눗셈의 관계','3.PAR.3.2',lv
  // 11-14 (answer-skew): the answer was nearly always the smallest choice (wrong ones were the product and a+b). Now one wrong
  // choice is the other number in the fact (a copying mistake), so the answer is the smaller one only about half the time.
  const ans=d?a:b,shown=d?b:a;
- return q(B('Use the related fact to find n.','곱셈식과 나눗셈식의 관계를 이용해 n을 구해요.'),eq(d?`${p} ÷ n = ${b}`:`${a} × n = ${p}`),ans,[p,shown!==ans?shown:ans+1]);
+ return keepSlips(q(B('Use the related fact to find n.','곱셈식과 나눗셈식의 관계를 이용해 n을 구해요.'),eq(d?`${p} ÷ n = ${b}`:`${a} × n = ${p}`),ans,slipChoices(ans,[p,shown,ans+1,ans-1])));
 });
 reg('splitmultiply3','Split to Multiply','쪼개서 곱하기','3.PAR.3.3',lv=>{
- if(lv===2){const a=2+rnd(4),b=1+rnd(4),c=2+rnd(8),ans=b*c;return q(B(`There are ${a+b} rows of ${c}, and the top ${a} rows are packed away. How many dots remain?`,`한 줄에 ${c}개씩 ${a+b}줄이에요. 위 ${a}줄을 치우면 몇 개가 남나요?`),dots(a+b,c,a),ans,[(a+b)*c,a*c],B(`${a+b} × ${c} − ${a} × ${c} = ${ans}`,`${a+b} × ${c} − ${a} × ${c} = ${ans}`));}
+ if(lv===2){const a=2+rnd(4),b=1+rnd(4),c=2+rnd(8),ans=b*c;return keepSlips(q(B(`There are ${a+b} rows of ${c}, and the top ${a} rows are packed away. How many dots remain?`,`한 줄에 ${c}개씩 ${a+b}줄이에요. 위 ${a}줄을 치우면 몇 개가 남나요?`),dots(a+b,c,a),ans,slipChoices(ans,[(a+b)*c,a*c,ans+c,ans-c,b*(c-1)]),B(`${a+b} × ${c} − ${a} × ${c} = ${ans}` ,`${a+b} × ${c} − ${a} × ${c} = ${ans}`)));}
  const a=2+rnd(4),b=1+rnd(4),c=2+rnd(5);   // 11-18: 2-5 rows + 1-4 rows, 2-6 in each row (was 36 distinct)
- return q(B('Add the two parts. How many dots altogether?','두 부분을 합쳐요. 점은 모두 몇 개일까요?'),dots(a+b,c,a),(a+b)*c,[a*c,a===b?(a+b-1)*c:b*c],B(`${a} × ${c} + ${b} × ${c} = ${(a+b)*c}`,`${a} × ${c} + ${b} × ${c} = ${(a+b)*c}`));
+ return keepSlips(q(B('Add the two parts. How many dots altogether?','두 부분을 합쳐요. 점은 모두 몇 개일까요?'),dots(a+b,c,a),(a+b)*c,slipChoices((a+b)*c,[a*c,b*c,(a+b+1)*c,(a+b-1)*c,(a+b)*(c+1)]),B(`${a} × ${c} + ${b} × ${c} = ${(a+b)*c}`,`${a} × ${c} + ${b} × ${c} = ${(a+b)*c}`)));
 });
 reg('multiplytens3','Multiply Tens','몇십 곱하기','3.PAR.3.5',lv=>{
- if(lv===2){const packs=2+rnd(7),each=10*(1+rnd(8)),used=1+rnd(9);return q(B(`${packs} packs hold ${each} sheets each, and you use ${used} sheets. How many remain?`,`${packs}묶음에 종이가 ${each}장씩 있어요. ${used}장을 쓰면 몇 장이 남나요?`),'',packs*each-used,[packs*each,packs*each+used]);}
+ if(lv===2){const packs=2+rnd(7),each=10*(1+rnd(8)),used=1+rnd(9);return keepSlips(q(B(`${packs} packs hold ${each} sheets each, and you use ${used} sheets. How many remain?`,`${packs}묶음에 종이가 ${each}장씩 있어요. ${used}장을 쓰면 몇 장이 남나요?`),'',packs*each-used,slipChoices(packs*each-used,[packs*each,packs*each+used,packs*each-10*used,(packs-1)*each-used])));}
  const a=2+rnd(8),b=10*(1+rnd(5)),flip=rnd(2);   // 11-18: 2-9 × 10-50, either order (was 18 distinct)
  // 12-25 (서연: 4×10에 66): the shared number balancer moved these wrong answers to meaningless numbers. Keep them; each is a real slip
  // (dropped zero, added instead, one group more/less, one or two tens too many), and the four sets put the answer at every size.
- return {...q(B('How many altogether?','모두 얼마일까요?'),eq(flip?`${b} × ${a}`:`${a} × ${b}`),a*b,[[a*b/10,(a+1)*b],[a+b,(a-1)*b],[(a-1)*b,(a+1)*b],[a*(b+10),a*(b+20)]][rnd(4)],B(`${a} × ${b/10} tens = ${a*b}`,`${a} × (10이 ${b/10}개) = 10이 ${a*(b/10)}개 = ${a*b}`)),keepNumbers:true};
+ return {...q(B('How many altogether?','모두 얼마일까요?'),eq(flip?`${b} × ${a}`:`${a} × ${b}`),a*b,slipChoices(a*b,[a*b/10,a+b,(a+1)*b,(a-1)*b,a*(b+10),a*(b+20)]),B(`${a} × ${b/10} tens = ${a*b}`,`${a} × (10이 ${b/10}개) = 10이 ${a*(b/10)}개 = ${a*b}`)),keepNumbers:true};
 });
 reg('multpattern3','Multiplication Patterns','곱셈 규칙','3.PAR.3.1',lv=>{
- if(lv===2){const k=2+rnd(8),x=2+rnd(7),extra=1+rnd(5);return q(B(`Multiply an input by ${k}, then add ${extra}. What is the output for ${x}?`,`넣은 수에 ${k}을(를) 곱한 뒤 ${extra}을(를) 더해요. ${x}을(를) 넣으면 얼마가 나오나요?`),eq(`${x} → ×${k} → +${extra} → ?`),x*k+extra,[x*k,(x+extra)*k]);}
+ if(lv===2){const k=2+rnd(8),x=2+rnd(7),extra=1+rnd(5);return keepSlips(q(B(`Multiply an input by ${k}, then add ${extra}. What is the output for ${x}?`,`넣은 수에 ${k}을(를) 곱한 뒤 ${extra}을(를) 더해요. ${x}을(를) 넣으면 얼마가 나오나요?`),eq(`${x} → ×${k} → +${extra} → ?`),x*k+extra,slipChoices(x*k+extra,[x*k,(x+extra)*k,x+k+extra,x*(k+extra),x*k-extra])));}
  // 11-18: inputs start at 1-6 and any one of the four outputs can be the missing one (was always the last; 20 distinct).
  const k=2+rnd(4),x=1+rnd(6),miss=rnd(4),a=(x+miss)*k;
- return q(B(`Rule: multiply the input by ${k}. Fill the missing output.`,`규칙: 넣은 수 × ${k} = 나온 수. 빈칸(?)의 나온 수를 구해요.`),panel(`<table><tr><th>${L(B('In','넣은 수'))}</th>${[x,x+1,x+2,x+3].map(n=>`<td>${n}</td>`).join('')}</tr><tr><th>${L(B('Out','나온 수'))}</th>${[0,1,2,3].map(i=>`<td>${i===miss?'?':(x+i)*k}</td>`).join('')}</tr></table>`),a,[a-k>0?a-k:a+2*k,a+k]);
+ return keepSlips(q(B(`Rule: multiply the input by ${k}. Fill the missing output.`,`규칙: 넣은 수 × ${k} = 나온 수. 빈칸(?)의 나온 수를 구해요.`),panel(`<table><tr><th>${L(B('In','넣은 수'))}</th>${[x,x+1,x+2,x+3].map(n=>`<td>${n}</td>`).join('')}</tr><tr><th>${L(B('Out','나온 수'))}</th>${[0,1,2,3].map(i=>`<td>${i===miss?'?':(x+i)*k}</td>`).join('')}</tr></table>`),a,slipChoices(a,[a-k,a+k,a+2*k,a-2*k]))); // 12-26: one or two rows off; was the middle number 95% of the time
 });
 reg('balance3','Equal Values','같은 값 저울','3.PAR.3.4',lv=>{
  const a=2+rnd(8),b=2+rnd(8),c=1+rnd(3),value=a*b,truth=!!rnd(2),right=value+(truth?0:pick([-1,1])),sub=lv>1&&rnd(2),expr=sub?`${right+c} − ${c}`:`${c} + ${right-c}`;
@@ -89,6 +89,6 @@ reg('balance3','Equal Values','같은 값 저울','3.PAR.3.4',lv=>{
 });
 reg('multstory3','Multiply and Divide Stories','곱하고 나누는 이야기','3.PAR.3.6–3.7',lv=>{
  const a=2+rnd(8),b=2+rnd(8),t=a*b,d=lv>1&&rnd(2);
- return q(d?B(`${t} cards fill ${a} equal packs. How many cards per pack?`,`카드 ${t}장을 ${a}봉지에 똑같이 담아요. 한 봉지에 몇 장일까요?`):B(`There are ${a} packs with ${b} cards in each. How many cards?`,`봉지 ${a}개에 카드가 ${b}장씩 있어요. 모두 몇 장일까요?`),eq(d?`${t} ÷ ${a} = n`:`${a} × ${b} = n`),d?b:t,[a+b,t+a]);
+ return keepSlips(q(d?B(`${t} cards fill ${a} equal packs. How many cards per pack?`,`카드 ${t}장을 ${a}봉지에 똑같이 담아요. 한 봉지에 몇 장일까요?`):B(`There are ${a} packs with ${b} cards in each. How many cards?`,`봉지 ${a}개에 카드가 ${b}장씩 있어요. 모두 몇 장일까요?`),eq(d?`${t} ÷ ${a} = n`:`${a} × ${b} = n`),d?b:t,d?slipChoices(b,[a,t,b+1,b-1,t-a]):slipChoices(t,[a+b,t+a,t+b,t-a,t-b]))); // 12-26: copied a number, added, one group more/less
 });
 })();

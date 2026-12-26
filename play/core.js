@@ -592,6 +592,19 @@ function scaffoldNote(game, type, ok) { const k = game.id + ':' + type; SCAFFOLD
 // as written, mirrored, all above or all below. Never below 0, never a duplicate; decimals keep their places.
 // Only the games answer-skew.js flagged (11-11): other number games may use look-alike numbers (6/9) on purpose.
 const BALANCE_IDS = new Set(['skipcount', 'savespend', 'soilwater3', 'dotplot4', 'wordprob', 'ruler', 'round3', 'ladder', 'arrays', 'count120', 'tenmoreless', 'equalgroups', 'phonemes1', 'place3', 'addsub3', 'barstory3', 'array3', 'divide3', 'factfamily3', 'splitmultiply3', 'multiplytens3', 'multpattern3', 'multstory3', 'elapsed3', 'graph3', 'sundata3', 'market3', 'round4', 'decimal4', 'daylight4', 'budget4', 'decimalround5']);
+// 12-26 (지안·서연: 4×10에 66): when each wrong number IS a mistake a child makes (added instead of multiplied, one group
+// more or less, dropped zero, copied a number from the question), the balancer below must not move it. slipChoices picks two
+// of those mistakes so the answer is the smallest, the middle or the largest choice about equally often; the game then
+// returns its item with keepNumbers: true. Works on numbers and on numeric strings such as '0.77'.
+function slipChoices(ans, cands) {
+  const a = +ans, key = x => String(x), seen = new Set([key(ans)]), c = [];
+  for (const x of cands) { const n = +x; if (!isFinite(n) || n <= 0 || n === a || seen.has(key(x)) || c.some(y => +y === n)) continue; seen.add(key(x)); c.push(x); }
+  const lo = shuffle(c.filter(x => +x < a)), hi = shuffle(c.filter(x => +x > a));
+  const ways = [() => hi.length >= 2 && hi.slice(0, 2), () => lo.length && hi.length && [lo[0], hi[0]], () => lo.length >= 2 && lo.slice(0, 2)], k = rnd(3);
+  for (let t = 0; t < 3; t++) { const w = ways[(k + t) % 3](); if (w) return w; }
+  return c.slice(0, 2);
+}
+const keepSlips = item => ({ ...item, keepNumbers: true });
 function balanceNumberOptions(item, id) {
   if (!item || item.__bal || !BALANCE_IDS.has(id) || !Array.isArray(item.opts) || item.opts.length < 3 || item.keepNumbers) return;
   item.__bal = true;
@@ -604,7 +617,11 @@ function balanceNumberOptions(item, id) {
   const d = w.map(v => Math.abs(v - a)), ways = [];
   for (let m = 0; m < 1 << d.length; m++) ways.push(d.map((x, i) => { const sign = m >> i & 1 ? -1 : 1, same = d.slice(0, i).filter((y, j) => y === x && (m >> j & 1 ? -1 : 1) === sign).length; return r(a + sign * x * (1 + same)); }));
   for (let k = ways.length - 1; k >= 0; k--) if (!ways[k].every(x => x >= 0 && x !== a) || new Set(ways[k]).size !== ways[k].length) ways.splice(k, 1);
-  const pickd = ways[rnd(ways.length)]; if (!pickd) return;
+  // 12-26 (지안): four side choices put the answer in the middle twice as often (1:2:1), so "pick the middle number" won half the time.
+  // Choose where the answer sits first (smallest / middle / largest, each as often as the numbers allow), then a way with that place.
+  const place = v => v.filter(x => x < a).length, places = [...new Set(ways.map(place))];
+  const at = places.length ? places[rnd(places.length)] : 0, fit = ways.filter(v => place(v) === at);
+  const pickd = fit[rnd(fit.length)]; if (!pickd) return;
   wrong.forEach((o, i) => {
     const t = txt(o.html), n = dec ? pickd[i].toFixed(dec) : String(pickd[i]), h = String(o.html);
     o.html = /</.test(h) ? h.replace('>' + t + '<', '>' + n + '<') : n;

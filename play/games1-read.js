@@ -296,6 +296,13 @@ const READ_EVENTS_1 = [["The room was dark.","방이 어두웠어요.","turned o
   ["The toy was out of reach.","장난감에 손이 닿지 않았어요.","called a grown-up","어른을 불렀어요."],
   ["The line on the page was crooked.","종이 위 선이 삐뚤었어요.","used a ruler","자를 썼어요."],
   ["The books fell sideways.","책이 옆으로 쓰러졌어요.","put a bookend at the side","옆에 책 받침대를 놓았어요."]].map(([en,ko,action,actionKo]) => [B(en,ko),B(action,actionKo)]);
+// 12-26 (서연 130b): "Ana set it on a flat table because the cup kept tipping" - "it" came before the thing it means. When the
+// action is said FIRST (joinit "___ because"), these actions name the thing and the reason says "it" / "they".
+const READ_EVENT_FRONT_1 = {'dried it with a towel':['dried the floor with a towel','it was wet'],'put a stone on it':['put a stone on the paper','it kept blowing away'],
+  'gave it water':['gave the plant water','it drooped'],'asked a grown-up to reach it':['asked a grown-up to reach the high shelf','it was too high'],
+  'asked for help to open it':['asked for help to open the lid','it was stuck'],'sorted them by color':['sorted the puzzle pieces by color','they got mixed up'],
+  'cleared the dirt from its wheel':["cleared the dirt from the toy car's wheel",'it would not roll'],'put them in a bright tray':['put the small pieces in a bright tray','they were hard to find'],
+  'set it on a flat table':['set the cup on a flat table','it kept tipping'],'left it to dry':['left the painting to dry','it was still wet']};
 // 12-21 (지안, 서연 128): a picture for each half of an event [what happened, what the child did]. The passage shows only the half that is NOT asked, so the picture never is the answer. The action half leaves out the object named in the cause (no jar in the picture when the answer is "Snack in closed jar"), except the pencil and the basket.
 const READ_EVENT_PICS_1 = [['🌑','💡'],['💦','🧽✨'],['📄💨','🪨'],['🥀','💧'],['🚪❌','👐🪨'],['👟❗','🎀'],['📦😣','🧒🤝🧒'],['☕💥','🥛'],['📚⬆️','🙋🧑'],['🖍️❌','🆕'],['🌧️','☂️'],['🥶','🧥'],['⚽🪑','🤚'],['🫙😣','🙋'],['🪁❌','🧵'],['📕','🤲'],['👜🕳️','🧺'],['📄📦','👐'],['✏️❌','✏️✨'],['🔊😣','🤫'],['🧩🧩','🔴🔵🟢'],['🪧😕','🔠'],['🚗❌','🧽'],['🎩💨','🤲'],['🍪🫙','🔄'],['🌱😣','💦'],['🧱💥','🟫'],['🧩😕','🍽️✨'],['🩹❌','🧽'],['📄💥','🩹'],['🥤↘️','👇'],['🧺😣','🧺🧺'],['🖼️💦','⏳'],['🧸⬆️','📣🧑'],['〰️😕','📏'],['📚↘️','✋']];
 const READ_FACE_1 = { Ana: '👧', Ben: '👦', Mia: '👩‍🦰', Leo: '🧑‍🦱', 'Red Team': '🟥', 'Blue Team': '🟦' };
@@ -518,11 +525,11 @@ G1W({
     const level = lvl(this.id);
     if (level === 1 ? rnd(6) : !rnd(4)) {   // level 2 keeps a few so / because pairs as review
       const [cause, action] = pick(READ_EVENTS_1);
-      const back = rnd(2) === 0, reason = cause.en[0].toLowerCase() + cause.en.slice(1,-1);
-      const result = 'Ana ' + action.en;
+      const back = rnd(2) === 0, front = READ_EVENT_FRONT_1[action.en], reason = back && front ? front[1] : cause.en[0].toLowerCase() + cause.en.slice(1,-1);
+      const result = 'Ana ' + (back && front ? front[0] : action.en);
         quiz(this, { ask: B('Which word fits the blank?', '빈칸에 맞는 낱말은?'),
           show: '<div class="storytext">' + (back ? result + ' ___ ' + reason : cause.en.slice(0,-1) + ', ___ ' + result) + '.</div>',
-          askExtra: {t: back ? result + '. Blank. ' + cause.en : cause.en + ' Blank. ' + result + '.',lang:'en-US'},
+          askExtra: {t: back ? result + '. Blank. ' + reason + '.' : cause.en + ' Blank. ' + result + '.',lang:'en-US'},
           opts:back ? wordOpts('because',['so','or']) : wordOpts('so',['or','because']),cls:'words', after: back ? B(result + ' because ' + reason + '.', result + ' because ' + reason + '.') : B(cause.en.slice(0,-1) + ', so ' + result + '.', cause.en.slice(0,-1) + ', so ' + result + '.') });
       return;
     }
