@@ -11,18 +11,20 @@ const picOpt = (e, label, ok) => ({ html: `<span class="emo">${e}</span>`, label
 // ---------- 1. Syllable play ----------
 const COMPOUNDS = [['sunset', 'sun', 'set', '🌅'], ['cupcake', 'cup', 'cake', '🧁'], ['rainbow', 'rain', 'bow', '🌈'], ['football', 'foot', 'ball', '🏈'], ['starfish', 'star', 'fish', '⭐'], ['pancake', 'pan', 'cake', '🥞'], ['sunflower', 'sun', 'flower', '🌻'], ['bedtime', 'bed', 'time', '🛏️'], ['baseball', 'base', 'ball', '⚾'], ['goldfish', 'gold', 'fish', '🐠'], ['doghouse', 'dog', 'house', '🐕'], ['playtime', 'play', 'time', '🧸'], ['snowman', 'snow', 'man', '⛄'], ['popcorn', 'pop', 'corn', '🍿'], ['raincoat', 'rain', 'coat', '🧥']];
 G1R({
+  // 12-27: the second line of the big word ("− part = ?", "part ➜ part") is a hint, drawn at 0.6 size; at full size long words
+  // (basket·ball / basket ➜ snow) pushed the choices off a 360×640 screen.
   id: 'sylplay', icon: '🥁', title: B('Syllable Play', '음절 놀이'), sub: B('Take apart and put together words', '낱말을 나누고 합쳐요'), u: 'Syllables',
   play() {
     const kind = lvl('sylplay')===2?'swap':pick(['delete', 'delete', 'add', 'swap']), c = pick(COMPOUNDS), [w, a, b, e] = c;
     if (kind === 'delete') {
       const first = rnd(2) === 0, ans = first ? b : a, drop = first ? a : b, ds = shuffle([...new Set(COMPOUNDS.flatMap(x => [x[1], x[2]]).filter(p => p !== a && p !== b))]).slice(0, 1).concat(drop);   // 12-20: the part to drop is a choice too, or the answer is the only choice printed in the word
-      quiz(this, { ask: B(`Say "${w}" without "${drop}": what is left?`, `"${w}"에서 "${drop}" 소리를 빼면?`), show: `<div class="bigword">${e} ${w}<br><span aria-hidden="true">− ${drop} = ?</span></div>`, opts: wordOpts(ans, ds), cls: 'words', after: B(`${w} without ${drop} is ${ans}.`, `${w}에서 ${drop} 부분을 빼면 ${ans}.`), vocab: ans });
+      quiz(this, { ask: B(`Say "${w}" without "${drop}": what is left?`, `"${w}"에서 "${drop}" 소리를 빼면?`), show: `<div class="bigword">${e} ${w}<br><span aria-hidden="true" style="font-size:.6em">− ${drop} = ?</span></div>`, opts: wordOpts(ans, ds), cls: 'words', after: B(`${w} without ${drop} is ${ans}.`, `${w}에서 ${drop} 부분을 빼면 ${ans}.`), vocab: ans });
     } else if (kind === 'add') {
       const rev = b + a, ds = [rev, a + a].filter(x => x !== w);
       quiz(this, { ask: B(`Put the word parts together: ${a} + ${b}`, `낱말 조각을 합쳐요: ${a} + ${b}`), show: `<div class="bigword">${a} + ${b} = ?</div>`, opts: wordOpts(w, ds), cls: 'words', after: B(`${a} and ${b} make ${w}!`, `${a} + ${b} = ${w}!`), vocab: w });
     } else {
       const groups = { cake: ['cup', 'pan', 'cheese'], ball: ['foot', 'base', 'basket', 'snow'], fish: ['star', 'gold', 'jelly', 'cat'], house: ['dog', 'tree', 'doll', 'bird'], time: ['bed', 'play', 'lunch', 'day'], book: ['note', 'cook', 'text', 'work'], light: ['sun', 'moon', 'flash', 'spot'], room: ['class', 'bed', 'bath', 'play'] }, key = pick(Object.keys(groups)), [p, q] = shuffle(groups[key]).slice(0, 2), from = p + key, to = q + key;
-      quiz(this, { ask: B(`Change "${p}" in "${from}" to "${q}": what word?`, `"${from}"의 "${p}"를 "${q}"(으)로 바꾸면?`), show: `<div class="bigword">${p}·${key}<br><span aria-hidden="true">${p} ➜ ${q}</span></div>`, opts: wordOpts(to, [key + q, p + q]), cls: 'words', after: B(`${to}!`, `${to}!`), vocab: to });
+      quiz(this, { ask: B(`Change "${p}" in "${from}" to "${q}": what word?`, `"${from}"의 "${p}"를 "${q}"(으)로 바꾸면?`), show: `<div class="bigword">${p}·${key}<br><span aria-hidden="true" style="font-size:.6em">${p} ➜ ${q}</span></div>`, opts: wordOpts(to, [key + q, p + q]), cls: 'words', after: B(`${to}!`, `${to}!`), vocab: to });
     }
   }
 });

@@ -40,17 +40,18 @@ const SYLT = [
   ['table', 'ta-ble', 'cle', '🪑'], ['candle', 'can-dle', 'cle', '🕯️'], ['puzzle', 'puz-zle', 'cle', '🧩'], ['bubble', 'bub-ble', 'cle', '🫧']
 ];
 // 12-27 (answer-place): "How many syllables?" was always answered 2 (every word here has two syllables), so tapping 2 always won.
-// Count questions now draw a one-, two- or three-syllable word equally often.
+// Count questions now draw a one-, two-, three- or four-syllable word equally often (12-27 지안: 1-4).
 const SYL_COUNT1 = [['cat', 'cat', '🐱'], ['sun', 'sun', '☀️'], ['dog', 'dog', '🐶'], ['fish', 'fish', '🐟'], ['frog', 'frog', '🐸'], ['tree', 'tree', '🌳'], ['cake', 'cake', '🎂'], ['boat', 'boat', '⛵']];
 const SYL_COUNT3 = [['banana', 'ba-na-na', '🍌'], ['dinosaur', 'di-no-saur', '🦕'], ['butterfly', 'but-ter-fly', '🦋'], ['elephant', 'el-e-phant', '🐘'], ['tomato', 'to-ma-to', '🍅'], ['kangaroo', 'kan-ga-roo', '🦘'], ['computer', 'com-pu-ter', '💻'], ['umbrella', 'um-brel-la', '☂️']];
-const SILLY1 = ['vop', 'zat', 'fim', 'blen', 'tup', 'sned', 'grop', 'mib'], SILLY3 = ['rabkintop', 'vopsimlet', 'kidmanfen', 'lutbinzop', 'tegpidmun', 'hosbatlin'];
+const SYL_COUNT4 = [['caterpillar', 'cat-er-pil-lar', '🐛'], ['watermelon', 'wa-ter-mel-on', '🍉'], ['helicopter', 'hel-i-cop-ter', '🚁'], ['alligator', 'al-li-ga-tor', '🐊'], ['avocado', 'av-o-ca-do', '🥑'], ['television', 'tel-e-vi-sion', '📺']];
+const SILLY1 = ['vop', 'zat', 'fim', 'blen', 'tup', 'sned', 'grop', 'mib'], SILLY3 = ['rabkintop', 'vopsimlet', 'kidmanfen', 'lutbinzop', 'tegpidmun', 'hosbatlin'], SILLY4 = ['vopsimletkin', 'rabkintopmun', 'tegpidmunbat', 'lutbinzopfen'];
 const SYLN = { closed: B('closed (ends in a consonant)', '닫힌 음절(자음으로 끝남)'), open: B('open (ends in a vowel)', '열린 음절(모음으로 끝남)'), vce: B('vowel-consonant-e (magic e)', '모음-자음-e (마법의 e)'), vowelteam: B('vowel team (two vowels, one sound)', '모음 짝꿍(모음 둘, 소리 하나)'), rcontrolled: B('r-controlled (vowel + r)', 'R 모음(모음 + r)'), cle: B('consonant-le (ends in -le)', '자음+le(-le로 끝남)') };
 G2R({
   id: 'syllables2', icon: '🧩', title: B('Syllable Types', '음절의 종류'), sub: B('Split, sort and read two-syllable words', '두 음절 낱말을 나누고 읽어요'), u: 'Syllables',
   play() {
     const lv = lvl('syllables2'), t = pick(SYLT), [w, sp, type, e] = t, parts = sp.split('-'), kind = pick(lv === 1 ? ['split', 'count', 'join'] : ['split', 'type', 'type', 'join']);
     if (kind === 'split') { const all = []; for (let i = 1; i < w.length; i++) { const c = w.slice(0, i) + '-' + w.slice(i); if (c !== sp) all.push(c); } quiz(this, { ask: B(`How do you split "${w}" into syllables?`, `"${w}" 낱말을 음절로 나누면?`), show: `<span class="emo">${e}</span>`, opts: wordOpts(sp, shuffle(all).slice(0, 2)), cls: 'words', after: B(sp, sp), vocab: w }); }
-    else if (kind === 'count') { const k = 1 + rnd(3), [cw, csp, ce] = k === 2 ? [w, sp, e] : pick(k === 1 ? SYL_COUNT1 : SYL_COUNT3); quiz(this, { ask: B(`How many syllables are in "${cw}"?`, `"${cw}"의 음절은 몇 개일까요?`), show: `<div class="bigword">${ce} ${cw}</div>`, opts: numO(k, [1, 2, 3], 1, 3), after: B(csp, csp), vocab: cw }); }
+    else if (kind === 'count') { const k = 1 + rnd(4), [cw, csp, ce] = k === 2 ? [w, sp, e] : pick([SYL_COUNT1, 0, SYL_COUNT3, SYL_COUNT4][k - 1]); quiz(this, { ask: B(`How many syllables are in "${cw}"?`, `"${cw}"의 음절은 몇 개일까요?`), show: `<div class="bigword">${ce} ${cw}</div>`, opts: numO(k, [1, 2, 3, 4], 1, 4), after: B(csp, csp), vocab: cw }); }
     else if (kind === 'join') quiz(this, { ask: B(`Put the syllables together: ${parts.join(' + ')}`, `음절을 합쳐요: ${parts.join(' + ')}`), show: `<span class="emo">${e}</span>`, opts: wordOpts(w, [parts[1] + parts[0], parts[0] + parts[0]].filter(x => x !== w)), cls: 'words', after: B(`${w}`, `${w}`), vocab: w });
     else { const first = type !== 'cle' && type !== 'vce', syl = first ? parts[0] : parts[1], ds = shuffle(Object.keys(SYLN).filter(x => x !== type)).slice(0, 2); quiz(this, { ask: B(`What kind of syllable is "${syl}" in "${w}"?`, `"${w}"에서 "${syl}" 부분은 어떤 음절일까요?`), show: `<div class="bigword">${parts.map(p => p === syl ? `<u>${p}</u>` : p).join(' · ')}</div>`, opts: [type, ...ds].map(k => ({ html: `<span class="word">${L(SYLN[k])}</span>`, ok: k === type })), cls: 'words sents', after: B(`${syl}: ${SYLN[type].en}`, `${syl}: ${SYLN[type].ko}`) }); }
   }
@@ -64,7 +65,7 @@ G2R({
   play() {
     const lv = lvl('silly2'), kind = pick(lv === 1 ? ['which', 'which', 'count'] : ['which', 'count', 'split']), w = pick(SILLY2);
     if (kind === 'which') quiz(this, { ask: B('Sound them out. Which one is a SILLY word (not a real word)?', '소리 내어 읽어 봐요. 진짜 낱말이 아닌 엉터리 낱말은?'), askSay: B('Which one is a silly word, not a real word?', '진짜 낱말이 아닌 엉터리 낱말은?'), opts: wordOpts(w, shuffle(REAL2).slice(0, 2)), cls: 'words', after: B(`"${w}" is a silly word, but you can still read it!`, `"${w}" 같은 엉터리 낱말도 읽을 수 있어요!`), vocab: w });
-    else if (kind === 'count') { const k = 1 + rnd(3), cw = k === 2 ? w : pick(k === 1 ? SILLY1 : SILLY3), csp = k === 1 ? cw : cw.match(/.{1,3}/g).join('-'); quiz(this, { ask: B(`How many syllables are in the silly word "${cw}"?`, `엉터리 낱말 "${cw}"의 음절은 몇 개일까요?`), show: `<div class="bigword">${cw}</div>`, opts: numO(k, [1, 2, 3], 1, 3), after: B(csp, csp), vocab: cw }); }
+    else if (kind === 'count') { const k = 1 + rnd(4), cw = k === 2 ? w : pick([SILLY1, 0, SILLY3, SILLY4][k - 1]), csp = k === 1 ? cw : cw.match(/.{1,3}/g).join('-'); quiz(this, { ask: B(`How many syllables are in the silly word "${cw}"?`, `엉터리 낱말 "${cw}"의 음절은 몇 개일까요?`), show: `<div class="bigword">${cw}</div>`, opts: numO(k, [1, 2, 3, 4], 1, 4), after: B(csp, csp), vocab: cw }); }
     else { const sp = w.slice(0, 3) + '-' + w.slice(3), others_ = []; for (let i = 1; i < w.length; i++) { const c = w.slice(0, i) + '-' + w.slice(i); if (c !== sp) others_.push(c); } quiz(this, { ask: B(`Split "${w}" into syllables (between the two consonants).`, `"${w}" 낱말을 두 자음 사이에서 음절로 나눠요.`), show: `<div class="bigword">${w}</div>`, opts: wordOpts(sp, shuffle(others_).slice(0, 2)), cls: 'words', after: B(sp, sp), vocab: w }); }
   }
 });
