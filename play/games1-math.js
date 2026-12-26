@@ -176,7 +176,7 @@ G1({
     const g = (n, gone = 0) => `<span class="wp-g">${Array.from({ length: n }, (_, i) => `<i${i >= n - gone ? ' class="gone"' : ''}>${ie}</i>`).join('')}</span>`, Q = '<span class="qbox">?</span>', op = t => `<span class="op">${t}</span>`;
     const pic = { addR: [g(a), op('+'), g(b), op('='), Q], addC: [g(a), op('+'), Q, op('='), g(c)], addS: [Q, op('+'), g(b), op('='), g(c)], subR: [g(a, b), op('='), Q], subC: [g(a), op('−'), Q, op('='), g(c)], subS: [Q, op('−'), g(b), op('='), g(c)],
       compare: [`<span class="wp-cmp">${g(a).replace(/<\/span>$/, '<i class="wp-ask">?</i></span>')}${g(c)}</span>`], together: ansV === c ? [g(a), op('+'), g(b), op('='), Q] : [g(a), op('+'), Q, op('='), g(c)] }[kind];
-    quiz(this, { ask, show: `<div class="story wp-pic">${pic.join('')}</div><div class="storytext">${L(story)}</div>`, opts: numO(ansV, [ansV + 1, ansV - 1, (a || 0) + (b || 0), Math.abs((a || 0) - (b || 0)), c], 0, top), after: B(`The answer is ${ansV}.`, `답은 ${ansV}.`) });
+    quiz(this, { ask, show: `<div class="story wp-pic">${pic.join('')}</div><div class="storytext">${L(story)}</div>`, keepNumbers: lvl('wordprob') === 2, opts: numO(ansV, slipChoices(ansV, [ansV + 1, ansV - 1, (a || 0) + (b || 0), Math.abs((a || 0) - (b || 0)), c].filter(v => v <= top)), 0, top), after: B(`The answer is ${ansV}.`, `답은 ${ansV}.`) });
   }
 });
 
@@ -251,12 +251,13 @@ G1({
   id: 'tenmoreless', icon: '🔺', title: B('10 More, 10 Less', '10 더 큰 수, 10 더 작은 수'), sub: B('Think in tens', '십 단위로 생각해요'), u: 'Tens in your head',
   play() {
     const lv = lvl('tenmoreless'), more = rnd(2) === 0, n = more ? 11 + rnd(80) : 21 + rnd(79), ans = more ? n + 10 : n - 10, kind = lv === 1 ? 'plain' : pick(['plain', 'story', 'story']);
+    // 12-27: these wrong numbers are real slips (the other direction, one off, digits swapped); keep them and spread the answer's place.
     const bad = [more ? n - 10 : n + 10, ans + 1, ans - 1, ans + 11, swapDigits(ans)].filter(v => v > 0 && v < 110);
     if (kind === 'story') {
-      const birds = n; quiz(this, { ask: more ? B(`There were ${birds} birds in the park. 10 more flew in. How many birds now?`, `공원에 새가 ${birds}마리 있었어요. 10마리가 더 날아왔어요. 지금 몇 마리일까요?`) : B(`There were ${birds} birds in the park. 10 flew away. How many birds now?`, `공원에 새가 ${birds}마리 있었어요. 10마리가 날아갔어요. 지금 몇 마리일까요?`), show: '<span class="emo">🐦</span>', opts: numO(ans, bad, 1, 109), after: B(`${birds} ${more ? '+' : '−'} 10 = ${ans}`, `${birds} ${more ? '+' : '−'} 10 = ${ans}`) });
+      const birds = n; quiz(this, { ask: more ? B(`There were ${birds} birds in the park. 10 more flew in. How many birds now?`, `공원에 새가 ${birds}마리 있었어요. 10마리가 더 날아왔어요. 지금 몇 마리일까요?`) : B(`There were ${birds} birds in the park. 10 flew away. How many birds now?`, `공원에 새가 ${birds}마리 있었어요. 10마리가 날아갔어요. 지금 몇 마리일까요?`), show: '<span class="emo">🐦</span>', keepNumbers: true, opts: numO(ans, slipChoices(ans, bad), 1, 109), after: B(`${birds} ${more ? '+' : '−'} 10 = ${ans}`, `${birds} ${more ? '+' : '−'} 10 = ${ans}`) });
       return;
     }
-    quiz(this, { ask: more ? B(`What is 10 MORE than ${n}?`, `${n}보다 10 더 큰 수는?`) : B(`What is 10 LESS than ${n}?`, `${n}보다 10 더 작은 수는?`), askSay: more ? B(`What is 10 more than ${n}?`, `${n}보다 10 더 큰 수는?`) : B(`What is 10 less than ${n}?`, `${n}보다 10 더 작은 수는?`), show: lv === 1 ? b10(n) : '', opts: numO(ans, bad, 1, 109), cue: more ? '⬆️ +10' : '⬇️ −10', after: B(`${more ? 'One more ten' : 'One less ten'}: ${ans}.`, `${more ? '10개씩 묶음 1개 더' : '10개씩 묶음 1개 덜'}: ${ans}.`) });
+    quiz(this, { ask: more ? B(`What is 10 MORE than ${n}?`, `${n}보다 10 더 큰 수는?`) : B(`What is 10 LESS than ${n}?`, `${n}보다 10 더 작은 수는?`), askSay: more ? B(`What is 10 more than ${n}?`, `${n}보다 10 더 큰 수는?`) : B(`What is 10 less than ${n}?`, `${n}보다 10 더 작은 수는?`), show: lv === 1 ? b10(n) : '', keepNumbers: true, opts: numO(ans, slipChoices(ans, bad), 1, 109), cue: more ? '⬆️ +10' : '⬇️ −10', after: B(`${more ? 'One more ten' : 'One less ten'}: ${ans}.`, `${more ? '10개씩 묶음 1개 더' : '10개씩 묶음 1개 덜'}: ${ans}.`) });
   }
 });
 
@@ -295,6 +296,6 @@ G1({
   if(lvl(id)===1)return old.call(this);
   const cases=[];if(id==='addtens')for(let n=20;n<=60;n+=10)for(let a=10;a<=30;a+=10)for(let b=10;b<=20;b+=10)if(![n,a,b].includes(n+a-b))cases.push([n,a,b]);
   const [n,a,b]=id==='addtens'?pick(cases):[31+rnd(39),20,10],ans=n+a-b;
-  quiz(this,{ask:B('How many blocks are left?','블록이 몇 개 남을까요?'),askSay:B(`${n} blocks. Add ${a}, then take away ${b}. How many left?`,`${n}개에서 ${a}개를 더하고 ${b}개를 빼면 몇 개 남을까요?`),show:`<div class="bigword">${n} + ${a} − ${b} = ?</div>`,opts:numO(ans,[n+a,n-b,ans+1],1,100)});
+  quiz(this,{ask:B('How many blocks are left?','블록이 몇 개 남을까요?'),askSay:B(`${n} blocks. Add ${a}, then take away ${b}. How many left?`,`${n}개에서 ${a}개를 더하고 ${b}개를 빼면 몇 개 남을까요?`),show:`<div class="bigword">${n} + ${a} − ${b} = ?</div>`,keepNumbers:true,opts:numO(ans,slipChoices(ans,[n+a,n-b,n+a+b,n-a+b,ans+1,ans-1]),1,100)});   // 12-27: forgot a step, added both, swapped the signs, one off; kept as made
  };}
 })();

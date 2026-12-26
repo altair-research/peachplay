@@ -36,7 +36,7 @@ reg('soilwater3','Soil and Water','흙과 물','S3E1.b',lv=>{
  const input=100,a=20+rnd(15),b=60+rnd(15),c=40+rnd(10),labels=shuffle(['A','B','C']),rows=[[labels[0],a],[labels[1],b],[labels[2],c]].sort((x,y)=>x[0].localeCompare(y[0]));
  if(lv===1)return q(B('Each dry soil gets 100 mL of water, and only drainage removes water. Which keeps the most?','마른 흙마다 물 100mL를 부었고 아래로 빠진 물만 줄었어요. 물이 가장 많이 남은 흙은?'),table([made,B('Drained (mL)','빠진 물(mL)')],rows),labels[0],[labels[1],labels[2]],B('Less drained out, so more remained in this trial.','이번 실험에서는 적게 빠진 쪽에 더 많이 남았어요.'));
  const i=rnd(3),drained=[a,b,c][i];
- return q(B(`Each gets 100 mL; only drainage removes water. How many mL stay in soil ${labels[i]}?`,`흙마다 물 100mL를 부었고 아래로 빠진 물만 줄었어요. 흙 ${labels[i]}에 남은 물은 몇 mL일까요?`),table([made,B('Drained (mL)','빠진 물(mL)')],rows),input-drained,[drained,input-drained+10],B(`100 − ${drained} = ${100-drained} mL`,`100 − ${drained} = ${100-drained}mL`));
+ return keepSlips(q(B(`Each gets 100 mL; only drainage removes water. How many mL stay in soil ${labels[i]}?`,`흙마다 물 100mL를 부었고 아래로 빠진 물만 줄었어요. 흙 ${labels[i]}에 남은 물은 몇 mL일까요?`),table([made,B('Drained (mL)','빠진 물(mL)')],rows),input-drained,slipChoices(input-drained,[drained,...[a,b,c].filter(x=>x!==drained).map(x=>input-x),input-drained+10,input-drained-10]),B(`100 − ${drained} = ${100-drained} mL`,`100 − ${drained} = ${100-drained}mL`)));   // copied the drained amount, read another row, ten off
 });
 bank('erosion3','Moving Earth','흙의 이동','S3E1.c',[
  [B('What moved the sand in this observation?','이 관찰에서 모래를 옮긴 것은?'),B('Wind blew. Sand grains traveled across the tray.','바람이 불자 모래 알갱이가 쟁반을 가로질러 이동했어요.'),B('Wind','바람'),B('A growing root','자라는 뿌리'),B('Freezing water','어는 물')],
@@ -83,8 +83,8 @@ reg('temperature3','Read a Thermometer','온도 읽기','S3P1.b',lv=>{
 reg('sundata3','Sunlight Data','햇빛 실험','S3P1.b',lv=>{
  const start=20+rnd(5),sun=start+8+rnd(7),shade=start+1+rnd(4);
  const show=table([made,B('Start °C','처음 °C'),B('After 10 min °C','10분 뒤 °C')],[[B('Sun','햇빛'),start,sun],[B('Shade','그늘'),start,shade]]);
- const warmer=!!rnd(2),target=!!rnd(2),light=B('Sunlit block','햇빛을 받은 블록'),cover=B('Shaded block','그늘에 둔 블록');
- return lv===1?q(warmer?B('Identical blocks. Which ended warmer in this trial?','똑같은 블록 두 개예요. 이번 실험에서 끝 온도가 더 높은 것은?'):B('Identical blocks. Which ended cooler in this trial?','똑같은 블록 두 개예요. 이번 실험에서 끝 온도가 더 낮은 것은?'),show,warmer?light:cover,[warmer?cover:light,B('Both the same','두 블록이 똑같아요')]):q(target?B('How many °C did the SUNLIT block warm?','햇빛을 받은 블록의 온도는 몇 °C 올랐나요?'):B('How many °C did the SHADED block warm?','그늘에 둔 블록의 온도는 몇 °C 올랐나요?'),show,(target?sun:shade)-start,[(target?sun:shade),(target?sun:shade)-start+1]);
+ const warmer=!!rnd(2),target=rnd(5)<3,light=B('Sunlit block','햇빛을 받은 블록'),cover=B('Shaded block','그늘에 둔 블록');
+ return lv===1?q(warmer?B('Identical blocks. Which ended warmer in this trial?','똑같은 블록 두 개예요. 이번 실험에서 끝 온도가 더 높은 것은?'):B('Identical blocks. Which ended cooler in this trial?','똑같은 블록 두 개예요. 이번 실험에서 끝 온도가 더 낮은 것은?'),show,warmer?light:cover,[warmer?cover:light,B('Both the same','두 블록이 똑같아요')]):keepSlips(q(target?B('How many °C did the SUNLIT block warm?','햇빛을 받은 블록의 온도는 몇 °C 올랐나요?'):B('How many °C did the SHADED block warm?','그늘에 둔 블록의 온도는 몇 °C 올랐나요?'),show,(target?sun:shade)-start,slipChoices((target?sun:shade)-start,[target?sun:shade,start,(target?shade:sun)-start,sun-shade,(target?sun:shade)-start+1,(target?sun:shade)-start-1])));   // 12-27: copied a reading, the other block, the gap between blocks, one off; kept as made. The shaded block warms only 1-4 °C, so few real slips sit below it - the sunlit block is asked 3 times in 5.
 });
 reg('sunshade3','Shade Design Lab','그늘 설계 실험실','S3P1.c',lv=>{
  const roof=!!rnd(2),correct=roof?'A':'B';
