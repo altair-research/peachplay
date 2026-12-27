@@ -10,7 +10,7 @@ G1({
     const O = (ans, bad) => numO(ans, bad, 0, 130);
     if (kind === 'next') {
       const s = shrink ? 40 + step * 4 + rnd(30) : 1 + rnd(30), seq = Array.from({ length: 4 }, (_, i) => shrink ? s - i * step : s + i * step), ans = shrink ? s - 4 * step : s + 4 * step;
-      quiz(this, { ask: B('What number comes next?', '다음에 올 수는?'), show: trainHtml([...seq, '?'], 4), opts: O(ans, [ans + 1, ans - 1, ans + step, ans - step]), after: B(`The rule is ${shrink ? 'subtract' : 'add'} ${step}: ${ans}.`, `규칙은 ${step}씩 ${shrink ? '빼기' : '더하기'}: ${ans}.`) });
+      quiz(this, { ask: B('What number comes next?', '다음에 올 수는?'), show: trainHtml([...seq, '?'], 4), opts: O(ans, slipChoices(ans, [ans + 1, ans - 1, ans + step, ans - step])), after: B(`The rule is ${shrink ? 'subtract' : 'add'} ${step}: ${ans}.`, `규칙은 ${step}씩 ${shrink ? '빼기' : '더하기'}: ${ans}.`) });
     } else if (kind === 'rule') {
       const s = 1 + rnd(20), seq = Array.from({ length: 4 }, (_, i) => s + i * step), pool = [1, 2, 5, 10].filter(x => x !== step), ds = shuffle(pool).slice(0, 2), wd = (k) => `+${k}`;
       quiz(this, { ask: B('What is the pattern rule?', '이 패턴의 규칙은 무엇일까요?'), show: trainHtml(seq), opts: [step, ...ds].map(k => ({ html: `<span class="num">${wd(k)}</span>`, label: B(`add ${k}`, `${k}씩 더하기`), ok: k === step })), cls: 'shapes', after: B(`Each number is ${step} more.`, `수가 ${step}씩 커져요.`) });
@@ -21,7 +21,7 @@ G1({
       quiz(this, { ask: B('What comes next in the repeating pattern?', '반복되는 패턴에서 다음에 올 것은?'), show: `<div class="train pat">${seq.slice(0, total).map(s => `<div class="pc">${s}</div>`).join('')}<div class="pc gap">?</div></div>`, opts: [ans, ...ds].map(c => ({ html: `<span class="emo">${c}</span>`, ok: c === ans })), cls: 'shapes', after: B(`The pattern repeats: ${unit}.`, `패턴이 반복돼요: ${unit}.`), onCorrect() { const g = $('.pc.gap'); if (g) { g.classList.remove('gap'); g.textContent = ans; } } });
     } else {
       const g = pick([1, 2]), e = pick(['🟦', '🟩', '🟨']), rows = [1, 2, 3].map(i => g === 1 ? i : i * 2), ans = g === 1 ? 4 : 8;
-      quiz(this, { ask: B('How many will the next one have?', '다음 그림에는 몇 개가 있을까요?'), show: `<div class="growrow">${rows.map(n => `<div class="grow">${Array.from({ length: n }, () => `<span>${e}</span>`).join('')}</div>`).join('')}</div>`, opts: O(ans, [ans - 1, ans + 1, ans + 2]), after: B(`Add ${g === 1 ? 1 : 2} each time: ${ans}.`, `${g === 1 ? 1 : 2}개씩 늘어요: ${ans}.`) });
+      quiz(this, { ask: B('How many will the next one have?', '다음 그림에는 몇 개가 있을까요?'), show: `<div class="growrow">${rows.map(n => `<div class="grow">${Array.from({ length: n }, () => `<span>${e}</span>`).join('')}</div>`).join('')}</div>`, opts: O(ans, placeNear(ans, 1, 130)), after: B(`Add ${g === 1 ? 1 : 2} each time: ${ans}.`, `${g === 1 ? 1 : 2}개씩 늘어요: ${ans}.`) });
     }
   }
 });
@@ -252,10 +252,10 @@ G1({
     if (kind === 'most' || kind === 'least') {
       const t = kind === 'most' ? mx : mn; quiz(this, { ask: kind === 'most' ? B('Which has the MOST?', '가장 많은 것은?') : B('Which has the FEWEST?', '가장 적은 것은?'), askSay: kind === 'most' ? B('Which has the most?', '가장 많은 것은?') : B('Which has the fewest?', '가장 적은 것은?'), show, opts: cats.map((c, i) => ({ html: `<span class="emo">${c[0]}</span>`, ok: counts[i] === t })), cls: 'shapes', cue: cueCmp('tall', kind === 'most', Math.min(cats.length, 3)), after: B(`${t} ${t === 1 ? 'is' : 'are'} the ${kind === 'most' ? 'most' : 'fewest'}.`, `${t}개로 ${kind === 'most' ? '가장 많아요' : '가장 적어요'}.`) });
     } else if (kind === 'howmany') {
-      const i = rnd(n); quiz(this, { ask: B(`How many ${cats[i][1]}?`, `${cats[i][2]}는 몇 개일까요?`), show, opts: numO(counts[i], [counts[i] + 1, counts[i] - 1], 0, 10), after: B(`${counts[i]}`, `${counts[i]}`) });
+      const i = rnd(n); quiz(this, { ask: B(`How many ${cats[i][1]}?`, `${cats[i][2]}는 몇 개일까요?`), show, opts: numO(counts[i], placeNear(counts[i], 0, 10), 0, 10),   /* 12-27: one or two off as before; the answer is no longer always the middle number */ after: B(`${counts[i]}`, `${counts[i]}`) });
     } else if (kind === 'more') {
       let i = rnd(n), j = (i + 1 + rnd(n - 1)) % n; if (counts[i] < counts[j]) [i, j] = [j, i]; const d = counts[i] - counts[j];
-      quiz(this, { ask: B(`How many more ${cats[i][1]} than ${cats[j][1]}?`, `${cats[i][2]}가 ${cats[j][2]}보다 몇 개 더 많을까요?`), show, opts: numO(d, [d + 1, d - 1, counts[i], counts[j]], 0, 9), after: B(`${counts[i]} − ${counts[j]} = ${d}`, `${counts[i]} − ${counts[j]} = ${d}`) });
+      quiz(this, { ask: B(`How many more ${cats[i][1]} than ${cats[j][1]}?`, `${cats[i][2]}가 ${cats[j][2]}보다 몇 개 더 많을까요?`), show, opts: numO(d, slipChoices(d, [d + 1, d - 1, counts[i], counts[j]].filter(v => v <= 9)), 0, 9), after: B(`${counts[i]} − ${counts[j]} = ${d}`, `${counts[i]} − ${counts[j]} = ${d}`) });
     } else if (kind === 'order') {
       const idx = cats.map((_, i) => i).sort((a, b) => counts[a] - counts[b]), right = idx.map(i => cats[i][0]).join(' '), cand = [right, [...idx].reverse().map(i => cats[i][0]).join(' '), [idx[1], idx[0], idx[2], idx[3]].map(i => cats[i][0]).join(' ')];
       quiz(this, { ask: B('Which list goes from FEWEST to MOST?', '가장 적은 것부터 많은 순서로 놓은 것은?'), show, opts: [...new Set(cand)].map(v => ({ html: `<span class="word">${v}</span>`, ok: v === right })), cls: 'words', after: B(`${idx.map(i => counts[i]).join(' < ')}`, `${idx.map(i => counts[i]).join(' < ')}`) });

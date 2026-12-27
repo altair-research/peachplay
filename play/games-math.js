@@ -13,7 +13,7 @@ registerGame({
     const lv = lvl('tens'), maxK = lv === 1 ? 5 : 10;
     const kind = lv === 1 ? pick(['gap', 'gap', 'gap', 'total', 'after']) : pick(['gap', 'back', 'total', 'gap', 'back', 'after', 'before']);
     const dots = '<span>🔵</span>'.repeat(10);
-    const near = (ans) => { const set = new Set([ans]); while (set.size < 3) { const v = ans + pick([-20, -10, 10, 20]); if (v >= 10 && v <= 100) set.add(v); } return [...set].map(v => ({ html: `<span class="num">${v}</span>`, ok: v === ans })); };
+    const near = (ans) => [ans, ...placeNear(ans / 10, 1, 10).map(x => x * 10)].map(v => ({ html: `<span class="num">${v}</span>`, ok: v === ans }));   // 12-27: one or two tens away as before, the answer's place spread (placeNear)
     if (kind === 'after' || kind === 'before') {
       // One full car with its number, then an empty car on the side we count toward (arrow shows the direction).
       const after = kind === 'after', k = after ? 1 + rnd(9) : 2 + rnd(9), ans = after ? (k + 1) * 10 : (k - 1) * 10;

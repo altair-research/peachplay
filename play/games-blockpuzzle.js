@@ -43,7 +43,7 @@ const BP_WORDS = [['🍎', 'apple', 'A'], ['🐱', 'cat', 'C'], ['🐶', 'dog', 
 const BP_STUFF = ['🍑', '⭐', '🐝', '🍎', '🌸', '🐟'];
 function bpBonus(hard) {
   const kind = pick(hard ? ['count', 'add', 'compare', 'letter', 'after'] : ['count', 'add', 'compare', 'letter']), em = pick(BP_STUFF), num = (n, e) => `<span class="bq">${Array(n).fill(e).join('')}</span>`;
-  const three = (ans, lo, hi) => { const s = new Set([ans]); let g = 0; while (s.size < 3 && g++ < 40) { const v = ans + pick([-2, -1, 1, 2]); if (v >= lo && v <= hi) s.add(v); } let v = lo; while (s.size < 3) s.add(v++); return shuffle([...s]); };
+  const three = (ans, lo, hi) => { const s = new Set([ans, ...placeNear(ans, lo, hi)]); let v = lo; while (s.size < 3) s.add(v++); return shuffle([...s]); };   // 12-27: placeNear (core.js) spreads the answer's place
   if (kind === 'count') { const n = hard ? 4 + rnd(9) : 1 + rnd(5); return { id: 'count', ask: B('How many?', '몇 개일까요?'), show: num(n, em), opts: three(n, 1, 14).map(v => ({ t: String(v), ok: v === n })) }; }
   if (kind === 'add') { const a = 1 + rnd(hard ? 6 : 3), b = 1 + rnd(hard ? 5 : 2), ans = a + b; return { id: 'addsub', ask: B(`${a} + ${b} = ?`, `${a} + ${b} = ?`), show: num(a, em) + ' + ' + num(b, em), opts: three(ans, 2, 12).map(v => ({ t: String(v), ok: v === ans })) }; }
   if (kind === 'compare') { const a = hard ? 5 + rnd(6) : 1 + rnd(5); let b = a + pick([-2, -1, 1, 2]); if (b < 1) b = a + 1; return { id: 'compare', ask: B('Which has more?', '어느 쪽이 더 많아요?'), show: '', opts: shuffle([a, b]).map(v => ({ h: num(v, em), ok: v === Math.max(a, b) })), wide: true }; }

@@ -896,11 +896,16 @@ function labelText(l) { if (typeof l === 'string') return l; return S.lang === '
 
 // Helpers for building visuals
 const emojiRow = (n, e, cls = '') => `<div class="grp ${cls}">${Array.from({ length: n }, () => `<span>${e}</span>`).join('')}</div>`;
-const numOpts = (ans, lo, hi, n = 3) => {
-  const set = new Set([ans]); let guard = 0;
-  while (set.size < n && guard++ < 50) { const v = ans + pick([-2, -1, 1, 2]); if (v >= lo && v <= hi) set.add(v); }
-  return [...set].map(v => ({ html: `<span class="num">${v}</span>`, ok: v === ans }));
+// 12-27 (지안 "가운데 수" 1단계): wrong numbers stay one or two away from the answer (distance only, inside lo..hi), but the
+// answer's place - smallest, middle or largest - is chosen first, evenly among the places lo..hi allow. Picking 1-2 away at random
+// put the answer in the middle about 65% of the time (answer-place). placeNear is shared with other distance-only helpers.
+const placeNear = (ans, lo, hi, n = 3) => {
+  const ok = v => v >= lo && v <= hi && v !== ans, up = [1, 2].map(d => ans + d).filter(ok), down = [1, 2].map(d => ans - d).filter(ok);
+  if (n !== 3) { const set = new Set([ans]); let guard = 0; while (set.size < n && guard++ < 50) { const v = ans + pick([-2, -1, 1, 2]); if (v >= lo && v <= hi) set.add(v); } return [...set].slice(1); }
+  const ways = [up.length === 2 && up, up.length && down.length && [pick(down), pick(up)], down.length === 2 && down].filter(Boolean);
+  return ways.length ? pick(ways) : [...up, ...down].slice(0, 2);
 };
+const numOpts = (ans, lo, hi, n = 3) => [ans, ...placeNear(ans, lo, hi, n)].map(v => ({ html: `<span class="num">${v}</span>`, ok: v === ans }));
 
 const GAMES = [];
 const registerGame = (g) => GAMES.push(g);

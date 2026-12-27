@@ -49,7 +49,7 @@ reg('fractionline3','Fractions on a Line','수직선 위의 분수','3.NR.4.1 ·
   const ps=[n,...shuffle(Array.from({length:top-1},(_,i)=>i+1).filter(i=>i!==n)).slice(0,2)].sort((a,b)=>a-b),letter='ABC'[ps.indexOf(n)];
   return q(B(`Which point shows ${f}?`,`${f}의 위치를 나타내는 점은 어느 것일까요?`),fline(d,wh,s=>ps.map((p,i)=>`<circle cx="${(20+p*s).toFixed(1)}" cy="55" r="6" fill="#b84120"/>${text((20+p*s).toFixed(1),36,'ABC'[i])}`).join('')),letter,['A','B','C'].filter(x=>x!==letter),B(`${f} is ${n} steps of 1/${d} from 0: point ${letter}`,`0에서 1/${d}씩 ${n}칸: 점 ${letter}`));
  }
- if(mode===2)return q(B(`How many jumps of 1/${d} from 0 reach the dot?`,`0에서 1/${d}씩 몇 번 뛰면 점에 닿을까요?`),fline(d,wh,dot),n,w2(n,[n+1,n>1?n-1:n+2,n+2]),B(`${n} jumps of 1/${d}: ${f}`,`1/${d}씩 ${n}번: ${f}`));
+ if(mode===2)return q(B(`How many jumps of 1/${d} from 0 reach the dot?`,`0에서 1/${d}씩 몇 번 뛰면 점에 닿을까요?`),fline(d,wh,dot),n,placeNear(n,1,top),B(`${n} jumps of 1/${d}: ${f}`,`1/${d}씩 ${n}번: ${f}`));
  return q(B('What fraction marks the dot?','점이 나타내는 분수를 골라요.'),fline(d,wh,dot),f,w2(f,[`${n+1}/${d}`,n>1?`${n-1}/${d}`:`${n+2}/${d}`,`${n}/${top+1}`]),B(`${n} steps of 1/${d}`,`1/${d}씩 ${n}칸 이동해요.`));
 });
 const EQP=[];DEN.forEach(d=>DEN.forEach(D=>{if(d!==D)for(let n=1;n<d;n++){const N=n*D/d;if(Number.isInteger(N))EQP.push([n,d,N,D]);}}));
