@@ -460,10 +460,24 @@ function launch(game, mix) {
   SESSION.easyLevel = kidGrade() !== 'P' && !DIAG.active && currentPicks(3).some(item => item.id === game.id && item.why.includes('__warm__'));
   try { updateBar(); game.play(); } finally { SESSION.easyLevel = false; }
 }
+// 12-27 (태오 지시 "게임까지 가는 길도 말없이"): a child's first three rounds (K and grade 1) come only from games that work with
+// the sound off and without reading — the 12-08/12-18 mute-audit ① games. From the fourth round, Surprise me works as before.
+const FIRST_SILENT = {
+// 12-27 지안 검토 뒤: 글을 가린 첫 문제를 게임마다 10번 뽑아 시범까지 보고 답이 하나로 정해지는 것만 (docs/review/first-screen-2026-12-27).
+  K: ['count', 'addsub', 'teens', 'pattern', 'ladder'],   // numline out (서연 12-27: the question has no hop arcs, so "one step right" is not seen)
+  1: ['missingnum', 'tenmoreless'],
+};
+const roundsDone = () => Object.values(S.rounds || {}).reduce((a, n) => a + (Number(n) || 0), 0);
+const firstRounds = () => roundsDone() < 3 && !!FIRST_SILENT[kidGrade()];
 function surprise() {
   if (window.IReadyK && window.IReadyK.locked()) return window.IReadyK.open();   // 11-20: app locked to the i-Ready K section
   if (kidGrade() === 'P') { const pool=visibleGames(); if (!pool.length) return home(); SESSION.pkMixed=true; launch(pick(pool)); SESSION.pkMixed=true; return; }
   SESSION.pkMixed=false;                                // mixed run: different game every couple of rounds
+  if (firstRounds()) {
+    const list = FIRST_SILENT[kidGrade()].map(gameById).filter(Boolean), fresh = list.filter(g => g.id !== SESSION.id && !(SESSION.hist || []).slice(-4).includes(g.id));
+    const firstPool = fresh.length ? fresh : list.filter(g => g.id !== SESSION.id).length ? list.filter(g => g.id !== SESSION.id) : list;   // a short list (grade 1 has 2) never runs dry
+    if (firstPool.length) { const g = pick(firstPool); SESSION.hist = [...(SESSION.hist || []), g.id]; launch(g); return; }   // an ordinary round (not a mixed run): the demo plays and the round counts toward the three
+  }
   const picks = (typeof currentPicks === 'function' ? currentPicks(3) : []).map(p => p.id);
   const pool = visibleGames().filter(g => g.id !== SESSION.id && !(SESSION.hist || []).slice(-4).includes(g.id));
   const g = window.Learner.mixGame() || (picks.length && rnd(2) === 0 ? GAMES.find(x => x.id === pick(picks)) : null) || pick(pool);
@@ -484,10 +498,12 @@ function sessionEnd(game) {
   confetti.clear?.();
   const kbFocus = document.activeElement?.closest?.('#view'), irkOn = !!(window.IReadyK && window.IReadyK.active());   // keyboard play: keep focus on the end screen; 11-20: no exits from the i-Ready K section
   view().innerHTML = `${pk ? `<h1>🎉 ${t.roundDone}</h1><p class="tag">${t.prekDone}</p>${reward}` : `<h1 class="round-title">${PEACH_SVG('yay')}${L(B('Round complete! Nice work!', '한 판 끝! 멋져요!'))}</h1><div class="round-rewards"><div class="round-reward" aria-label="${L(B(`${peaches} peaches this round`, `이번 판에 받은 복숭아 ${peaches}개`))}">🍑 +${peaches}</div>${reward}</div>${goalHtml(true)}${document.body.classList.contains('skin-explorer') ? roundBadgeHtml(game.subject, newly) : ''}`}
+    ${!pk && firstRounds() ? `<div class="controw home-primary first-home"><button class="big cont first-play" id="firstNext" aria-label="${L(B('Play', '놀기'))}"><span class="first-tri" aria-hidden="true">▶</span><span>${L(B('Play', '놀기'))}</span></button></div>` : ''}
     <div class="menu intro${pk ? '' : ' round-actions'}"><button class="big math${pk ? '' : ' round-primary'}" id="again"><span class="gi">🔁</span>${t.playAgain}<small>${t.againSub}</small></button>
     ${irkOn ? '' : `<button class="big read" id="mixbtn"><span class="gi">🎲</span>${t.surprise}<small>${t.surpriseSub}</small></button>`}
     <button class="big ss" id="goHome"><span class="gi">${irkOn ? '📝' : '🏠'}</span>${irkOn ? L(B('Back to i-Ready practice', 'i-Ready 준비로')) : t.pickAnother}<small>${irkOn ? L(B('Pick another game', '다른 게임 고르기')) : t.anotherSub}</small></button></div>`;
   $('#again').onclick = () => launch(game); if ($('#mixbtn')) $('#mixbtn').onclick = surprise; $('#goHome').onclick = home;
+  if ($('#firstNext')) $('#firstNext').onclick = surprise;   // 12-27 (지안): in a new child's first three rounds the top button is ▶, the next game
   if (kbFocus) $('#again').focus({ preventScroll: true });
   say(t.roundDone); sfx('win'); confetti(150);
   if (window.Today) window.Today.afterRound(game);

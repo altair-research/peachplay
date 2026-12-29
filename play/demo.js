@@ -43,7 +43,7 @@
       // QA pages (scripts/qa/harness.js) skip the demo unless a test asks for it with __qa.demo = true.
       if (window.__qa && !window.__qa.demo) return false;
       if (DIAG.active || SESSION.review || SESSION.mix || mixed || (!item.thinking && SESSION.n !== 0) ||
-          !(['P', 'K'].includes(gradeOf(game)) || gradeOf(game)==='both' && kidGrade()==='K') || S.demoSeen?.[demoId]) return false;
+          !(['P', 'K'].includes(gradeOf(game)) || gradeOf(game)==='both' && kidGrade()==='K' || gradeOf(game)==='1' && typeof firstRounds === 'function' && firstRounds()) || S.demoSeen?.[demoId]) return false;
       const key = signature(item);
       view().innerHTML = `<section class="picture-demo" aria-label="${text('Watch first', '먼저 보아요')}">
         <div class="prompt">👀 ${text('Watch first', '먼저 보아요')}${gradeOf(game) === 'P' ? '' : `<span class="demo-ask">${askOf(item)}</span>`}${item.cue ? `<span class="ask-cue" aria-hidden="true">${item.cue}</span>` : ''}<button class="say" id="demoSay" aria-label="${T().listen}">🔊</button></div>
@@ -133,8 +133,9 @@
         let from = { left: '5px', top: '20px', opacity: 0 };
         for (const [k, st] of steps.entries()) {
           const end = at(st.el), last = k === steps.length - 1;
-          animation = finger.animate(calm ? [{ ...end, opacity: 0 }, end, end, ...(last ? [{ ...end, opacity: 0 }] : [])] :
-            [from, ...(k ? [] : [{ ...from, opacity: 1 }]), end, { ...end, transform: 'scale(.8)' }, ...(last ? [{ ...end, opacity: 0 }] : [end])],
+          const stay = last && typeof firstRounds === 'function' && firstRounds();   /* 12-27 (서연·지안): in a new child's first three rounds the finger stays on ▶ My turn; elsewhere it fades as before */
+          animation = finger.animate(calm ? [{ ...end, opacity: 0 }, end, end, ...(last && !stay ? [{ ...end, opacity: 0 }] : [])] :
+            [from, ...(k ? [] : [{ ...from, opacity: 1 }]), end, { ...end, transform: 'scale(.8)' }, ...(last && !stay ? [{ ...end, opacity: 0 }] : [end])],
             { duration: calm ? 700 : st.quick ? 650 : st.answer ? 1500 : last ? 1400 : 900, fill: 'forwards' });
           try { await animation.finished; } catch (e) { return; }
           if (me !== run || !root.isConnected) return;
@@ -161,7 +162,7 @@
   };
   addEventListener('DOMContentLoaded', () => {
     const originalSurprise = window.surprise;
-    window.surprise = function(...args) { mixed = true; try { return originalSurprise.apply(this, args); } finally { mixed = false; } };
+    window.surprise = function(...args) { mixed = !(typeof firstRounds === 'function' && firstRounds());   /* 12-27: a new child's first three rounds open with the demo */ try { return originalSurprise.apply(this, args); } finally { mixed = false; } };
     const originalSettings = window.settings;
     window.settings = function(...args) {
       originalSettings.apply(this, args);

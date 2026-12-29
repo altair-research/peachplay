@@ -190,6 +190,19 @@ function whyText(p) {
 function intro() {
   if (kidGrade() === 'P') { quitDiag(); S.introSeen=true; return home(); }
   quitDiag();
+  // 12-27 (태오 지시): K and grade 1 open on one big ▶ with Peachy — a child who cannot read taps it and a game opens.
+  // Quick check and the report card stay, folded under a small "For grown-ups" at the bottom.
+  if (FIRST_SILENT[kidGrade()]) {
+    view().innerHTML = `<div class="first-door"><div class="hero first-hero">${PEACH_SVG('happy')}</div>
+      <h1 class="sr-only">${T().app}</h1>
+      <button class="first-play" id="ip" aria-label="${L(B('Play', '놀기'))}"><span aria-hidden="true">▶</span></button>
+      <details class="first-grown"><summary>👪 ${T().grownups}</summary><div class="menu intro first-grown-menu">
+        <button class="big ss" id="iq"><span class="gi">🍑</span>${T().quickCheck}<small>${T().quickCheckSub}</small></button>
+        <button class="big math" id="ir"><span class="gi">📄</span>${T().importCard}<small>${T().importCardSub}</small></button></div>
+        <p class="note">${T().privacy}</p></details></div>`;
+    $('#iq').onclick = () => startDiag('all'); $('#ir').onclick = importScreen; $('#ip').onclick = () => { S.introSeen = true; save(); home(); surprise(); };
+    return;
+  }
   view().innerHTML = `<h1>🍑 ${T().app}</h1>
     <div class="tag">${T().introLead}</div>
     <div class="menu intro">

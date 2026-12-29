@@ -46,8 +46,9 @@ function home() {
     <div class="hero home-hero">${PEACH_SVG('happy')}<div class="bubble">${T().heroHi}<button class="home-say" id="helloSay" aria-label="${T().listen}">🔊</button></div></div>
     <h1 class="sr-only">${T().app}</h1>
     <div class="tag sr-only">${T().tagline}</div>
+    ${firstRounds() ? `<div class="controw home-primary first-home"><button class="big cont first-play" id="firstPlay" aria-label="${L(B('Play', '놀기'))}"><span class="first-tri" aria-hidden="true">▶</span><span>${L(B('Play', '놀기'))}</span></button></div>` : ''}
     <div class="irk-pair">${window.IReadyK ? window.IReadyK.homeHtml() : ''}
-    ${continueHtml() || `<div class="controw home-primary"><button class="big cont" id="primarySurprise"><span class="gi">🎲</span>${T().surprise}</button></div>`}</div>
+    ${firstRounds() ? '' : continueHtml() || (`<div class="controw home-primary"><button class="big cont" id="primarySurprise"><span class="gi">🎲</span>${T().surprise}</button></div>`)}</div>
     ${window.Today ? window.Today.homeHtml() : ''}
     <div id="subjtiles">${SUBJECT_GROUPS.map(group => `<section class="subject-group" data-group="${group.id}" aria-labelledby="group-${group.id}"><h2 id="group-${group.id}">${shellIcon(group.id)} ${T().subjectGroups[group.id]}<button class="home-say group-say" data-say-group="${group.id}" aria-label="${T().listen}: ${T().subjectGroups[group.id]}">🔊</button></h2>${group.id === 'think' ? `<p class="group-description">${T().thinkDescription}</p>` : ''}<div class="menu home-subjects">${group.subjects.filter(sub => visibleGames().some(g => g.subject === sub)).map(subjTile).join('')}</div></section>`).join('')}</div>
     ${(S.review || []).some(x => x.id !== 'blockpuzzle' && gameById(x.id) && (kidGrade() === 'P' ? visibleGames().includes(gameById(x.id)) && !gameById(x.id).pkOpen : gradeOf(gameById(x.id)) !== 'P')) || (window.Spacing && window.Spacing.dueCount() > 0) ? `<div class="controw"><button class="big read" id="reviewStart"><span class="gi">🔁</span>${T().reviewTitle}<small>${kidGrade() === 'P' ? T().prekReview : T().reviewSub}</small></button></div>` : ''}
@@ -71,6 +72,7 @@ function home() {
   $$('.group-say').forEach(b => b.onclick = () => say(T().subjectGroups[b.dataset.sayGroup]));
   $$('.subject-say').forEach(b => b.onclick = () => say(T().subjects[b.dataset.saySub]));
   if ($('#primarySurprise')) $('#primarySurprise').onclick = surprise;
+  if ($('#firstPlay')) $('#firstPlay').onclick = surprise;
   if ($('#homeProg')) $('#homeProg').onclick = progressScreen;
   if ($('#homeFaq')) $('#homeFaq').onclick = faqScreen;
   $$('.gchip').forEach(b => b.onclick = () => { const k = curKid(); if (k && k.grade !== b.dataset.g) { k.grade = b.dataset.g; saveProf(); S.showK = false; save(); } home(); });
